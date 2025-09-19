@@ -1,0 +1,20 @@
+{
+    "applinks": {
+        "apps": [],
+        "details": [
+            {
+                "appID": "M6X6N2GDS4.com.bmebharat.newapp",
+                "paths": [
+                    "/latest/comment/*",
+                    "/trending/comment/*",
+                    "/jobs/post/*",
+                    "/companyjob/companyPost/*",
+                    "/product/*",
+                    "/company/*",
+                    "/Resource/*",
+                    "/Service/*"
+                ]
+            }
+        ]
+    }
+}
