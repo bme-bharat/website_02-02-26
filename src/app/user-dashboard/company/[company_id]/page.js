@@ -1,6 +1,6 @@
 
 import React from 'react'
-import CompanyDetails from './CompanyDetails';
+import CompanyDetails from './CompanyDetails';  
 
 const page = async ({ params }) => {
     const { company_id } = await params

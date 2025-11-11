@@ -514,7 +514,7 @@ const CompanyDetails = ({ company_id }) => {
   }
 
   // All hooks called unconditionally at the top
-  const user_id = user?.user_id ? user?.user_id : user?.company_id;
+  const user_id =  user?.user_id ? user?.user_id : user?.company_id;
   const [imageUrls, setImageUrls] = useState({});
   const [isModalOpen, setModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState('');
