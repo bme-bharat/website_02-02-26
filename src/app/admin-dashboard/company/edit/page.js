@@ -1051,75 +1051,84 @@ const CompanyProfileUpdate = () => {
                 </div>
                 <CustomToastContainer />
             </div>
-            {showCropModal && (
-                <div className="fixed inset-0 bg-black/50 dark:bg-white/5 backdrop-blur-sm z-50 flex items-center justify-center p-4 ">
-                    <div className="bg-bme_white rounded-lg shadow-lg w-full max-w-md overflow-hidden">
-                        {/* Header */}
-                        <div className="px-4 py-3 border-b flex justify-between items-center">
-                            <h3 className="font-medium text-lg">Crop image</h3>
-                            <button
-                                onClick={() => setShowCropModal(false)}
-                                className="text-gray-500 hover:text-gray-700"
-                            >
-                                ✕
-                            </button>
-                        </div>
+        {showCropModal && (
+  <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="bg-bme_white rounded-xl shadow-lg w-full max-w-2xl overflow-hidden">
+      {/* Header */}
+      <div className="px-4 py-3 border-b flex justify-between items-center">
+        <h3 className="font-medium text-lg">Crop Image</h3>
+        <button
+          onClick={() => setShowCropModal(false)}
+          className="text-gray-500 hover:text-gray-700"
+        >
+          ✕
+        </button>
+      </div>
 
-                        {/* Cropper Area - Simple square */}
-                        <div className="relative w-full h-80 bg-gray-100">
-                            <Cropper
-                                image={imageToCrop}
-                                crop={crop}
-                                zoom={zoom}
-                                aspect={1}
-                                onCropChange={setCrop}
-                                onCropComplete={onCropComplete}
-                                onZoomChange={setZoom}
-                                cropShape="rect"
-                                showGrid={false}
-                                style={{
-                                    cropAreaStyle: {
-                                        border: "2px solid white",
-                                        boxShadow: "0 0 0 1000px rgba(0,0,0,0.5)"
-                                    }
-                                }}
-                            />
-                        </div>
+      {/* Cropper Area */}
+<div className="relative w-full h-[500px] sm:h-[550px] bg-gray-100">
+  <Cropper
+    image={imageToCrop}
+    crop={crop}
+    zoom={zoom}
+  aspect={undefined}// makes it rectangular instead of square
+    cropSize={{ width: 400, height: 225 }} // larger crop box (16:9)
+    onCropChange={setCrop}
+    onCropComplete={onCropComplete}
+    onZoomChange={(value) => setZoom(Number(value))}
+    cropShape="rect"
+    showGrid={false}
+    style={{
+      containerStyle: {
+        width: "100%",
+        height: "100%",
+        backgroundColor: "white",
+      },
+      mediaStyle: {
+        maxHeight: "100%",
+        maxWidth: "100%",
+        objectFit: "contain",
+      },
+      cropAreaStyle: {
+        border: "2px solid white",
+        boxShadow: "0 0 0 1000px rgba(0,0,0,0.6)",
+        borderRadius: "10px",
+      },
+    }}
+  />
+</div>
 
-                        {/* Simple Controls */}
-                        <div className="p-4">
-                            <div className="mb-4">
-                                <label className="block text-sm text-gray-600 dark:text-white mb-1">Zoom: {Math.round(zoom * 100)}%</label>
-                                <input
-                                    type="range"
-                                    value={zoom}
-                                               autoComplete="off"
-                                    min={1}
-                                    max={3}
-                                    step={0.1}
-                                    onChange={(e) => setZoom(e.target.value)}
-                                    className="w-full"
-                                />
-                            </div>
 
-                            <div className="flex justify-end gap-2">
-                                <button
-                                    onClick={() => setShowCropModal(false)}
-                                    className="custom-btn"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={saveCroppedImage}
-                                    className="custom-btn"
-                                >
-                                    Save
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+      {/* Controls */}
+      <div className="p-4">
+        <div className="mb-4">
+          <label className="block text-sm text-gray-600 mb-1">
+            Zoom: {Math.round(zoom * 100)}%
+          </label>
+          <input
+            type="range"
+            value={zoom}
+            min={1}
+            max={3}
+            step={0.1}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            className="w-full accent-indigo-600"
+          />
+        </div>
+
+        <div className="flex justify-end gap-2">
+          <button onClick={() => setShowCropModal(false)} className="custom-btn">
+            Cancel
+          </button>
+          <button onClick={saveCroppedImage} className="custom-btn">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
         </div>
     );
 };

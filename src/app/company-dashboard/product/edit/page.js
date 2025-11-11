@@ -217,6 +217,12 @@ const ProductEdit = () => {
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
+  // Check size (5 MB = 5 * 1024 * 1024 bytes)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+       toast.error("File size exceeds 5MB. Please upload a smaller file.");
+    event.target.value = ""; // Reset input
+    return;
+  }
 
     setFile(selectedFile);
   };
@@ -440,6 +446,24 @@ const ProductEdit = () => {
       if (res.data.status === "success") {
         await deleteMarkedFiles();
         toast.success(`Product updated successfully.`);
+
+ const cachedProducts = JSON.parse(sessionStorage.getItem("productList")) || [];
+
+// Update the edited product
+const updatedProducts = cachedProducts.map(product =>
+    product.product_id === product_id
+        ? {
+            ...product,
+            ...productPayload,       // your updated product data
+            images: uploadedImageKeys,
+            videos: uploadedVideoKey ? [uploadedVideoKey] : [],
+            files: uploadedFileKey ? [uploadedFileKey] : []
+        }
+        : product
+);
+
+// Save back to sessionStorage
+sessionStorage.setItem("productList", JSON.stringify(updatedProducts));
         setTimeout(() => {
           router.back();
         }, 500);

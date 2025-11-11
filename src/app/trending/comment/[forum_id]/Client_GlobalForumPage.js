@@ -13,6 +13,7 @@ import { toast } from 'react-toastify';
 import NavbarHome from '@/app/components/Navbars/NavbarHome';
 import DownloadModal from '@/app/components/Modals/DownloadModal';
 import FooterAdmin from '@/app/components/Footers/FooterHome';
+import { RenderPostLogin } from '@/app/components/Forum/RenderPostLogin';
 
 const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_url, thumbnail_image_url }) => {
   const router = useRouter();
@@ -78,6 +79,9 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
 
   //scroll to comment
 
+  const handlecompanyClick = () => {
+    router.push(`/login`);
+  };
 
   const incrementViewCount = async (forumId) => {
     try {
@@ -231,7 +235,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
           <div className="flex flex-col justify-between gap-2 items-center mb-6">
             {/* Search */}
             <div className="max-w-sm w-full mx-auto sm:mt-0">
-              <div className="relative">
+              <div className="relative"   onClick={handlecompanyClick}>
 
                 <CiSearch
                   style={{ fill: '#D1D5DB' }}
@@ -240,6 +244,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
                 <input
                   type="text"
                     autoComplete="off"
+                      onClick={handlecompanyClick}
                   className="w-full pl-12 py-3 text-base border border-gray-300 bme-input  rounded-lg bme-input focus:outline-none focus:ring-2 focus:ring-bme_blue shadow-md"
                   placeholder="Search" />
               </div>
@@ -249,7 +254,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
             {/* Filter Buttons */}
             <div className="w-full mt-1">
               <button
-                onClick={() => navigateToForumPost()}
+                onClick={handlecompanyClick}
                 className={`flex w-full items-center justify-center custom-btn text-center ${forum?.isTrending === "no" ? "bg-bme_blue text-white font-bold hover:bg-bme_blue hover:text-white" : "bg-bme_white"} `}
 
               >
@@ -259,16 +264,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
 
             <div className="w-full">
               <button
-                onClick={() => navigateToForumPost()}
-                className={`flex w-full items-center justify-center custom-btn text-center ${forum?.isTrending === "yes" ? "bg-bme_blue text-white font-bold hover:bg-bme_blue hover:text-white" : "bg-bme_white"} `}
-              >
-                Trending posts 🔥
-              </button>
-            </div>
-
-            <div className="w-full">
-              <button
-                onClick={() => navigateToForumPost()}
+                 onClick={handlecompanyClick}
                 className={`flex w-full items-center justify-center custom-btn text-center`}
               >
                 My posts
@@ -279,14 +275,14 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
 
             <div className="w-full">
               <button
-                onClick={() => navigateToForumNewPost()}
+                        onClick={handlecompanyClick}
                 className="flex w-full items-center justify-center custom-btn text-center "
               >
                 Share a post
               </button>
 
               <div
-                onClick={() => navigateToForumNewPost()}
+                        onClick={handlecompanyClick}
                 className="flex flex-col items-end justify-end m-0 space-x-2 md:space-x-4 w-full max-w-md p-0">
                 <textarea
                   className="w-full p-3 mt-4 text-base border border-gray-300 rounded-lg bme-input focus:outline-none focus:ring-2 focus:ring-bme_blue "
@@ -294,14 +290,14 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
                   rows="2" />
                 <div className="flex items-center justify-center space-x-2 mt-3">
                   <button
-                    onClick={() => navigateToForumPost()}
+                          onClick={handlecompanyClick}
                     className="flex items-center   justify-center px-2 py-2 bg-bme_blue text-white rounded-lg  focus:outline-none transition-all"
                   >
                     Import  <FaImages className="font-bold ml-1" style={{ fill: 'white' }} />
                   </button>
 
                   <button
-                    onClick={() => navigateToForumPost()}
+                   onClick={handlecompanyClick}
                     className="flex items-center justify-center px-3 py-2 bg-bme_blue text-white rounded-3xl focus:outline-none transition-all"
                   >
                     Post
@@ -349,6 +345,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
                 <input
                   type="text"
                     autoComplete="off"
+                     onClick={handlecompanyClick}
                   className="w-full pl-12 py-3 text-base border border-gray-300 bme-input rounded-lg bme-input  focus:outline-none focus:ring-2 focus:ring-bme_blue shadow-md"
                   placeholder="Search" />
               </div>
@@ -359,25 +356,17 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
               {/* Filter Buttons */}
               <div className="w-full">
                 <button
-                  onClick={() => navigateToForumPost()}
+                   onClick={handlecompanyClick}
                   className={`flex w-full items-center justify-center custom-btn text-center ${forum?.isTrending === "no" ? "bg-bme_blue text-white font-bold hover:bg-bme_blue hover:text-white" : "bg-bme_white"} `}
                 >
-                  Latest
+                  Posts
                 </button>
               </div>
 
+             
               <div className="w-full">
                 <button
-                  onClick={() => navigateToForumPost()}
-                  className={`flex w-full items-center justify-center custom-btn text-center ${forum?.isTrending === "yes" ? "bg-bme_blue text-white font-bold hover:bg-bme_blue hover:text-white" : "bg-bme_white"} `}
-                >
-                  Trending🔥
-                </button>
-              </div>
-
-              <div className="w-full">
-                <button
-                  onClick={() => navigateToForumPost()}
+                  onClick={handlecompanyClick}
                   className={`flex w-full items-center justify-center custom-btn text-center bg-bme_white`}
                 >
                   My posts
@@ -393,7 +382,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
           {forum?.map((item, index) => {
             return (
               <div key={`${item.forum_id}-${index}`}>
-                <RenderPostItem
+                <RenderPostLogin
                   item={item}
                   user={user}
                   index={index}

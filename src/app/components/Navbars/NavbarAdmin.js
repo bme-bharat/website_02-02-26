@@ -509,7 +509,7 @@ const NavbarAdmin = () => {
                       }`} />
                 </button>
                 <div className="absolute hidden group-hover:block w-48 bg-bme_white border  rounded shadow-lg z-50">
-                  <Link href="/admin-dashboard/jobs" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Latest jobs</Link>
+                  <Link href="/admin-dashboard/jobs?reset=true" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Latest jobs</Link>
                   <Link href="/admin-dashboard/jobs/job-applications-admin" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>All job applications</Link>
                   <Link href={`/admin-dashboard/jobs/admin-posted-jobs/${user_id}`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Admin posted jobs</Link>
                   <Link href={`/admin-dashboard/job-seekers`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Job seekers</Link>
@@ -521,7 +521,7 @@ const NavbarAdmin = () => {
               {/* Companies Dropdown */}
 
               <Link
-                href="/admin-dashboard/company"
+                href="/admin-dashboard/company?reset=true"
                 className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/admin-dashboard/company") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
                   }`}
               >
@@ -543,7 +543,7 @@ const NavbarAdmin = () => {
                       }`} />
                 </button>
                 <div className="absolute hidden group-hover:block w-48 bg-bme_white border  rounded shadow-lg z-50">
-                  <Link href="/admin-dashboard/product" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Products</Link>
+                  <Link href="/admin-dashboard/product?reset=true" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Products</Link>
                   <Link href="/admin-dashboard/product/post" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Add product</Link>
                 </div>
               </div>
@@ -596,7 +596,7 @@ const NavbarAdmin = () => {
                       }`} />
                 </button>
                 <div className="absolute hidden group-hover:block w-48 bg-bme_white border  rounded shadow-lg z-50">
-                  <Link href="/admin-dashboard/service" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Services</Link>
+                  <Link href="/admin-dashboard/service?reset=true" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Services</Link>
                   <Link href={`/admin-dashboard/service/post`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Add service</Link>
                 </div>
               </div>
@@ -615,7 +615,7 @@ const NavbarAdmin = () => {
               {/* Events Dropdown */}
 
               <Link
-                href="/admin-dashboard/users"
+                href="/admin-dashboard/users?reset=true"
                 className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/admin-dashboard/users") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
                   }`}
               >
@@ -732,7 +732,7 @@ const NavbarAdmin = () => {
                 {activeDropdown === "jobs" && (
                   <div className="">
                     <Link
-                      href="/admin-dashboard/jobs"
+                      href="/admin-dashboard/jobs?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -753,7 +753,7 @@ const NavbarAdmin = () => {
                       All job applications
                     </Link>
                     <Link
-                      href="/admin-dashboard/job-seekers"
+                      href="/admin-dashboard/job-seekers?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -784,7 +784,7 @@ const NavbarAdmin = () => {
                 {activeDropdown === "products" && (
                   <div className="">
                     <Link
-                      href="/admin-dashboard/product"
+                      href="/admin-dashboard/product?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -885,7 +885,7 @@ const NavbarAdmin = () => {
                 {activeDropdown === "services" && (
                   <div className="">
                     <Link
-                      href="/admin-dashboard/service"
+                      href="/admin-dashboard/service?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -913,7 +913,7 @@ const NavbarAdmin = () => {
 
               {/* Users */}
               <Link
-                href="/admin-dashboard/users"
+                href="/admin-dashboard/users?reset=true"
                 className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white text-center"
                 onClick={handleItemClick}
               >
@@ -1026,7 +1026,7 @@ const NavbarAdmin = () => {
         {/* Mobile Bottom Navigation */}
         <div className="fixed bottom-0 left-0 right-0 z-50 bg-bme_white shadow-lg flex items-center justify-between px-6 py-3 sm:flex lg:hidden">
           <Link
-            href="/admin-dashboard/jobs"
+            href="/admin-dashboard/jobs?reset=true"
             className={`flex flex-col items-center ${isActive("/admin-dashboard/jobs") ? "text-[#075CAB]" : "text-text_grey"}`}
             onClick={handleItemClick}
           >
@@ -1044,7 +1044,7 @@ const NavbarAdmin = () => {
           </Link>
 
           <Link
-            href="/admin-dashboard/product"
+            href="/admin-dashboard/product?reset=true"
             className={`flex flex-col items-center ${isActive("/admin-dashboard/product") ? "text-[#075CAB]" : "text-text_grey"}`}
             onClick={handleItemClick}
           >

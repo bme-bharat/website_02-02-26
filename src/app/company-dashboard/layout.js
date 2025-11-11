@@ -3,8 +3,6 @@ import FooterCompany from "../components/Footers/FooterCompany";
 import CompanyDashboardHelper from "./company-dashboard-components/company-dashboard-helper";
 import ProtectedRoute from "../utils/ProtectedRoute";
 
-import Link from "next/link";
-
 export const metadata = {
   title: 'Company dashboard | BME Bharat',
   openGraph: {
@@ -20,16 +18,22 @@ export const metadata = {
 
 export default function UserLayout({ children }) {
   return (
-    <ProtectedRoute>
-      <div >
-      
-        <NavbarCompany />
-        <CompanyDashboardHelper />
-       
+
+
+
+   <ProtectedRoute>
+      <div>
+    <NavbarCompany />
+            <CompanyDashboardHelper />
         <main>{children}</main>
-        <FooterCompany />
+              <FooterCompany  />
 
       </div>
     </ProtectedRoute>
   );
 }
+
+
+
+
+

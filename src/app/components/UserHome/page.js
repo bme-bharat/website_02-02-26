@@ -2,7 +2,7 @@ import dynamic from 'next/dynamic';
 import Client_UserHomeLoginPage from "./Client_UserHomeLoginPage";
 import Banner01 from "../Banners/Banner01";
 import Banner03 from "../Banners/Banner03";
-import ScrollRestoration from '../ScrollRestoration';
+
 import Client_UserHomeServicesSection from './Client_UserHomeServicesSection';
 import { AccordianFAQ } from '../FAQ/AccordianFAQ';
 

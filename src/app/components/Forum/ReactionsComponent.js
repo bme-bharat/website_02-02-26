@@ -375,18 +375,7 @@ useEffect(() => {
                         'mt-1',
                         'rounded-3xl'
                     );
-                    // // Remove highlight after 3 seconds
-                    // setTimeout(() => {
-                    //   reactionElement.classList.remove(
-                    //     'bg-gray-100', 
-                    //     'transition-all', 
-                    //     'rounded-3xl', 
-                    //     'p-3', 
-                    //     'pt-5', 
-                    //     'duration-500', 
-                    //     'ease-in-out'
-                    //   );
-                    // }, 3000);
+                  
                 } else {
                     console.error("No reaction element found for reaction_id:", reaction_id);
                 }

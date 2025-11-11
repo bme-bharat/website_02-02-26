@@ -2,130 +2,144 @@ import { blogs } from "./constants/Data";
 import apiClient from "./utils/apiClient";
 
 function formatSitemapDate(epochSeconds) {
-    const now = new Date();
-    if (typeof epochSeconds !== 'number') return now.toISOString();
+  const now = new Date();
+  if (typeof epochSeconds !== "number") return now.toISOString();
 
-    const date = new Date(epochSeconds * 1000);
-    return !isNaN(date.getTime()) ? date.toISOString() : now.toISOString();
+  const date = new Date(epochSeconds * 1000);
+  return !isNaN(date.getTime()) ? date.toISOString() : now.toISOString();
 }
 
 export default async function sitemap() {
-    const baseUrl = 'https://bmebharat.com';
-    const now = new Date();
+  const baseUrl = "https://bmebharat.com";
+  const now = new Date();
 
-    const staticPages = [
-        {
-            url: `${baseUrl}`,
-            lastModified: now.toISOString(),
-            priority: 1.0,
-        },
-        {
-            url: `${baseUrl}/about`,
-            lastModified: new Date('2025-06-01').toISOString(),
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/blog`,
-            lastModified: now.toISOString(),
-            priority: 0.8,
-        }
-    ];
+  const staticPages = [
+    { url: `${baseUrl}`, lastModified: now.toISOString(), priority: 1.0 },
+    { url: `${baseUrl}/about`, lastModified: new Date("2025-06-01").toISOString(), priority: 0.8 },
+    { url: `${baseUrl}/blog`, lastModified: now.toISOString(), priority: 0.8 },
+  ];
 
-    // 2. Blog Posts
-    let blogPostSitemap = [];
-    try {
-        if (!blogs || !Array.isArray(blogs)) {
-            throw new Error("Blogs data is not an array");
-        }
+  // 1. Blog Posts
+  let blogPostSitemap = [];
+  try {
+    if (!blogs || !Array.isArray(blogs)) throw new Error("Blogs data is not an array");
 
-        blogPostSitemap = blogs.map(post => {
-            const postDate = post.updated_at ? new Date(post.updated_at) : now;
-            return {
-                url: `${baseUrl}/blog/${post.slug}`,
-                lastModified: !isNaN(postDate.getTime()) ? postDate.toISOString() : now.toISOString(),
-                priority: 0.9,
-            };
-        });
-    } catch (error) {
-        console.error("Blog Sitemap generation error:", error);
-    }
+    blogPostSitemap = blogs.map((post) => {
+      const postDate = post.updated_at ? new Date(post.updated_at) : now;
+      return {
+        url: `${baseUrl}/blog/${post.slug}`,
+        lastModified: !isNaN(postDate.getTime()) ? postDate.toISOString() : now.toISOString(),
+        priority: 0.9,
+      };
+    });
+  } catch (error) {
+    console.error("Blog Sitemap generation error:", error);
+  }
 
-    // 3. Trending Forum Posts
-    let trendingPostSitemap = [];
-    try {
-        const response = await apiClient.post("/getAllTrendingPosts", {
-            command: "getAllTrendingPosts"
-        });
+  // 2. Forum Posts
+  let forumSitemap = [];
+  try {
+    const response = await apiClient.post("/getAllForumPosts", { command: "getAllForumPosts" });
+    const posts = response.data.response;
 
-        const posts = response.data.response;
+    if (!Array.isArray(posts)) throw new Error("Forum posts data is not an array");
 
-        if (!Array.isArray(posts)) {
-            throw new Error("Trending posts data is not an array");
-        }
+    forumSitemap = posts.map((post) => {
+      const postDate = formatSitemapDate(post.posted_on);
+      const postUrl =
+        post?.isTrending === "yes"
+          ? `${baseUrl}/trending/comment/${post?.forum_id}`
+          : `${baseUrl}/latest/comment/${post?.forum_id}`;
 
-        trendingPostSitemap = posts.map(post => {
-            const postDate = formatSitemapDate(post.posted_on)
-            return {
-                url: `${baseUrl}/trending/comment/${post?.forum_id}`,
-                lastModified: postDate,
-                priority: 0.9,
-            };
-        });
-    } catch (error) {
-        console.error("Trending Posts Sitemap generation error:", error);
-    }
+      return { url: postUrl, lastModified: postDate, priority: 0.9 };
+    });
+  } catch (error) {
+    console.error("Forum Posts Sitemap generation error:", error);
+  }
 
-    // 4. Products
-    let productsSitemap = [];
-    try {
-        const response = await apiClient.post("/getAllProducts", {
-            command: "getAllProducts"
-        });
+  // 3. Products
+  let productsSitemap = [];
+  try {
+    const response = await apiClient.post("/getAllProducts", { command: "getAllProducts" });
+    const products = response.data.response;
+    if (!Array.isArray(products)) throw new Error("Products data is not an array");
 
-        const products = response.data.response;
+    productsSitemap = products.map((post) => {
+      const postDate = formatSitemapDate(post.posted_on);
+      return {
+        url: `${baseUrl}/product/${post?.company_id}/${post?.product_id}`,
+        lastModified: postDate,
+        priority: 0.9,
+      };
+    });
+  } catch (error) {
+    console.error("Products Sitemap generation error:", error);
+  }
 
-        if (!Array.isArray(products)) {
-            throw new Error("products data is not an array");
-        }
+  // 4. Services
+  let servicesSitemap = [];
+  try {
+    const response = await apiClient.post("/getAllServices", { command: "getAllServices" }); // your services API
+    const services = response.data.response;
+    if (!Array.isArray(services)) throw new Error("Services data is not an array");
 
-        productsSitemap = products.map(post => {
-            const postDate = formatSitemapDate(post.posted_on)
-            return {
-                url: `${baseUrl}/product/${post?.company_id}/${post?.product_id}`,
-                lastModified: postDate,
-                priority: 0.9,
-            };
-        });
-    } catch (error) {
-        console.error("products Sitemap generation error:", error);
-    }
+    servicesSitemap = services.map((service) => {
+      const postDate = formatSitemapDate(service.posted_on);
+      return {
+        url: `${baseUrl}/service/${service?.company_id}/${service?.service_id}`,
+        lastModified: postDate,
+        priority: 0.9,
+      };
+    });
+  } catch (error) {
+    console.error("Services Sitemap generation error:", error);
+  }
 
-    // 4. Products
-    let jobsSitemap = [];
+  // 5. Jobs
+  let jobsSitemap = [];
+  try {
+    const response = await apiClient.post("/getAllJobPosts", { command: "getAllJobPosts" });
+    const jobs = response.data.response;
+    if (!Array.isArray(jobs)) throw new Error("Jobs data is not an array");
 
-    try {
-        const response = await apiClient.post("/getAllJobPosts", {
-            command: "getAllJobPosts"
-        });
+    jobsSitemap = jobs.map((post) => {
+      const postDate = formatSitemapDate(post.job_post_created_on);
+      return {
+        url: `${baseUrl}/jobs/post/${post?.post_id}`,
+        lastModified: postDate,
+        priority: 0.9,
+      };
+    });
+  } catch (error) {
+    console.error("Jobs Sitemap generation error:", error);
+  }
 
-        const jobs = response.data.response;
+  // 6. Companies
+  let companiesSitemap = [];
+  try {
+    const response = await apiClient.post("/listAllCompanies", { command: "listAllCompanies" });
+    const companies = response.data.response;
+    if (!Array.isArray(companies)) throw new Error("Companies data is not an array");
 
-        if (!Array.isArray(jobs)) {
-            throw new Error("jobs data is not an array");
-        }
+    companiesSitemap = companies.map((company) => {
+      const postDate = formatSitemapDate(company.created_on);
+      return {
+        url: `${baseUrl}/company/${company?.company_id}`,
+        lastModified: postDate,
+        priority: 0.9,
+      };
+    });
+  } catch (error) {
+    console.error("Companies Sitemap generation error:", error);
+  }
 
-        jobsSitemap = jobs.map(post => {
-            const postDate = formatSitemapDate(post.job_post_created_on)
-            return {
-                url: `${baseUrl}/jobs/post/${post?.post_id}`,
-                lastModified: postDate,
-                priority: 0.9,
-            };
-        });
-    } catch (error) {
-        console.error("jobs Sitemap generation error:", error);
-    }
-
-    // Final return
-    return [...staticPages, ...blogPostSitemap, ...trendingPostSitemap, ...productsSitemap, ...jobsSitemap];
+  return [
+    ...staticPages,
+    ...blogPostSitemap,
+    ...forumSitemap,
+    ...productsSitemap,
+    ...servicesSitemap,
+    ...jobsSitemap,
+    ...companiesSitemap,
+  ];
 }

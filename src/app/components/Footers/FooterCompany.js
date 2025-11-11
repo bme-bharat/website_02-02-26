@@ -7,12 +7,12 @@ import { IoStarSharp } from 'react-icons/io5';
 import { FetchMoreContext } from '@/app/context/FetchMoreContext';
 import { useContext, useEffect } from 'react';
 import { FaXTwitter } from 'react-icons/fa6';
-const FooterAdmin = () => {
+const FooterCompany = () => {
 
   const { isFetchingMoreContext = false } = useContext(FetchMoreContext) || {};
 
   return (
-    <div className={`bg-gray-800 dark:bg-black border-t border-gray-300 text-white py-6 lg:py-3 text-center text-xs sm:text-sm mb-16 md:mb-0 ${isFetchingMoreContext === true && "hidden"}`}>
+<div className={`bg-gray-800 dark:bg-black border-t border-gray-300 text-white py-6 lg:py-3 text-center text-xs sm:text-sm mb-16 md:mb-0 ${isFetchingMoreContext ? "hidden" : ""}`}>
 
       <div className="mx-auto flex flex-col md:flex-row justify-between">
         {/* first Section ✅ */}
@@ -94,4 +94,4 @@ const FooterAdmin = () => {
   );
 };
 
-export default FooterAdmin;
+export default FooterCompany;

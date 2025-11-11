@@ -40,6 +40,12 @@ const NavbarUser = () => {
 
   const [imageUrl, setImageUrl] = useState();
   const [loading2, setLoading] = useState(false)
+  const [activeTab, setActiveTab] = useState("/user-dashboard");
+
+const handleBottomNavClick = (path) => {
+  setActiveTab(path);
+  handleItemClick(); // close any open dropdowns if needed
+};
 
   const fetchProfile = async (userId) => {
     setLoading(true)
@@ -457,7 +463,7 @@ const secondNavClass = `
                       }`} />
                 </button>
                 <div className="absolute hidden group-hover:block w-48 bg-bme_white  rounded shadow-lg z-50">
-                  <Link href="/user-dashboard/jobs" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Latest jobs</Link>
+                  <Link href="/user-dashboard/jobs?reset=true" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Latest jobs</Link>
                   <Link href={`/user-dashboard/jobs/my-applied-jobs/${user_id}`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Applied jobs</Link>
                 </div>
               </div>
@@ -467,7 +473,7 @@ const secondNavClass = `
               {/* Companies Dropdown */}
 
               <Link
-                href="/user-dashboard/company"
+                href="/user-dashboard/company?reset=true"
                 className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/company") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
                   }`}
               >
@@ -478,7 +484,7 @@ const secondNavClass = `
 
 
               <Link
-                href="/user-dashboard/product"
+                href="/user-dashboard/product?reset=true"
                 className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/product") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
                   }`}
               >
@@ -579,33 +585,6 @@ const secondNavClass = `
               </div>
             </div>
 
-            <div className="mr-5">
-              <div className="flex items-center justify-start border-white text-white focus-within:border-blue-100 transition-colors duration-200 border-b-2">
-                <input
-                  type="text"
-                  id="searchInput"
-                    autoComplete="off"
-                  ref={inputRef}
-                  placeholder="Search"
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  onKeyDown={(e) => { e.key === 'Enter' && handleSearch(e) }}
-                  className="bg-transparent outline-none placeholder-white placeholder:font-semibold text-white font-bold px-1 w-32 sm:w-24"
-                />
-
-                <button onClick={() => {
-                  if (inputRef.current) {
-                    const fakeEvent = {
-                      target: inputRef.current,
-                    };
-                    handleSearch(fakeEvent);
-                  }
-                }}
-                >
-                  <ImSearch className="fill-white w-4 h-4 ml-1 font-bold" />
-                </button>
-              </div>
-
-            </div>
 
           </div>
         </div>
@@ -636,7 +615,7 @@ const secondNavClass = `
                 {activeDropdown === "jobs" && (
                   <div className="">
                     <Link
-                      href="/user-dashboard/jobs"
+                      href="/user-dashboard/jobs?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -667,7 +646,7 @@ const secondNavClass = `
 {activeDropdown === "companies" && (
   <div className="">
     <Link
-      href="/user-dashboard/company"
+      href="/user-dashboard/company?reset=true"
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
       onClick={handleItemClick}  // ✅ closes the dropdown + menu
     >
@@ -693,7 +672,7 @@ const secondNavClass = `
                 {activeDropdown === "products" && (
                   <div className="">
                     <Link
-                      href="/user-dashboard/product"
+                      href="/user-dashboard/product?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -717,7 +696,7 @@ const secondNavClass = `
                 {activeDropdown === "services" && (
                   <div className="">
                     <Link
-                      href="/user-dashboard/service"
+                      href="/user-dashboard/service?reset=true"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
@@ -877,52 +856,54 @@ const secondNavClass = `
         )}
 
         {/* Mobile Bottom Navigation */}
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#f2f4f7] shadow-lg flex items-center justify-between px-6 py-3 sm:flex lg:hidden">
-          <Link
-            href="/user-dashboard"
-            className={`flex flex-col items-center ${isActive("/user-dashboard") ? "text-[#075CAB]" : "text-text_grey"}`}
-            onClick={handleItemClick}
-          >
-            <IoHome className={`h-6 w-6 ${isActive("/user-dashboard") ? "fill-[#075CAB]" : ""}`} />
-            <span className="text-xs mt-1">Home</span>
-          </Link>
+   
+<div className="fixed bottom-0 left-0 right-0 z-50 bg-[#f2f4f7] shadow-lg flex items-center justify-between px-6 py-3 sm:flex lg:hidden">
+  <Link
+    href="/user-dashboard"
+    className={`flex flex-col items-center ${activeTab === "/user-dashboard" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/user-dashboard")}
+  >
+    <IoHome className={`h-6 w-6 ${activeTab === "/user-dashboard" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Home</span>
+  </Link>
 
-          <Link
-            href="/user-dashboard/jobs"
-            className={`flex flex-col items-center ${isActive("/user-dashboard/jobs") ? "text-[#075CAB]" : "text-text_grey"}`}
-            onClick={handleItemClick}
-          >
-            <IoBriefcase className={`h-6 w-6 ${isActive("/user-dashboard/jobs") ? "fill-[#075CAB]" : ""}`} />
-            <span className="text-xs mt-1">Jobs</span>
-          </Link>
+  <Link
+    href="/user-dashboard/jobs?reset=true"
+    className={`flex flex-col items-center ${activeTab === "/user-dashboard/jobs" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/user-dashboard/jobs")}
+  >
+    <IoBriefcase className={`h-6 w-6 ${activeTab === "/user-dashboard/jobs" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Jobs</span>
+  </Link>
 
-          <Link
-            href="/user-dashboard/forums"
-            className={`flex flex-col items-center ${isActive("/user-dashboard/forums") ? "text-[#075CAB]" : "text-text_grey"}`}
-            onClick={handleItemClick}
-          >
-            <IoChatbubbles className={`h-6 w-6 ${isActive("/user-dashboard/forums") ? "fill-[#075CAB]" : ""}`} />
-            <span className="text-xs mt-1">Forum</span>
-          </Link>
+  <Link
+    href="/user-dashboard/forums"
+    className={`flex flex-col items-center ${activeTab === "/user-dashboard/forums" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/user-dashboard/forums")}
+  >
+    <IoChatbubbles className={`h-6 w-6 ${activeTab === "/user-dashboard/forums" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Forum</span>
+  </Link>
 
-          <Link
-            href="/user-dashboard/product"
-            className={`flex flex-col items-center ${isActive("/user-dashboard/product") ? "text-[#075CAB]" : "text-text_grey"}`}
-            onClick={handleItemClick}
-          >
-            <HiShoppingBag className={`h-6 w-6 ${isActive("/user-dashboard/product") ? "fill-[#075CAB]" : ""}`} />
-            <span className="text-xs mt-1">Products</span>
-          </Link>
+  <Link
+    href="/user-dashboard/product?reset=true"
+    className={`flex flex-col items-center ${activeTab === "/user-dashboard/product?reset=true" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/user-dashboard/product")}
+  >
+    <HiShoppingBag className={`h-6 w-6 ${activeTab === "/user-dashboard/product?reset=true" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Products</span>
+  </Link>
 
-          <Link
-            href="/user-dashboard/profile"
-            className={`flex flex-col items-center ${isActive("/user-dashboard/profile") ? "text-[#075CAB]" : "text-text_grey"}`}
-            onClick={handleItemClick}
-          >
-            <IoPerson className={`h-6 w-6 ${isActive("/user-dashboard/profile") ? "fill-[#075CAB]" : ""}`} />
-            <span className="text-xs mt-1">Profile</span>
-          </Link>
-        </div>
+  <Link
+    href="/user-dashboard/profile"
+    className={`flex flex-col items-center ${activeTab === "/user-dashboard/profile" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/user-dashboard/profile")}
+  >
+    <IoPerson className={`h-6 w-6 ${activeTab === "/user-dashboard/profile" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Profile</span>
+  </Link>
+</div>
+
 
         {notificationModalOpen && (
           <div ref={dropdownRef}>

@@ -588,6 +588,19 @@ const UserProfileUpdateScreen = () => {
 
             if (res.data.status === 'success') {
                 toast.success('Profile updated successfully.');
+                    const cachedUsers = JSON.parse(sessionStorage.getItem("adminUserList")) || [];
+    const updatedUsers = cachedUsers.map(user =>
+        user.user_id === profile.user_id
+            ? {
+                ...user,
+                ...postPayload,   // updated user data
+                fileKey: postPayload.fileKey, // ensure image update is applied
+            }
+            : user
+    );
+
+    sessionStorage.setItem("adminUserList", JSON.stringify(updatedUsers));
+
                 setTimeout(() => {
                     router.back();
               

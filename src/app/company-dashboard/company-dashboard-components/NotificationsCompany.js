@@ -22,13 +22,14 @@ const useNotifications = (userId) => {
         command: 'getUserNotifications',
         user_id: userId
       });
-      
+   
       if (response.data && Array.isArray(response.data.data)) {
+      
         const sortedNotifications = response.data.data.sort((a, b) => b.timestamp - a.timestamp);
         setNotifications(sortedNotifications);
       }
     } catch (err) {
-      console.error("Error fetching notifications:", err);
+
       setError(err.message);
     } finally {
       setLoading(false);

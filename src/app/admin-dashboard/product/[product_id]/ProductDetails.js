@@ -763,6 +763,14 @@ const ProductDetails = () => {
 
 
       <CustomToastContainer />
+           <div className="w-full flex justify-center mt-4">
+  <button
+    onClick={() => router.back()}
+    className="custom-btn"
+  >
+    Back
+  </button>
+</div>
     </div>
   );
 };

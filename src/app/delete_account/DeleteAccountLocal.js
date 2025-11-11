@@ -200,7 +200,7 @@ const DeleteAccountGlobal = () => {
 
         {showMobileInput && (
           <div className="flex flex-col space-y-2 mt-10 w-96 mx-auto">
-            <p className='text-center'><strong className='text-lg'>Request Account Deletion</strong></p>
+            <p className='text-center'><strong className='text-lg'>ount Deletion</strong></p>
             <label htmlFor="mobile">Enter your Mobile Number</label>
             <div className="flex space-x-2">
               <select
@@ -220,8 +220,14 @@ const DeleteAccountGlobal = () => {
                 placeholder="Mobile Number"
                   autoComplete="off"
                 value={mobileNumber}
-                onChange={(e) => setMobileNumber(e.target.value)}
-                maxLength={10}
+ onChange={(e) => {
+    const value = e.target.value;
+    // Allow only digits and max 10 characters
+    if (/^\d*$/.test(value) && value.length <= 10) {
+      setMobileNumber(value);
+    }
+  }}
+              
               />
             </div>
             <button

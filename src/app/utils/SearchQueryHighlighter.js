@@ -1,6 +1,11 @@
 'use client';
 import React from 'react';
 
+// Utility to escape regex special characters
+const escapeRegExp = (string) => {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole match
+};
+
 const SearchQueryHighlighter = ({ text = '', query = '', maxLength, nonHighlightClass }) => {
   if (!text) return null;
 
@@ -10,7 +15,8 @@ const SearchQueryHighlighter = ({ text = '', query = '', maxLength, nonHighlight
     return <span className={nonHighlightClass}>{truncatedText}</span>;
   }
 
-  const regex = new RegExp(`(${query})`, 'gi');
+  const safeQuery = escapeRegExp(query); // ✅ escape special chars
+  const regex = new RegExp(`(${safeQuery})`, 'gi');
   const parts = truncatedText.split(regex);
 
   return (

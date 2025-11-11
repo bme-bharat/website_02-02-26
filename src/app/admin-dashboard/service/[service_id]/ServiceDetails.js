@@ -209,7 +209,7 @@ const ServiceDetails = () => {
   }, [isFetchingMore, lastEvaluatedKey]);
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/Service/${service?.company_id}/${service?.service_id}`;
+    const postUrl = `${window.location.origin}/service/${service?.company_id}/${service?.service_id}`;
     return (
       <div className="flex space-x-2 items-center justify-center">
         <FaShareSquare
@@ -776,6 +776,14 @@ const ServiceDetails = () => {
       )}
 
       <CustomToastContainer />
+           <div className="w-full flex justify-center mt-4">
+  <button
+    onClick={() => router.back()}
+    className="custom-btn"
+  >
+    Back
+  </button>
+</div>
     </div>
   );
 };

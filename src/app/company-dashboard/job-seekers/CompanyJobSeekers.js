@@ -1,6 +1,7 @@
 'use client'
 
 import { CustomToastContainer } from '@/app/components/CustomToastContainer';
+import Loader from '@/app/components/Loader';
 import LoaderButton from '@/app/components/LoaderButton';
 import UserProfileImage from '@/app/components/UI/UserProfileImage';
 import { AuthContext } from '@/app/context/AuthContext';
@@ -54,7 +55,7 @@ const CompanyJobSeekers = () => {
     try {
       const response = await apiClient.post('/getAllJobProfiles', {
         command: 'getAllJobProfiles',
-        limit: 40,
+        limit: 20,
         lastEvaluatedKey,
       });
 
@@ -323,7 +324,7 @@ const CompanyJobSeekers = () => {
           </div>
           {lastEvaluatedKey && isFetchingMore && (
             <div className="text-center mt-6">
-              <LoaderButton />
+              <Loader />
               <p className="text-text_grey">Loading more jobs...</p>
             </div>
           )}

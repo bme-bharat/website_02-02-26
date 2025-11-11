@@ -6,6 +6,9 @@ import { toast } from 'react-toastify';
 import apiClient from '../utils/apiClient';
 import LoaderButton from '../components/LoaderButton';
 import { CustomToastContainer } from '../components/CustomToastContainer';
+import { CountryCodes } from '../constants/Data';
+import * as Select from "@radix-ui/react-select";
+
 
 const LoginForm = () => {
     const router = useRouter();
@@ -21,14 +24,7 @@ const LoginForm = () => {
         }
     })
 
-    useEffect(() => {
-        if (!countryCode) {
-            fetch('https://ipapi.co/json/')
-                .then((response) => response.json())
-                .then((data) => setCountryCode(data.country_code))
-                .catch((error) => console.error('Error fetching country code:', error));
-        }
-    }, [countryCode]);
+
 
     const validatePhoneNumber = (number) => /^[0-9]{10}$/.test(number);
 
@@ -141,35 +137,66 @@ const LoginForm = () => {
                 />
                 <h1 className="text-2xl custom-h1 text-center mb-4">Sign-in</h1>
                 <form onSubmit={sendOTPHandle} className="space-y-6">
-                    <div className="flex items-center justify-center space-x-2">
-                   <input
-  type="text"
-  id="phoneNumber"
-  value={phoneNumber}
-  
-  ref={inputRef}
-  onChange={(e) => {
-    let value = e.target.value;
+        {/* Phone/email input row */}
+<div className="flex w-full">
 
-    // If it's only digits, restrict max length to 10
-    if (/^\d*$/.test(value)) {
-      if (value.length <= 10) {
-        setPhoneNumber(value);
+  {/* Country code dropdown */}
+  <Select.Root value={countryCode} onValueChange={setCountryCode}>
+    <Select.Trigger
+      className="inline-flex items-center justify-between flex-shrink-0 rounded-l-lg border border-gray-300 bg-gray-100 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
+                 min-w-[60px] max-w-[120px] sm:min-w-[70px] sm:max-w-[150px]"
+      aria-label="Country code"
+    >
+      <Select.Value placeholder="Code" />
+      <Select.Icon>{/* optional chevron */}</Select.Icon>
+    </Select.Trigger>
+
+    <Select.Portal>
+      <Select.Content
+        className="z-50 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+        position="popper"
+      >
+        <Select.Viewport className="p-1">
+          {CountryCodes.map((c) => (
+            <Select.Item
+              key={c.value}
+              value={c.value}
+              className="relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 text-sm hover:bg-indigo-100"
+            >
+              <Select.ItemText>
+                {c.label} {c.value}
+              </Select.ItemText>
+            </Select.Item>
+          ))}
+        </Select.Viewport>
+      </Select.Content>
+    </Select.Portal>
+  </Select.Root>
+
+  {/* Input */}
+  <input
+    type="text"
+    id="phoneNumber"
+    value={phoneNumber}
+    ref={inputRef}
+    onChange={(e) => {
+      let value = e.target.value;
+      if (/^\d*$/.test(value)) {
+        if (value.length <= 10) setPhoneNumber(value);
+      } else {
+        setPhoneNumber(value); // allow email
       }
-    } else {
-      // For email, no length restriction
-      setPhoneNumber(value);
-    }
-  }}
-  placeholder="Enter email or 10-digit phone number"
-  required
+    }}
+    placeholder="Enter email or number"
+    required
     autoComplete="off"
-  className="block w-full rounded-lg px-3 sm:px-6 py-3 border border-gray-300 
-             bg-transparent shadow-sm focus:outline-none focus:ring-indigo-500 
-             focus:border-indigo-500"
-/>
+    className="flex-1 min-w-0 -ml-px rounded-r-lg px-3 sm:px-4 py-3 border border-gray-300 
+               border-l-0 bg-transparent shadow-sm focus:outline-none focus:ring-indigo-500 
+               focus:border-indigo-500"
+  />
+</div>
 
-                    </div>
+
 
                     <div className="flex justify-center items-center">
                         <button type="submit" className="custom-btn" disabled={loading}>

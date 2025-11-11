@@ -193,53 +193,75 @@ useEffect(() => {
   </div>
 
   {/* Main Content */}
-  <div className="ml-4 flex-1">
-    {/* First Row: Author + Date */}
-    <div className="flex flex-wrap justify-between items-center">
-      {/* Author */}
-      <span
-        onClick={(e) => {
-          e.stopPropagation();
-          navigateToUserDetails(item?.user_id, item?.user_type);
-        }}
-        className="font-bold text-base cursor-pointer"
-      >
-        <SearchQueryHighlighter
-          text={item?.author}
-          query={searchQuery}
-          maxLength={40}
-        />
-      </span>
+     <div className="ml-4 flex-1">
+                    <div className="flex justify-between">
+                      <div className="inline-flex flex-col justify-start mb-2 cursor-pointer">
+  <div className="flex items-center gap-2">
+    <span
+      onClick={(e) => {
+        e.stopPropagation();
+        navigateToUserDetails(item?.user_id, item?.user_type);
+      }}
+      className="font-bold text-base"
+    >
+      <SearchQueryHighlighter text={item?.author} query={searchQuery} maxLength={40} />
+    </span>
 
-      {/* Post Date */}
-      <span className="text-sm text-text_grey mt-1 sm:mt-0">
-        {formatDate(item.posted_on)}
+    {/* Trending badge inline */}
+    {item.isTrending === "yes" && (
+      <span className="bg-red-100 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full">
+        🔥 Trending
       </span>
-    </div>
-
-    {/* Second Row: Category (left) + Trending (right) */}
-    <div className="flex flex-wrap justify-between items-center mt-1">
-      <span
-        onClick={(e) => {
-          e.stopPropagation();
-          navigateToUserDetails(item?.user_id, item?.user_type);
-        }}
-        className="text-sm text-text_grey"
-      >
-        <SearchQueryHighlighter
-          text={item?.author_category}
-          query={searchQuery}
-          nonHighlightClass={"text-sm text-text_grey"}
-        />
-      </span>
-
-      {item.isTrending === "yes" && (
-        <span className="bg-red-100 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full mt-1 sm:mt-0">
-          🔥 Trending
-        </span>
-      )}
-    </div>
+    )}
   </div>
+
+  <span
+    onClick={(e) => {
+      e.stopPropagation();
+      navigateToUserDetails(item?.user_id, item?.user_type);
+    }}
+    className="text-sm text-text_grey -mt-1"
+  >
+    <SearchQueryHighlighter
+      text={item?.author_category}
+      query={searchQuery}
+      nonHighlightClass={"text-sm text-text_grey -mt-1"}
+    />
+  </span>
+</div>
+
+     
+                        <div>
+                            <div className="flex space-x-1 items-end justify-end">
+
+                                {item.user_id === user_id && (
+                                    <button
+                                        className=" "
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleEditForum(item, imageUrl);
+                                        }}
+                                    >
+                                        <FaEdit className="w-5 h-5" />
+                                    </button>
+                                )}
+                                {user.user_type === 'BME_ADMIN' && (
+                                    <button
+                                        className=" "
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDelete(item, imageUrl);
+                                        }}
+                                    >
+                                        <FaTrash className="w-5 h-5" />
+                                    </button>
+                                )}
+                            </div>
+                            <div className="text-sm text-text_grey">{formatDate(item.posted_on)}</div>
+                        </div>
+                    </div>
+                </div>
+
 
   {/* Edit/Delete Buttons (always top-right) */}
   {item.user_id === user_id && (

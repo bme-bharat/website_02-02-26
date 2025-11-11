@@ -305,7 +305,7 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
 
 
         {/* Posts Feed */}
-        <div className="w-full sm:w-7/12 p-3 md:p-4 md:pt-0 mt-3 ">
+      <div className="w-full md:w-7/12 p-3 pt-0 md:p-4 md:pt-0 md:mt-3 min-h-screen pb-36">
           {/* Logo and welcome for small screen */}
           <div className="text-center md:hidden">
             {!user_id && (

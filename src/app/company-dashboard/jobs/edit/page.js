@@ -149,6 +149,20 @@ const CompanyJobEditScreen = () => {
       });
       if (response.data.status === "success") {
         toast.success(response.data.status_message);
+          const cachedJobs = JSON.parse(sessionStorage.getItem("jobList")) || [];
+    const updatedJobs = cachedJobs.map(job =>
+        job.post_id === post.post_id
+            ? { 
+                ...job,
+                ...jobEditFormData, // spread updated fields
+                required_expertise: jobEditFormData.required_expertise.join(", ").trim(),
+                working_location: jobEditFormData.working_location.join(", ").trim(),
+            }
+            : job
+    );
+
+    sessionStorage.setItem("jobList", JSON.stringify(updatedJobs));
+
         setTimeout(() => {
           router.back()
         }, 500);

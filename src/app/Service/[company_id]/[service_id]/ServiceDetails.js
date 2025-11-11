@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
 import apiClient from "@/app/utils/apiClient";
-import { FaEdit, FaFilePdf, FaRupeeSign, FaShareSquare, FaShoppingCart } from "react-icons/fa";
+import { FaEdit, FaExclamationTriangle, FaFilePdf, FaRupeeSign, FaShareSquare, FaShoppingCart } from "react-icons/fa";
 import { AuthContext } from "@/app/context/AuthContext";
 import { TiInfo } from "react-icons/ti";
 import { ImCross } from "react-icons/im";
@@ -20,9 +20,11 @@ import LoaderButton from "@/app/components/LoaderButton";
 import Disclaimer from "@/app/components/Desclimer/Desclimer";
 import axios from "axios";
 import ImageZoomModal from "@/app/utils/ImageZoomModal";
+import { FaCheck, FaDownload, FaPlay } from "react-icons/fa6";
 import NavbarHome from "@/app/components/Navbars/NavbarHome";
 import DownloadModal from "@/app/components/Modals/DownloadModal";
 import FooterAdmin from "@/app/components/Footers/FooterHome";
+
 
 const ServiceDetails = () => {
   const router = useRouter();
@@ -58,6 +60,15 @@ const ServiceDetails = () => {
   }, [isModalOpen]);
   const [service, setService] = useState([]);
 
+  useEffect(() => {
+    if (!user || (Array.isArray(user) && user?.length === 0)) {
+      router.push('/');
+    }
+  }, [user, router]);
+
+  if (!user || (Array.isArray(user) && user?.length === 0)) {
+    return null;
+  }
   const user_id = user?.user_id ? user?.user_id : user?.company_id;
   const user_type = user?.user_type;
   const [contactDetails, setContactDetails] = useState([]);
@@ -80,58 +91,68 @@ const ServiceDetails = () => {
   };
   const urlPattern = /https?:\/\/[^\s]+/;
 
-  const fetchRelatedServices = async (service) => {
+const fetchRelatedServices = async (service) => {
+  if (lastEvaluatedKey) {
+    setIsFetchingMore(true);
+  } else {
+    setRelatedServiceLoading(true);
+    // Clear existing services when starting a new fetch (not loading more)
+    setFilteredRelatedServices([]);
+  }
+
+  try {
+    const res = await apiClient.post("/getRelatedServicesByServiceId", {
+      command: "getRelatedServicesByServiceId",
+      service_id: service?.service_id,
+      limit: 8,
+      lastEvaluatedKey,
+    });
+    
+    const serviceData = res.data.response || [];
+    const sortedservices = serviceData.sort((a, b) => {
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+    
+    // Only append when loading more, otherwise replace
     if (lastEvaluatedKey) {
-      setIsFetchingMore(true);
-    } else {
-      setRelatedServiceLoading(true);
-    }
-
-    try {
-      const res = await apiClient.post("/getRelatedServicesByServiceId", {
-        command: "getRelatedServicesByServiceId",
-        service_id: service?.service_id,
-        limit: 8,
-        lastEvaluatedKey,
-      });
-      const serviceData = res.data.response || [];
-      const sortedservices = serviceData.sort((a, b) => {
-        return new Date(b.created_at) - new Date(a.created_at);
-      });
       setFilteredRelatedServices((prev) => ([...prev, ...sortedservices]));
-      setLastEvaluatedKey(res.data?.lastEvaluatedKey ? res.data?.lastEvaluatedKey : null);
-
-      const urlsObject = {};
-
-      await Promise.all(
-        serviceData.map(async (service) => {
-          if (service?.images[0]) {
-            try {
-              const res = await apiClient.post(
-                process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
-                {
-                  command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-                  key: service?.images[0],
-                }
-              );
-              const img_url = await res.data;
-              if (img_url) {
-                urlsObject[service.service_id] = img_url;
-              }
-              setRelatedServicesImageUrls((prev) => ({ ...prev, ...urlsObject }));
-            } catch (error) {
-              console.error("Error fetching image URL:", error);
-            }
-          }
-        })
-      );
-    } catch (error) {
-      console.error("Error fetching services:", error);
-    } finally {
-      setIsFetchingMore(false);
-      setRelatedServiceLoading(false);
+    } else {
+      setFilteredRelatedServices(sortedservices);
     }
-  };
+    
+    setLastEvaluatedKey(res.data?.lastEvaluatedKey ? res.data?.lastEvaluatedKey : null);
+
+    const urlsObject = {};
+
+    await Promise.all(
+      serviceData.map(async (service) => {
+        if (service?.images[0]) {
+          try {
+            const res = await apiClient.post(
+              process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+              {
+                command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+                key: service?.images[0],
+              }
+            );
+            const img_url = await res.data;
+            if (img_url) {
+              urlsObject[service.service_id] = img_url;
+            }
+            setRelatedServicesImageUrls((prev) => ({ ...prev, ...urlsObject }));
+          } catch (error) {
+            console.error("Error fetching image URL:", error);
+          }
+        }
+      })
+    );
+  } catch (error) {
+    console.error("Error fetching services:", error);
+  } finally {
+    setIsFetchingMore(false);
+    setRelatedServiceLoading(false);
+  }
+};
 
   const fetchEnquiredServices = async () => {
     try {
@@ -221,7 +242,7 @@ const ServiceDetails = () => {
   }, [isFetchingMore, lastEvaluatedKey]);
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/Service/${service?.company_id}/${service?.service_id}`;
+    const postUrl = `${window.location.origin}/service/${service?.company_id}/${service?.service_id}`;
     return (
       <div className="flex space-x-2 items-center justify-center">
         <FaShareSquare
@@ -234,20 +255,20 @@ const ServiceDetails = () => {
           }}
           className="text-text_grey cursor-pointer w-5 h-5"
         />
-           <LinkedinShareButton url={postUrl} title={item?.title}>
-                  <LinkedinIcon size={22} round />
-                </LinkedinShareButton>
+         <LinkedinShareButton url={postUrl} title={item?.title}>
+          <LinkedinIcon size={22} round />
+        </LinkedinShareButton>
         <WhatsappShareButton url={postUrl} title={item?.title}>
           <WhatsappIcon size={20} round />
         </WhatsappShareButton>
 
-              <FacebookShareButton url={postUrl} quote={item?.title}>
-                  <FacebookIcon size={22} round />
-                </FacebookShareButton>
-                <TwitterShareButton url={postUrl} title={item?.title}>
-                  <TwitterIcon size={22} round />
-                </TwitterShareButton>
-             
+      <FacebookShareButton url={postUrl} quote={item?.title}>
+          <FacebookIcon size={22} round />
+        </FacebookShareButton>
+        <TwitterShareButton url={postUrl} title={item?.title}>
+          <TwitterIcon size={22} round />
+        </TwitterShareButton>
+       
       </div>
     );
   };
@@ -455,7 +476,7 @@ const ServiceDetails = () => {
   // modal thing
 
 
-  const openModal = (imageUrl, fileKey) => {
+      const openModal = (imageUrl, fileKey) => {
     setModalImage(imageUrl); // or any image URL you want to preview
     setModalOpen(true);
   };
@@ -466,514 +487,642 @@ const ServiceDetails = () => {
   };
 
   return (
-    <>
+
+
+ <>
       <NavbarHome />
       <DownloadModal />
-      <div className="min-h-screen max-w-bme mx-auto flex flex-col gap-2 p-2 md:p-4">
-        <div className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
-          {/* Left: Image & Media Gallery */}
-          <div className="flex flex-col md:flex-row justify-center items-start gap-4">
-            <div className="flex-col justify-center items-center gap-4 hidden md:flex">
-              {imageUrls.map((media, index) => (
-                <div
-                  key={index}
-                  className={`w-25 h-20 border rounded-md overflow-hidden cursor-pointer ${selectedMedia === media ? "border-blue-500" : "border-none"
-                    }`}
-                  onClick={() => setSelectedMedia(media)}
-                >
-                  {media.endsWith(".mp4") ? (
-                    <video src={media} className="w-full h-full object-contain"
-                      controlsList="nodownload"
-                      onContextMenu={(e) => e.preventDefault()}
-                      onError={(e) => {
-                        console.error("Video failed to load:", e.target.error);
-                        e.target.style.display = "none";
-                      }} />
-                  ) : media.endsWith(".pdf") ? (
-                    null
-                  ) : (
-                    <img src={media} alt={`Thumbnail ${index}`} onContextMenu={(e) => e.preventDefault()} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'} />
-                  )}
-                </div>
-              ))}
-            </div>
 
-            <div className="w-full bg-bme_white flex items-center justify-center border rounded-md overflow-hidden">
-              <div className="block sm:hidden w-full h-[300px]">
-                <Swiper
-                  modules={[Pagination]}
-                  pagination={{ clickable: true }}
-                  spaceBetween={10}
-                  slidesPerView={1}
-                  className="w-full h-full"
-                >
-                  {imageUrls.map((media, index) => (
-                    <SwiperSlide key={index} className="outline-none focus:outline-none">
-                      {media.endsWith(".pdf") ? (
-                        <a
-                          href={media}
-                          download="brochure.pdf"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full h-full flex flex-col gap-2 p-5 items-center justify-center "
-                        >
-                          <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
-                          <span className="text-sm text-text_grey font-bold">Brochure</span>
-                        </a>
-                      ) : media.endsWith(".mp4") ? (
-                        <video src={media} autoPlay muted controls className="w-full h-full object-contain"
-                          controlsList="nodownload"
-                          onContextMenu={(e) => e.preventDefault()}
-
-                          onError={(e) => {
-                            console.error("Video failed to load:", e.target.error);
-                            e.target.style.display = "none";
-                          }} />
-                      ) : (
-                        <img src={media} alt={`Media ${index}`} onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(media)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'} />
-                      )}
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
-              </div>
-
-              <div className="hidden sm:flex w-full h-[400px]">
-                {selectedMedia?.endsWith(".pdf") ? (
-                  <a
-                    href={selectedMedia}
-                    download="brochure.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full h-full flex flex-col gap-2 p-5 items-center justify-center"
-                  >
-                    <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
-                    <span className="text-sm text-text_grey font-bold">Brochure</span>
-                  </a>
-                ) : selectedMedia?.endsWith(".mp4") ? (
-                  <video src={selectedMedia} autoPlay muted controls onContextMenu={(e) => e.preventDefault()}
-                    controlsList="nodownload" className="w-full h-full object-contain" onError={(e) => {
-                      console.error("Video failed to load:", e.target.error);
-                      e.target.style.display = "none";
-                    }} />
-                ) : (
-                  <img src={selectedMedia} alt="Selected" onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'} />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Service Details */}
-          <div className="bg-bme_white p-6 shadow rounded-lg h-[80vh] overflow-auto">
-            <div className="flex justify-between items-center">
-              <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-                navigateToCompanyDetails(service.company_id);
-              }}>
-                <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
-                <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
-              </div>
-              <SharePost item={service} />
-            </div>
-
-            <h1 className="text-h1 font-bold mb-2">{service.title} <span className=" ">({service.category})</span></h1>
-            <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey my-4">
-              {isExpanded ? (
-                service?.description?.split(" ").map((word, index) => {
-                  if (urlPattern.test(word)) {
-                    return (
-                      <a
-                        key={index}
-                        href={word}
-                        className="cursor-pointer text-bme_blue underline"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {word}{" "}
-                      </a>
-                    );
-                  }
-                  return word + " ";
-                })
-              ) : (
-                getPreviewText(service.description)?.split(" ").map((word, index) => {
-                  if (urlPattern.test(word)) {
-                    return (
-                      <a
-                        key={index}
-                        href={word}
-                        className="cursor-pointer text-bme_blue underline"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {word}{" "}
-                      </a>
-                    );
-                  }
-                  return word + " ";
-                })
-              )}
-
-              {!isExpanded && service?.description?.split(" ")?.length > 50 && (
-                <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
-                  {" "}
-                  .. Read more
-                </span>
-              )}
-
-              {/* {isExpanded && (
-                <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
-                  {" "}
-                  .. Read less
-                </span>
-              )} */}
-            </p>
-            {service?.status === "Available" ? (
-              <div className="flex gap-2 items-end">
-                {service?.price && (
-                  <span className="flex font-semibold text-xl items-center justify-center leading-none">
-                    <FaRupeeSign /> {service.price}
-                  </span>
-                )}
-              </div>
-            ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
-              <p className="text-red-500 font-semibold text-2xl">{service.status}</p>
-            ) : null}
-
-            {/* Specifications */}
-
-            {service.specifications && service.specifications.warranty && (
-
-
-              <div className="my-4">
-                <h3 className="font-semibold mb-2">Specifications:</h3>
-                <div className="overflow-hidden rounded-lg border border-gray-300">
-                  <table className="w-full text-left border-collapse">
-                    <tbody>
-                      {Object.entries(service.specifications || {})
-                        .sort(([a], [b]) => {
-                          const preferredOrder = [
-                            "brand", "model_name", "application", "operation_mode", "types",
-                            "weight", "dimensions", "power_supply", "certifications",
-                            "warranty", "country_of_origin", "package_contents", "regulatory_and_compliance", "after_sales_service"
-                          ];
-                          return preferredOrder.indexOf(a) - preferredOrder.indexOf(b);
-                        })
-                        .filter(([_, value]) => value)
-                        .map(([key, value], index) => (
-                          <tr key={key + value} className={index % 2 === 0 ? "bg-bme_white" : "bg-gray-100"}>
-                            <td className="px-4 py-2 font-medium border border-gray-300 w-[200px] capitalize">
-                              {key
-                                .replace(/_/g, " ")
-                                .replace(/\b\w/g, (char) => char.toUpperCase())}
-                            </td>
-                            <td className="px-4 py-2 border border-gray-300 ">
-                              {value}
-                            </td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            <div className="flex justify-start items-center gap-2">
-              {imageUrls.map((media) => (
-                media.endsWith('.pdf') ? (
-                  <a
-                    href={media}
-                    download="brochure.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
-                  >
-                    <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
-                    <span className="text-sm text-text_grey font-bold">Brochure</span>
-                  </a>
-                ) : (
-                  null
-                )
-              ))}
-
-              {(user_id != service.company_id) && (
-                appliedServices?.includes(service.service_id) ? (
-                  <button
-                    type="button"
-                    className="custom-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRevoke(service);
-                    }}
-                  >
-                    Revoke enquiry
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="custom-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      enquireService(service);
-                    }}
-                  >
-                    Enquire service
-                  </button>
-                )
-              )}
-
-              {service.company_id != user_id && (
-                <button
-                  type="button"
-                  className={`custom-btn hover:bg-bme_blue hover:text-white`}
-                  onClick={(e) => {
-                    getContactDetails(service.company_id)
-                  }}
-                >
-                  Contact supplier
-                </button>
-              )}
-            </div>
-            <Disclaimer />
-          </div>
+<div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  {/* Main Product Section */}
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        {/* Left: Image & Media Gallery */}
+    <div className="space-y-4">
+  {/* Main Media Display */}
+  <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+    <div className="aspect-square flex items-center justify-center p-4">
+      {selectedMedia?.endsWith(".pdf") ? (
+        <div className="text-center p-8">
+          <FaFilePdf className="w-20 h-20 text-red-500 mx-auto mb-4" />
+          <p className="text-gray-600 mb-4">Service Brochure</p>
+          <a
+            href={selectedMedia}
+            download="service-brochure.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition-colors"
+          >
+            <FaDownload />
+            Download PDF
+          </a>
         </div>
+      ) : selectedMedia?.endsWith(".mp4") ? (
+        <video 
+          src={selectedMedia} 
+          autoPlay 
+          muted 
+          controls 
+          controlsList="nodownload"
+          className="w-full h-full object-contain"
+          onContextMenu={(e) => e.preventDefault()}
+          onError={(e) => {
+            console.error("Video failed to load:", e.target.error);
+            e.target.style.display = 'none';
+          }}
+        />
+      ) : (
+        <img 
+          src={selectedMedia} 
+          alt="Selected service" 
+          onClick={() => openModal(selectedMedia)}
+          className="w-full h-full object-contain cursor-zoom-in"
+          onContextMenu={(e) => e.preventDefault()}
+          onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
+        />
+      )}
+    </div>
+  </div>
 
-        {/* Related services */}
-        <div className="bg-bme_white p-6 shadow rounded-lg">
-          <div className="flex items-center justify-start mb-4">
-            <h2 className="text-h1 font-bold">Related services</h2>
+  {/* Thumbnail Gallery */}
+  <div className="flex gap-3 overflow-x-auto pb-2">
+    {imageUrls.map((media, index) => (
+      <button
+        key={index}
+        onClick={() => setSelectedMedia(media)}
+        className={`flex-shrink-0 w-20 h-20 rounded-lg border-2 overflow-hidden transition-all ${
+          selectedMedia === media 
+            ? 'border-blue-500 ring-2 ring-blue-200' 
+            : 'border-gray-200 hover:border-gray-300'
+        }`}
+      >
+        {media.endsWith(".pdf") ? (
+          <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+            <FaFilePdf className="w-6 h-6 text-red-500" />
           </div>
-
-          {relatedServiceLoading && (
-            <Loader />
-          )}
-
-          {filteredRelatedServices?.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {filteredRelatedServices?.map((service) => (
-                  <div
-                    key={service.service_id}
-                    className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                    onClick={() => {
-                      navigateToServiceDetails(service.service_id);
-                    }}
-                  >
-                    <img
-                      src={relatedServicesImageUrls[service.service_id] || setDefaultImage(service?.images[0])}
-                      alt={service.title}
-                      onContextMenu={(e) => e.preventDefault()}
-                      onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
-                      className="w-full h-48 object-contain mb-4 p-2"
-                    />
-                    <div className="p-4">
-                      <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
-                        <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
-                        <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
-                      </div>
-                      <h4 className="text-h1 font-semibold">{service.title?.slice(0, 25) || "N/A"} {service.title?.length > 25 && ".."} </h4>
-                      <p className="text-text_grey mb-4">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p>
-                      <p className="text-text_grey mb-4">{service.description.slice(0, 30)}...</p>
-
-                      {service?.status === "Available" ? (
-                        <div className="flex gap-2 items-end h-[17px]">
-                          {service?.price ? (
-                            <span className="flex font-semibold text-xl items-center justify-center leading-none">
-                              <FaRupeeSign /> {service.price}
-                            </span>
-                          ) : (
-                            <button type="button" onClick={(e) => {
-                              e.stopPropagation();
-                              getContactDetails(service.company_id);
-                            }} className="flex items-center justify-center gap-1 hover:underline"><MdContactPhone className="w-5 h-5" /> Contact supplier </button>
-                          )
-                          }
-                        </div>
-                      ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
-                        <p className="text-red-500 font-semibold text-xl">{service.status}</p>
-                      ) : null}
-
-                      <div className="flex justify-start space-x-3 mt-3">
-                        <button
-                          className="custom-btn"
-                          onClick={() => navigateToServiceDetails(service.service_id)}
-                        >
-                          View more
-                        </button>
-                        {service.company_id != user_id && (
-                          <button
-                            type="button"
-                            className={`custom-btn`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              getContactDetails(service.company_id);
-                            }}
-                          >
-                            Contact
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {lastEvaluatedKey && isFetchingMore && (
-                <div className="text-center mt-6">
-                  <LoaderButton />
-                  <p className="text-text_grey">Loading more related services...</p>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="flex justify-center items-center ">
-              {!relatedServiceLoading && (
-                <p className="text-text_grey">No related services found</p>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Contact Details Modal */}
-        {openDiv && user_id != contactDetails.target_user_id && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
-
-              <div className="absolute top-0 right-4 p-4 " onClick={() => {
-                setOpenDiv(false)
-              }}>
-                <ImCross />
-              </div>
-              <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center"><TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}</p>
-              {contactDetails.target_user_phone_number && (
-
-                <div className="p-3  border rounded-lg mt-3 ">
-                  <div className="">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-                      // navigateToCompanyDetails(contactDetails.company_id)
-                    }}>
-                      <span className="font-bold text-lg">{contactDetails.target_user_name?.slice(0, 25) || "N/A"} {contactDetails.company_name?.length > 25 && ".."}</span>
-                      <span className="text-sm text-text_grey -mt-1">{contactDetails?.target_user_category}</span>
-                    </div>
-                  </div>
-                  {contactDetails.target_user_phone_number && (
-                    <div className="flex justify-start items-center py-1">
-                      <p className="w-48 shrink-0">company contact number</p>
-                      <span className="mr-1">:</span>
-                      <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                        {contactDetails?.target_user_phone_number}
-                      </a>
-
-                    </div>
-                  )}
-                  {/* {contactDetails.company_email_id && (
-                   <div className="flex justify-start items-center pt-1">
-                     <p className="w-48">company email id</p>
- 
- 
-                     <a href={`mailto:${contactDetails?.company_email_id}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                       : {" "} {contactDetails?.company_email_id || "Not specified"}
-                     </a>
- 
-                   </div>
-                 )} */}
-                </div>
-              )}
-            </div>
+        ) : media.endsWith(".mp4") ? (
+          <div className="w-full h-full bg-gray-50 flex items-center justify-center relative">
+            <FaPlay className="w-4 h-4 text-gray-600" />
           </div>
-        )}
-
-        {/* Enquiry Modal */}
-        {isEnquiryModalOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-            <div className="bg-bme_white p-4 rounded-lg shadow-lg w-full max-w-md">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="custom-h1">Service Enquiry</h3>
-                <button
-                  onClick={() => {
-                    setIsEnquiryModalOpen(false);
-                    setEnquiryDescription('');
-                    setEnquiryFile(null);
-                  }}
-                  className="text-text_grey hover:text-text_grey"
-                >
-                  <ImCross />
-                </button>
-              </div>
-
-              <div className="mb-4">
-                <label htmlFor="enquiryDescription" className="block text-text_grey mb-1">
-                  Description *
-                </label>
-                <textarea
-                  id="enquiryDescription"
-                  value={enquiryDescription}
-                  onChange={(e) => setEnquiryDescription(e.target.value)}
-                  className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  rows={4}
-                  placeholder="Describe your enquiry in detail..."
-                  required
-                />
-              </div>
-
-              <div className="mb-4">
-                <label htmlFor="enquiryFile" className="block text-text_grey mb-1">
-                  Attachment
-                </label>
-                <input
-                  type="file"
-                    autoComplete="off"
-                  accept=".pdf,.doc,.docx"
-                  id="enquiryFile"
-                  onChange={(e) => setEnquiryFile(e.target.files[0])}
-                  className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                {enquiryFile && (
-                  <p className="mt-1 text-sm text-text_grey">
-                    Selected file: {enquiryFile.name}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => {
-                    setIsEnquiryModalOpen(false);
-                    setEnquiryDescription('');
-                    setEnquiryFile(null);
-                  }}
-                  className="px-4 py-2 custom-btn"
-                  disabled={isSubmittingEnquiry}
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={submitEnquiry}
-                  className="px-4 py-2 custom-btn flex items-center justify-center"
-                  disabled={isSubmittingEnquiry}
-                >
-                  {isSubmittingEnquiry ? (
-                    <>
-                      <LoaderButton />
-                      Submitting...
-                    </>
-                  ) : 'Submit Enquiry'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {isModalOpen && (
-          <ImageZoomModal
-            imageUrl={modalImage}
-            isOpen={isModalOpen}
-            onClose={closeModal}
-            defaultImage={'/assets/images/product-defaultImage.webp'}
+        ) : (
+          <img 
+            src={media} 
+            alt={`Thumbnail ${index + 1}`}
+            className="w-full h-full object-cover"
+            onContextMenu={(e) => e.preventDefault()}
+            onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
           />
         )}
+      </button>
+    ))}
+  </div>
 
-        <CustomToastContainer />
+  {/* Mobile Swiper (Hidden on desktop) */}
+  <div className="block sm:hidden">
+    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+      <div className="h-[300px]">
+        <Swiper
+          modules={[Pagination]}
+          pagination={{ clickable: true }}
+          spaceBetween={10}
+          slidesPerView={1}
+          className="w-full h-full"
+        >
+          {imageUrls.map((media, index) => (
+            <SwiperSlide key={index} className="outline-none focus:outline-none">
+              {media.endsWith(".pdf") ? (
+                <div className="w-full h-full flex flex-col items-center justify-center p-8">
+                  <FaFilePdf className="w-16 h-16 text-red-500 mb-4" />
+                  <p className="text-gray-600 mb-4">Service Brochure</p>
+                  <a
+                    href={media}
+                    download="service-brochure.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors text-sm"
+                  >
+                    <FaDownload />
+                    Download PDF
+                  </a>
+                </div>
+              ) : media.endsWith(".mp4") ? (
+                <video 
+                  src={media} 
+                  autoPlay 
+                  muted 
+                  controls 
+                  controlsList="nodownload"
+                  className="w-full h-full object-contain"
+                  onContextMenu={(e) => e.preventDefault()}
+                  onError={(e) => {
+                    console.error("Video failed to load:", e.target.error);
+                    e.target.style.display = 'none';
+                  }}
+                />
+              ) : (
+                <img 
+                  src={media} 
+                  alt={`Service media ${index + 1}`}
+                  onClick={() => openModal(media)}
+                  className="w-full h-full object-contain cursor-zoom-in"
+                  onContextMenu={(e) => e.preventDefault()}
+                  onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
+                />
+              )}
+            </SwiperSlide>
+          ))}
+        </Swiper>
       </div>
-      <FooterAdmin />
+    </div>
+  </div>
+</div>
+
+        {/* Right: Service Details */}
+   <div className="space-y-6">
+         <div className="flex items-start justify-between">
+            <div       className="cursor-pointer group" onClick={() => {
+              navigateToCompanyDetails(service.company_id);
+            }}>
+            
+                <div className="flex items-center gap-3 mb-2">
+        <div>
+          <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+            {service?.company_name || "N/A"}
+          </h3>
+          <p className="text-sm text-gray-500">{service?.company_category}</p>
+        </div>
+      </div>
+            </div>
+            <SharePost item={service} />
+          </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
+      {service?.title}
+    </h1>
+    <div className="inline-flex items-center gap-2 bg-gray-100 px-3 py-1 rounded-full self-start">
+      <span className="text-sm font-medium text-gray-700">
+        {service?.category}
+      </span>
+    </div>
+  </div>
+         <div className="prose prose-gray max-w-none">
+    <div className={`text-gray-600 leading-relaxed ${
+      !isExpanded ? 'line-clamp-3' : ''
+    }`}>
+      {service?.description?.split(" ").map((word, index) => {
+        if (urlPattern.test(word)) {
+          return (
+            <a
+              key={index}
+              href={word}
+              className="text-blue-600 hover:text-blue-700 underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {word}{" "}
+            </a>
+          );
+        }
+        return word + " ";
+      })}
+    </div>
+    {service?.description && (
+      <button
+        onClick={toggleExpand}
+        className="text-blue-600 hover:text-blue-700 font-medium text-sm mt-2"
+      >
+        {isExpanded ? "Show less" : "Read more"}
+      </button>
+    )}
+  </div>
+          {service?.status === "Available" ? (
+            <div className="flex gap-2 items-end">
+              {service?.price && (
+                <span className="flex font-semibold text-xl items-center justify-center leading-none">
+                  <FaRupeeSign /> {service.price}
+                </span>
+              )}
+            </div>
+          ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
+            <p className="text-red-500 font-semibold text-2xl">{service.status}</p>
+          ) : null}
+
+          {/* Specifications */}
+
+{service?.specifications && 
+  Object.entries(service.specifications).some(([_, value]) => value) && (
+  <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div className="flex items-center gap-3 mb-6">
+      <div className="w-1.5 h-6 bg-gradient-to-b from-blue-500 to-blue-600 rounded-full shadow-sm"></div>
+      <h3 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+        Specifications
+      </h3>
+    </div>
+
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {Object.entries(service.specifications)
+        .sort(([a], [b]) => {
+          const preferredOrder = [
+            "brand", "model_name", "application", "operation_mode", "types",
+            "weight", "dimensions", "power_supply", "certifications",
+            "warranty", "country_of_origin", "package_contents",
+            "regulatory_and_compliance", "after_sales_service"
+          ];
+          return preferredOrder.indexOf(a) - preferredOrder.indexOf(b);
+        })
+        .filter(([_, value]) => value)
+        .map(([key, value]) => (
+          <div
+            key={key}
+            className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all duration-200 hover:shadow-sm border border-gray-100"
+          >
+            <div className="flex-1">
+              <dt className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">
+                {key.replace(/_/g, " ")}
+              </dt>
+              <dd className="text-base font-semibold text-gray-900">
+                {value}
+              </dd>
+            </div>
+          </div>
+        ))}
+    </div>
+  </div>
+)}
+
+
+          <div className="flex justify-start items-center gap-2">
+            {imageUrls.map((media) => (
+              media.endsWith('.pdf') ? (
+                <a
+                  href={media}
+                  download="brochure.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
+                >
+                  <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
+                  <span className="text-sm text-text_grey font-bold">Brochure</span>
+                </a>
+              ) : (
+                null
+              )
+            ))}
+
+            {(user_id != service.company_id) && (
+              appliedServices?.includes(service.service_id) ? (
+                <button
+                  type="button"
+                  className="custom-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRevoke(service);
+                  }}
+                >
+                  Revoke enquiry
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="custom-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    enquireService(service);
+                  }}
+                >
+                  Enquire service
+                </button>
+              )
+            )}
+
+            {service.company_id != user_id && (
+              <button
+                type="button"
+                className={`custom-btn hover:bg-bme_blue hover:text-white`}
+                onClick={(e) => {
+                  getContactDetails(service.company_id)
+                }}
+              >
+                Contact supplier
+              </button>
+            )}
+          </div>
+   
+   
+        </div>
+      </div>
+  <div className="bg-gradient-to-br from-slate-50 to-gray-100 border border-gray-300 rounded-xl p-6 mb-6 shadow-lg">
+  {/* Disclaimer Header with Icon */}
+  <div className="flex items-center mb-4 pb-3 border-b border-gray-200">
+    <svg className="w-5 h-5 text-amber-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+    </svg>
+    <h3 className="text-lg font-semibold text-gray-800">Important Disclaimer</h3>
+  </div>
+
+  {/* Disclaimer Content */}
+  <span className="space-y-3">
+    {[
+      "All transactions, negotiations, and communications between buyers and sellers are conducted independently without BME Bharat's involvement",
+      "BME Bharat does not guarantee the quality, performance, authenticity, or availability of any products or services listed on the platform",
+      "The platform is not responsible for any disputes related to product guarantee, warranty, delivery, returns, or servicing",
+      "Users are advised to verify all company details, certifications, and product claims before making any purchase or entering into agreements",
+      "BME Bharat does not endorse or certify any of the listed companies or their offerings unless explicitly stated",
+      "By using the platform, users agree that BME Bharat shall be held harmless in case of any disagreements, misunderstandings, or damages arising from user interactions"
+    ].map((item, index) => (
+      <span key={index} className="flex items-start transition-all duration-200 group cursor-pointer">
+        <svg className="w-4 h-4 mt-0.5 mr-3 text-gray-500 group-hover:text-[#075acb] flex-shrink-0 transition-colors duration-200" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+        </svg>
+        <p className="text-gray-700 text-sm leading-relaxed group-hover:text-gray-900 transition-colors duration-200">{item}</p>
+      </span>
+    ))}
+  </span>
+</div>
+
+      {/* Related services */}
+ <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+  <div className="flex items-center justify-between mb-6">
+    <h2 className="text-2xl font-bold text-gray-900">Related Services</h2>
+    {filteredRelatedServices?.length > 4 && (
+      <button className="text-blue-600 hover:text-blue-700 font-medium">
+        View all
+      </button>
+    )}
+  </div>
+
+  {relatedServiceLoading ? (
+    <div className="flex justify-center py-12">
+      <Loader />
+    </div>
+  ) : filteredRelatedServices?.length > 0 ? (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {filteredRelatedServices.map((service) => (
+        <div
+          key={service.service_id}
+          onClick={() => navigateToServiceDetails(service.service_id)}
+          className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col h-full"
+        >
+          {/* Image Section - Fixed Height */}
+          <div className="aspect-square bg-gray-50 p-4 flex items-center justify-center">
+            <img
+              src={relatedServicesImageUrls[service.service_id] || setDefaultImage(service?.images[0])}
+              alt={service.title}
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 max-h-48"
+              onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
+              onContextMenu={(e) => e.preventDefault()}
+            />
+          </div>
+          
+          {/* Content Section - Fixed Height with consistent spacing */}
+          <div className="p-4 flex flex-col flex-1">
+            {/* Company Info - Company name above category */}
+            <div 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigateToCompanyDetails(service.company_id);
+              }}
+              className="cursor-pointer mb-3"
+            >
+              <p className="font-semibold text-gray-900 hover:text-blue-600 transition-colors truncate text-sm mb-1">
+                {service.company_name || "N/A"}
+              </p>
+              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full inline-block truncate max-w-full">
+                {service.company_category || "N/A"}
+              </span>
+            </div>
+            
+            {/* Service Title - Single Line Truncated */}
+            <h3 className="font-bold text-gray-900 mb-2 truncate text-base">
+              {service.title || "N/A"}
+            </h3>
+            
+            {/* Category - Single Line */}
+            <p className="text-sm text-gray-600 mb-4 truncate">
+              {service.category || "N/A"}
+            </p>
+            
+            {/* Description - Limited to 2 lines */}
+            <p className="text-sm text-gray-500 mb-4 line-clamp-2 flex-1">
+              {service.description}...
+            </p>
+            
+    <div className="flex items-center justify-between mt-auto">
+  {/* Price or Contact Supplier */}
+  {service?.price ? (
+    <span className="text-lg font-bold text-gray-900">
+      ₹{service.price}
+    </span>
+  ) : (
+    <button 
+      onClick={(e) => {
+        e.stopPropagation();
+        getContactDetails(service.company_id);
+      }}
+      className="text-blue-600 hover:text-blue-700 font-medium text-sm truncate flex items-center gap-1 transition-colors"
+    >
+      <MdContactPhone className="w-4 h-4 flex-shrink-0" />
+      Contact supplier
+    </button>
+  )}
+  
+  {/* Action Buttons */}
+  <div className="flex gap-2">
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        navigateToServiceDetails(service.service_id);
+      }}
+      className="text-blue-600 hover:text-blue-700 font-medium text-sm whitespace-nowrap"
+    >
+      View more
+    </button>
+    
+    {/* Show Contact button only if: 
+        - User is not the service owner AND 
+        - Price is available (so we don't have two contact buttons) */}
+    {service.company_id != user_id && service?.price && (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          getContactDetails(service.company_id);
+        }}
+        className="text-blue-600 hover:text-blue-700 font-medium text-sm whitespace-nowrap"
+      >
+        Contact
+      </button>
+    )}
+  </div>
+</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div className="text-center py-12">
+      <p className="text-gray-500 text-lg">No related services found</p>
+    </div>
+  )}
+
+  {lastEvaluatedKey && isFetchingMore && (
+    <div className="text-center mt-8">
+      <LoaderButton />
+      <p className="text-gray-500 mt-2">Loading more services...</p>
+    </div>
+  )}
+</div>
+      {/* Contact Details Modal */}
+    {openDiv && user_id !== contactDetails.target_user_id && (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div className="bg-white rounded-2xl max-w-md w-full p-6 relative">
+          <button
+            onClick={() => setOpenDiv(false)}
+            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <ImCross className="w-5 h-5" />
+          </button>
+          
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FaCheck className="w-8 h-8 text-green-600" />
+            </div>
+            <p className="text-gray-600">{contactDetails?.successMessage}</p>
+          </div>
+  
+          {contactDetails.target_user_phone_number && (
+            <div className="bg-gray-50 rounded-xl p-4">
+              <div className="text-center mb-4">
+                <h4 className="font-semibold text-gray-900">{contactDetails.target_user_name}</h4>
+                <p className="text-sm text-gray-500">{contactDetails?.target_user_category}</p>
+              </div>
+              
+              <div className="flex items-center justify-between p-3 bg-white rounded-lg">
+                <span className="text-gray-700">Contact Number:</span>
+                <a
+                  href={`tel:${contactDetails?.target_user_phone_number}`}
+                  className="text-blue-600 hover:text-blue-700 font-semibold"
+                >
+                  {contactDetails?.target_user_phone_number}
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+      {/* Enquiry Modal */}
+      {isEnquiryModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-bme_white p-4 rounded-lg shadow-lg w-full max-w-md">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="custom-h1">Service Enquiry</h3>
+              <button
+                onClick={() => {
+                  setIsEnquiryModalOpen(false);
+                  setEnquiryDescription('');
+                  setEnquiryFile(null);
+                }}
+                className="text-text_grey hover:text-text_grey"
+              >
+                <ImCross />
+              </button>
+            </div>
+
+            <div className="mb-4">
+              <label htmlFor="enquiryDescription" className="block text-text_grey mb-1">
+                Description *
+              </label>
+              <textarea
+                id="enquiryDescription"
+                value={enquiryDescription}
+                onChange={(e) => setEnquiryDescription(e.target.value)}
+                className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                rows={4}
+                placeholder="Describe your enquiry in detail..."
+                required
+              />
+            </div>
+
+            <div className="mb-4">
+              <label htmlFor="enquiryFile" className="block text-text_grey mb-1">
+                Attachment
+              </label>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                id="enquiryFile"
+  onChange={(e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File size exceeds 5MB limit.");
+        e.target.value = ""; // clear input
+        setEnquiryFile(null);
+        return;
+      }
+      setEnquiryFile(file);
+    }
+  }}
+                className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {enquiryFile && (
+                <p className="mt-1 text-sm text-text_grey">
+                  Selected file: {enquiryFile.name}
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  setIsEnquiryModalOpen(false);
+                  setEnquiryDescription('');
+                  setEnquiryFile(null);
+                }}
+                className="px-4 py-2 custom-btn"
+                disabled={isSubmittingEnquiry}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={submitEnquiry}
+                className="px-4 py-2 custom-btn flex items-center justify-center"
+                disabled={isSubmittingEnquiry}
+              >
+                {isSubmittingEnquiry ? (
+                  <>
+                    <LoaderButton />
+                    Submitting...
+                  </>
+                ) : 'Submit Enquiry'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isModalOpen && (
+        <ImageZoomModal
+          imageUrl={modalImage}
+          isOpen={isModalOpen}
+          onClose={closeModal}
+          defaultImage={'/assets/images/product-defaultImage.webp'}
+        />
+      )}
+
+      <CustomToastContainer />
+           <div className="w-full flex justify-center mt-4">
+  <button
+    onClick={() => router.back()}
+    className="custom-btn"
+  >
+    Back
+  </button>
+</div>
+    </div>
+  <FooterAdmin />
     </>
+
   );
 };
 

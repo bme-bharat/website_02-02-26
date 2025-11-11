@@ -6,8 +6,23 @@ import { usePathname } from "next/navigation";
 export const FetchMoreContext = createContext();
 
 export const FetchMoreProvider = ({ children }) => {
-    const [isFetchingMoreContext, setIsFetchingMoreContext] = useState(false);
     const pathname = usePathname();
+
+    const [isFetchingMoreContext, setIsFetchingMoreContext] = useState(() => {
+        // restore from sessionStorage
+        if (typeof window !== "undefined") {
+            const saved = sessionStorage.getItem("isFetchingMoreContext");
+            return saved === "true";
+        }
+        return false;
+    });
+
+    // persist context in sessionStorage
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            sessionStorage.setItem("isFetchingMoreContext", isFetchingMoreContext);
+        }
+    }, [isFetchingMoreContext]);
 
     useEffect(() => {
         const allowedPaths = [

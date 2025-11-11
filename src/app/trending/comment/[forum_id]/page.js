@@ -88,58 +88,7 @@ const fetchPosts = async (forum_id) => {
   }
 };
 
-const fetchTrendingPosts = async () => {
-  let trendingPosts = []
-  try {
-    const response = await apiClient.post("/getAllTrendingPosts", {
-      command: "getAllTrendingPosts",
-      limit: 20
-      // lastEvaluatedKey: lastEvaluatedKey || null,
-    });
-    let posts = response.data.response
 
-    // const newLastEvaluatedKey = response.data.lastEvaluatedKey;
-    posts.sort((a, b) => b.posted_on - a.posted_on);
-    trendingPosts = posts
-    // setLastEvaluatedKey(newLastEvaluatedKey);
-    // setHasMorePosts(!!newLastEvaluatedKey);
-
-    return {
-      trendingPosts
-    }
-  } catch (error) {
-    console.error("Error fetching trending posts", error);
-    return {
-      trendingPosts: []
-    }
-  }
-};
-
-const fetchLatestPosts = async () => {
-  let latestPosts = []
-  try {
-    const response = await apiClient.post("/getLatestPosts", {
-      command: "getLatestPosts",
-      limit: 20
-      // lastEvaluatedKey: lastEvaluatedKey || null,
-    });
-    let posts = response.data.response
-    // const newLastEvaluatedKey = response.data.lastEvaluatedKey;
-    posts.sort((a, b) => b.posted_on - a.posted_on);
-    latestPosts = posts
-    // setLastEvaluatedKey(newLastEvaluatedKey);
-    // setHasMorePosts(!!newLastEvaluatedKey);
-    return {
-      latestPosts
-    }
-
-  } catch (error) {
-    console.error("Error fetching Posts", error);
-    return {
-      latestPosts: []
-    }
-  }
-};
 
 export async function generateMetadata({ params }) {
   const { forum_id } = await params;

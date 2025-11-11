@@ -677,6 +677,24 @@ const CompanyProfileUpdate = () => {
                 setUser(updatedUser);
                 localStorage.setItem('user', JSON.stringify(updatedUser));
                 setProfileUpdated(true);
+
+                   const cachedCompanies = JSON.parse(sessionStorage.getItem("companyList")) || [];
+
+    const updatedCompanies = cachedCompanies.map(company =>
+        company.company_id === company_id
+            ? {
+                ...company,
+                ...payload,
+                products: payload.products || [],
+                services: payload.services || [],
+                fileKey: uploadedKey || company.fileKey,
+                brochureKey: brochureKey || company.brochureKey
+            }
+            : company
+    );
+
+    sessionStorage.setItem("companyList", JSON.stringify(updatedCompanies));
+
                 setTimeout(() => {
                     router.back();
                    
@@ -704,421 +722,369 @@ const CompanyProfileUpdate = () => {
 
     return (
         <div className="py-10 bg-bme_grey">
-            <div className="max-w-6xl mx-auto p-6 py-10 bg-bme_white shadow-md rounded-md ">
-                <h1 className="custom-h1 mb-6 text-center">Update profile</h1>
-                <div className="grid gap-4 md:grid-cols-2">
-                    <label>
-                        <span>
-                            Company name <span className="text-red-500"> *</span>
-                        </span>
-                        <input
-                            type="text"
-                            value={postData.company_name}
-                            onChange={handleCompanyName}
-                            className="border p-2 rounded w-full bme-input"
-                            required
-                        />
-                        {error && (
-                            <label htmlFor="company_name"><span className="text-red-500 text-sm"> {error} </span></label>
-                        )}
-                    </label>
+          <div className="max-w-6xl mx-auto p-6 py-10 bg-bme_white shadow-md rounded-md">
+  <h1 className="custom-h1 mb-6 text-center">Update profile</h1>
+  <div className="grid gap-4 md:grid-cols-2">
 
-                    <label>
-                        <span>
-                            CIN / Business registration number{" "}
-                            <span className="text-red-500"> *</span>
-                        </span>
-                        <input
-                            type="text"
-                            value={postData.business_registration_number}
-                            onChange={(e) =>
-                                handleInputChange("business_registration_number", e.target.value)
-                            }
-                            className="border p-2 rounded w-full bme-input"
-                            required
-                        />
-                    </label>
-                    <label>
-                        <span>
-                            Company email ID <span className="text-red-500"> *</span>
-                        </span>
-                        <div className="flex items-center justify-center gap-2">
-                            <input
-                                type="email"
-                                onChange={handleEmailChange}
-                                value={emailId}
-                                className="border p-2 rounded w-full bme-input"
-                                required
-                            />
-                            {emailId != verifiedEmail && !emailOtpSent && (
-                                <button
-                                    onClick={handleEmailSendOtp}
-                                    className="w-[40%] px-3 py-2 bg-bme_blue text-white rounded-md dark:border"
-                                    disabled={loadingEmail}
-                                >
-                                    {loadingEmail ? (
-                                        <div className='flex justify-center items-center text-white '>
-                                            <LoaderButton />
-                                            Verify OTP
-                                        </div>
-                                    ) : (
-                                        <>Verify OTP</>
-                                    )}
-                                </button>
-                            )}
-                        </div>
-                        {emailOtpSent && !isEmailOtpVerified && (
-                            <div className="flex flex-col space-y-2 my-3">
-                                <label htmlFor="otp">Enter OTP<span className="text-red-500"> *</span></label>
-                                <div className="flex justify-center gap-2">
+    {/* Company Name */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Company name <span className="text-red-500">*</span></span>
+      <input
+        type="text"
+        value={postData.company_name}
+        onChange={handleCompanyName}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+        required
+      />
+      {error && <span className="text-red-500 text-sm">{error}</span>}
+    </label>
 
-                                    {emailOtp.map((digit, index) => (
-                                        <input
-                                            key={index}
-                                            className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input "
-                                            placeholder="•"
-                                            type="number"
-                                            maxLength={1}
-                                            onKeyDown={(e) => handleKeyDownEmail(e, index)}
-                                            onChange={(e) => handleEmailOTPChange(index, e.target.value)}
-                                            value={digit}
-                                            ref={(ref) => (emailOtpInputs.current[index] = ref)}
-                                        />
-                                    ))}
-                                </div>
-                                <button type="submit" className="w-fit mx-auto custom-btn" onClick={() => {
-                                    handleEmailVerifyOtp()
-                                }} disabled={loadingEmail}>
-                                    {loadingEmail ? (
-                                        <div className='flex justify-center items-center w-[40%] sm:w-auto'>
-                                            <LoaderButton />
-                                            Verify OTP
-                                        </div>
-                                    ) : (
-                                        <>Verify OTP</>
-                                    )}
-                                </button>
-                            </div>
-                        )}
+    {/* CIN / Business Registration */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>CIN / Business registration number <span className="text-red-500">*</span></span>
+      <input
+        type="text"
+        value={postData.business_registration_number}
+        onChange={(e) => handleInputChange("business_registration_number", e.target.value)}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+        required
+      />
+    </label>
 
-                    </label>
-
-                    {/* profile and category */}
-                    <label>
-                        <span>
-                            Profile <span className="text-red-500"> *</span>
-                        </span>
-                        <select
-                            value={postData.select_your_profile}
-                            onChange={(e) => {
-                                handleInputChange("select_your_profile", e.target.value)
-                                handleInputChange("category", "");
-                            }}
-                            className="border p-2 rounded w-full bme-input"
-                            required
-                        >
-                            <option value="">Select your profile</option>
-                            {profileData.map((profile) => (
-                                <option key={profile} value={profile}>
-                                    {profile}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-
-                    <label>
-                        <span>
-                            Category <span className="text-red-500"> *</span>
-                        </span>
-                        <select
-                            value={postData.category}
-                            onChange={(e) =>
-                                handleInputChange("category", e.target.value)
-                            }
-                            className="border p-2 rounded w-full bme-input"
-                            required
-                            disabled={companyData?.category === postData.category}
-                        >
-                            <option value="">Select category</option>
-                            {categorydata.map((category) => (
-                                <option key={category} value={category}>
-                                    {category}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+{/* Company Email */}
+<label className="w-full min-w-0 flex flex-col">
+  <span>Company email ID <span className="text-red-500">*</span></span>
+  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full">
+    <input
+      type="email"
+      onChange={handleEmailChange}
+      value={emailId}
+      className="border p-2 rounded w-full sm:flex-1 min-w-0 bme-input"
+      required
+    />
+    {emailId !== verifiedEmail && !emailOtpSent && (
+      <button
+        onClick={handleEmailSendOtp}
+        className="w-full sm:w-auto px-3 py-2 bg-bme_blue text-white rounded-md flex items-center justify-center gap-2"
+        disabled={loadingEmail}
+      >
+        {loadingEmail && <LoaderButton />}
+        {!loadingEmail && "Verify OTP"}
+      </button>
+    )}
+  </div>
+  {emailOtpSent && !isEmailOtpVerified && (
+    <div className="flex flex-col space-y-2 my-3 w-full">
+      <label htmlFor="otp">Enter OTP <span className="text-red-500">*</span></label>
+      <div className="flex flex-wrap justify-start gap-2">
+        {emailOtp.map((digit, index) => (
+          <input
+            key={index}
+            className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input"
+            placeholder="•"
+            type="number"
+            maxLength={1}
+            onKeyDown={(e) => handleKeyDownEmail(e, index)}
+            onChange={(e) => handleEmailOTPChange(index, e.target.value)}
+            value={digit}
+            ref={(ref) => (emailOtpInputs.current[index] = ref)}
+          />
+        ))}
+      </div>
+      <button
+        type="submit"
+        className="w-full sm:w-fit mx-auto px-3 py-2 bg-bme_blue text-white rounded-md flex items-center justify-center gap-2"
+        onClick={handleEmailVerifyOtp}
+        disabled={loadingEmail}
+      >
+        {loadingEmail && <LoaderButton />}
+        {!loadingEmail && "Verify OTP"}
+      </button>
+    </div>
+  )}
+</label>
 
 
+    {/* Profile */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Profile <span className="text-red-500">*</span></span>
+      <select
+        value={postData.select_your_profile}
+        onChange={(e) => {
+          handleInputChange("select_your_profile", e.target.value)
+          handleInputChange("category", "");
+        }}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+        required
+      >
+        <option value="">Select your profile</option>
+        {profileData.map((profile) => (
+          <option key={profile} value={profile}>{profile}</option>
+        ))}
+      </select>
+    </label>
 
-                    {/* value={postData.company_located_city} */}
+    {/* Category */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Category <span className="text-red-500">*</span></span>
+      <select
+        value={postData.category}
+        onChange={(e) => handleInputChange("category", e.target.value)}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+        required
+        disabled={companyData?.category === postData.category}
+      >
+        <option value="">Select category</option>
+        {categorydata.map((category) => (
+          <option key={category} value={category}>{category}</option>
+        ))}
+      </select>
+    </label>
 
-                    <label>
-                        <span>
-                            State <span className="text-red-500"> *</span>
-                        </span>
-                        <select
-                            name="selectedState"
-                            value={postData.company_located_state}
-                            onChange={(e) => {
-                                handleInputChange("company_located_state", e.target.value)
-                                handleInputChange("company_located_city", "");
-                            }
-                            }
-                            className="border p-2 rounded w-full bme-input"
-                            required
-                        >
-                            <option value="">Select State</option>
-                            {states.map((state) => (
-                                <option key={state} value={state}>
-                                    {state}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        <span>
-                            City <span className="text-red-500"> *</span>
-                        </span>
-                        <select
-                            value={postData.company_located_city}
-                            onChange={(e) =>
-                                handleInputChange("company_located_city", e.target.value)
-                            }
-                            className="border p-2 rounded w-full bme-input"
-                            required
-                            disabled={companyData?.company_located_city === postData.company_located_city}
-                        >
-                            <option value="">Select City</option>
-                            {cities.map((city) => (
-                                <option key={city} value={city}>
-                                    {city}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        <label htmlFor="user_phone_number">Business phone no.<span className="text-red-500"> *</span></label>
+    {/* State */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>State <span className="text-red-500">*</span></span>
+      <select
+        name="selectedState"
+        value={postData.company_located_state}
+        onChange={(e) => {
+          handleInputChange("company_located_state", e.target.value)
+          handleInputChange("company_located_city", "");
+        }}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+        required
+      >
+        <option value="">Select State</option>
+        {states.map((state) => (
+          <option key={state} value={state}>{state}</option>
+        ))}
+      </select>
+    </label>
 
-                        <div className="flex items-center justify-center space-x-2">
-                            <select
-                                id="countryCode"
-                                value={countryCode}
-                                onChange={(e) => setCountryCode(e.target.value)}
-                                className="block text-center w-[40%] px-1 py-2 mr-1 border border-gray-300 bg-transparent rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                            >
-                                {CountryCodes.map((code, index) => (
-                                    <option key={index} value={code.value}>
-                                        {code.label} ({code.value})
-                                    </option>
-                                ))}
-                            </select>
-                            <input
-                                type="number"
-                                id="phoneNumber"
-                                value={phoneNumber}
-                                onChange={handlePhoneChange}
-                                placeholder="Enter 10-digit phone number"
-                                required
-                                className="block w-full rounded-lg px-3 py-2 border bg-none border-gray-300 bg-transparent shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                            />
-                            {companyData?.company_contact_number != countryCode + phoneNumber && !otpSent && (
-                                <button
-                                    onClick={handleSendOtp}
-                                    className="w-[50%] px-3 py-2 bg-bme_blue text-white rounded-md"
-                                    disabled={loadingPhone}
-                                >
-                                    {loadingPhone ? (
-                                        <div className='flex justify-center items-center text-white'>
-                                            <LoaderButton />
-                                            Verify OTP
-                                        </div>
-                                    ) : (
-                                        <>Verify OTP</>
-                                    )}
-                                </button>
-                            )}
-                        </div>
-                        {otpSent && !isOtpVerified && (
-                            <div className="flex flex-col space-y-2 my-2">
-                                <label htmlFor="otp">Enter OTP<span className="text-red-500"> *</span></label>
-                                <div className="flex justify-center gap-2">
+    {/* City */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>City <span className="text-red-500">*</span></span>
+      <select
+        value={postData.company_located_city}
+        onChange={(e) => handleInputChange("company_located_city", e.target.value)}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+        required
+        disabled={companyData?.company_located_city === postData.company_located_city}
+      >
+        <option value="">Select City</option>
+        {cities.map((city) => (
+          <option key={city} value={city}>{city}</option>
+        ))}
+      </select>
+    </label>
 
-                                    {otp.map((digit, index) => (
-                                        <input
-                                            key={index}
-                                            className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input "
-                                            placeholder="•"
-                                            type="number"
-                                            maxLength={1}
-                                            onChange={(e) => handleOTPChange(index, e.target.value)}
-                                            onKeyDown={(e) => handleKeyDown(e, index)}
-                                            value={digit}
-                                            ref={(ref) => (otpInputs.current[index] = ref)}
-                                        />
-                                    ))}
-                                </div>
-                                <button type="submit" className="w-fit mx-auto custom-btn" onClick={() => {
-                                    handleVerifyOtp()
-                                }} disabled={loadingPhone}>
-                                    {loadingPhone ? (
-                                        <div className='flex justify-center items-center'>
-                                            <LoaderButton />
-                                            Verify OTP
-                                        </div>
-                                    ) : (
-                                        <>Verify OTP</>
-                                    )}
-                                </button>
-                            </div>
-                        )}
+    {/* Business Phone */}
+  {/* Business Phone */}
+<label className="w-full min-w-0 flex flex-col">
+  <span>Business phone no.<span className="text-red-500">*</span></span>
+  <div className="flex flex-row items-center gap-2 w-full">
+    <select
+      id="countryCode"
+      value={countryCode}
+      onChange={(e) => setCountryCode(e.target.value)}
+      className="text-center w-[30%] px-1 py-2 border rounded-lg shadow-sm"
+    >
+      {CountryCodes.map((code, index) => (
+        <option key={index} value={code.value}>
+          {code.label} ({code.value})
+        </option>
+      ))}
+    </select>
 
-                    </label>
-                    <label>
-                        <span>Website</span>
-                        <input
-                            type="url"
-                            value={postData.Website}
-                            onChange={(e) => handleInputChange("Website", e.target.value)}
-                            className="border p-2 rounded w-full bme-input"
-                        />
-                    </label>
-                    <label>
-                        <span>Company address</span>
-                        <input
-                            type="text"
-                            value={postData.company_address}
-                            onChange={(e) =>
-                                handleInputChange("company_address", e.target.value)
-                            }
-                            className="border p-2 rounded w-full bme-input"
-                        />
-                    </label>
-                    <label>
-                        <span>Company description</span>
-                        <textarea
-                            value={postData.company_description}
-                            onChange={(e) =>
-                                handleInputChange("company_description", e.target.value)
-                            }
-                            className="border p-2 rounded w-full bme-input"
-                        />
-                    </label>
+    <input
+      type="number"
+      id="phoneNumber"
+      value={phoneNumber}
+      onChange={handlePhoneChange}
+      placeholder="Enter 10-digit phone number"
+      className="w-[70%] rounded-lg px-3 py-2 border shadow-sm"
+      required
+    />
 
-                    <label>
-                        <span>Upload company catalogue</span>
-                        <input
-                            type="file"
-                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
-
-                            onChange={handleBrochureChange}
-                            className="border p-2 rounded w-full bme-input"
-                        />
-                        {brochureKey && (
-                            <div className="mt-2">
-                                <button onClick={async () => {
-                                    if (brochureKey) {
-                                        await deleteFileFromS3(brochureKey)
-                                    }
-                                    setPdfFile("")
-                                    setBrochureKey("")
-                                }} className="text-red-500">
-                                    Remove Brochure
-                                    <i className="fa fa-trash text-red-500" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                        )}
-                    </label>
-
-                    <label>
-                        <div>Upload company logo</div>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            id="logo_company"
-                            onChange={handleFileChange}
-                            className="border p-2 rounded hidden w-full"
-                        />
+    {companyData?.company_contact_number !== countryCode + phoneNumber && !otpSent && (
+      <button
+        onClick={handleSendOtp}
+        className="w-[30%] px-3 py-2 bg-bme_blue text-white rounded-md"
+        disabled={loadingPhone}
+      >
+        {loadingPhone ? <LoaderButton /> : "Verify OTP"}
+      </button>
+    )}
+  </div>
+  {otpSent && !isOtpVerified && (
+    <div className="flex flex-col space-y-2 my-2 w-full">
+      <label htmlFor="otp">Enter OTP<span className="text-red-500">*</span></label>
+      <div className="flex flex-wrap gap-2">
+        {otp.map((digit, index) => (
+          <input
+            key={index}
+            className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input"
+            placeholder="•"
+            type="number"
+            maxLength={1}
+            onChange={(e) => handleOTPChange(index, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            value={digit}
+            ref={(ref) => (otpInputs.current[index] = ref)}
+          />
+        ))}
+      </div>
+      <button
+        type="submit"
+        className="w-full sm:w-fit mx-auto custom-btn"
+        onClick={handleVerifyOtp}
+        disabled={loadingPhone}
+      >
+        {loadingPhone ? <LoaderButton /> : "Verify OTP"}
+      </button>
+    </div>
+  )}
+</label>
 
 
-                        {imageUrls && !imageFile && (
-                            <div className="relative mt-4 inline-block">
+    {/* Website */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Website</span>
+      <input
+        type="url"
+        value={postData.Website}
+        onChange={(e) => handleInputChange("Website", e.target.value)}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+      />
+    </label>
 
-                                <img
-                                    src={imageUrls || `/assets/images/company-defaultImage.jpg`}
-                                    alt="company logo"
-                                    className="image-standard mb-2 cursor-pointer"
-                                    onContextMenu={(e) => e.preventDefault()}
-                                />
-                                <button
-                                    type="button"
-                                    className="absolute top-0 right-0 bg-bme_white p-2 rounded-full shadow"
-                                    onClick={() => document.getElementById("logo_company").click()}
-                                >
-                                    <FaPencil />
-                                </button>
-                                {fileKey && (
-                                    <button onClick={async () => {
-                                        setImageFile("")
-                                        setImageRemoved(true)
-                                        setImageUrls(`/assets/images/company-defaultImage.jpg`)
-                                    }} className="text-red-500">
-                                        Remove Image{" "}
-                                        <i className="fa fa-trash text-red-500" aria-hidden="true"></i>
-                                    </button>
-                                )}
+    {/* Company Address */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Company address</span>
+      <input
+        type="text"
+        value={postData.company_address}
+        onChange={(e) => handleInputChange("company_address", e.target.value)}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+      />
+    </label>
 
+    {/* Company Description */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Company description</span>
+      <textarea
+        value={postData.company_description}
+        onChange={(e) => handleInputChange("company_description", e.target.value)}
+        className="border p-2 rounded w-full min-w-0 bme-input"
+      />
+    </label>
 
-                            </div>
-                        )}
+    {/* Upload Company Catalogue */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Upload company catalogue</span>
+      <input
+        type="file"
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
+        onChange={handleBrochureChange}
+        className="border p-2 rounded w-full bme-input"
+      />
+      {brochureKey && (
+        <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-2">
+          <span className="truncate max-w-full">{brochureKey}</span>
+          <button
+            onClick={async () => {
+              if (brochureKey) await deleteFileFromS3(brochureKey);
+              setPdfFile("");
+              setBrochureKey("");
+            }}
+            className="text-red-500 whitespace-nowrap"
+          >
+            Remove Brochure <i className="fa fa-trash text-red-500"></i>
+          </button>
+        </div>
+      )}
+    </label>
 
+    {/* Upload Company Logo */}
+    <label className="w-full min-w-0 flex flex-col">
+      <span>Upload company logo</span>
+      <input
+        type="file"
+        accept="image/*"
+        id="logo_company"
+        onChange={handleFileChange}
+        className="border p-2 rounded w-full hidden"
+      />
 
-                        {imageFile && (
-                            <div className=""><img
-                                src={URL.createObjectURL(imageFile) || `/assets/images/company-defaultImage.jpg`}
-                                onContextMenu={(e) => e.preventDefault()}
-                                alt="Company preview"
-                                className="mt-2 image-standard object-contain" />
-                                <button onClick={async () => {
-                                    setImageFile("");
-                                    setImageRemoved(true)
-                                    setImageUrls(`/assets/images/company-defaultImage.jpg`);
-                                }} className="text-red-500">
-                                    Remove image{" "}
-                                    <i className="fa fa-trash text-red-500" aria-hidden="true"></i>
-                                </button>
-                                {/* <button
-                                type="button"
-                                className="absolute top-0 right-0 bg-bme_white p-2 rounded-full shadow"
-                                onClick={() => document.getElementById("logo_company").click()}
-                            >
-                                <FaPencil />
-                            </button> */}
-                            </div>
-                        )}
+      {/* Preview Existing Image */}
+      {imageUrls && !imageFile && (
+        <div className="relative mt-4 w-full sm:w-64">
+          <img
+            src={imageUrls || `/assets/images/company-defaultImage.jpg`}
+            alt="company logo"
+            className="w-full h-auto rounded cursor-pointer object-contain"
+            onClick={() => document.getElementById("logo_company").click()}
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          <button
+            type="button"
+            className="absolute top-0 right-0 bg-bme_white p-2 rounded-full shadow"
+            onClick={() => document.getElementById("logo_company").click()}
+          >
+            <FaPencil />
+          </button>
+          {fileKey && (
+            <button
+              onClick={() => {
+                setImageFile("");
+                setImageRemoved(true);
+                setImageUrls(`/assets/images/company-defaultImage.jpg`);
+              }}
+              className="text-red-500 mt-2"
+            >
+              Remove Image <i className="fa fa-trash text-red-500"></i>
+            </button>
+          )}
+        </div>
+      )}
 
+      {/* Preview Newly Selected Image */}
+      {imageFile && (
+        <div className="mt-2 w-full sm:w-64">
+          <img
+            src={URL.createObjectURL(imageFile)}
+            alt="Company preview"
+            className="w-full h-auto rounded object-contain"
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          <button
+            onClick={() => {
+              setImageFile("");
+              setImageRemoved(true);
+              setImageUrls(`/assets/images/company-defaultImage.jpg`);
+            }}
+            className="text-red-500 mt-2"
+          >
+            Remove image <i className="fa fa-trash text-red-500"></i>
+          </button>
+        </div>
+      )}
+    </label>
+  </div>
 
-                    </label>
-                </div>
+  {/* Submit Buttons */}
+  <div className="flex flex-col sm:flex-row mt-6 gap-2">
+    <button type="submit" className="custom-btn" onClick={handleSubmit} disabled={loading}>
+      {loading ? <LoaderButton /> : "Submit"}
+    </button>
+    <button className="custom-btn" onClick={handleCancel}>
+      Cancel
+    </button>
+  </div>
 
-                <div className="flex mt-6">
-                    <button type="submit" className=" custom-btn" onClick={handleSubmit} disabled={loading}>
-                        {loading ? (
-                            <div className='flex justify-center items-center'>
-                                <LoaderButton />
-                                Submitting
-                            </div>
-                        ) : (
-                            <>Submit</>
-                        )}
-                    </button>
-                    <button className="custom-btn ml-2" onClick={() => {
-                        handleCancel()
-                    }}>
-                        Cancel
-                    </button>
-                </div>
-                <CustomToastContainer />
-            </div>
+  <CustomToastContainer />
+</div>
+
             {showCropModal && (
                 <div className="fixed inset-0 bg-black/50 dark:bg-white/5 backdrop-blur-sm z-50 flex items-center justify-center p-4 ">
                     <div className="bg-bme_white rounded-lg shadow-lg w-full max-w-md overflow-hidden">

@@ -218,15 +218,21 @@ const DeleteAccountGlobal = () => {
                   </option>
                 ))}
               </select>
-              <input
-                type="number"
-                  autoComplete="off"
-                className="w-full p-2 border rounded"
-                placeholder="Mobile Number"
-                value={mobileNumber}
-                onChange={(e) => setMobileNumber(e.target.value)}
-                maxLength={10}
-              />
+             <input
+  type="text" // use text, not number
+  autoComplete="off"
+  className="w-full p-2 border rounded"
+  placeholder="Mobile Number"
+  value={mobileNumber}
+  onChange={(e) => {
+    const value = e.target.value;
+    // Allow only digits and max 10 characters
+    if (/^\d*$/.test(value) && value.length <= 10) {
+      setMobileNumber(value);
+    }
+  }}
+/>
+
             </div>
             <button
               onClick={handleSendOtp}

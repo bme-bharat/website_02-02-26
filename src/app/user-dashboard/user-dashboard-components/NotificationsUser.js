@@ -29,13 +29,13 @@ const NotificationsUser = ({ setNotificationModalOpen }) => {
           command: 'getUserNotifications',
           user_id: user.user_id
         });
-// console.log(response.data)
+
         if (response.data && Array.isArray(response.data.data)) {
           const sortedNotifications = response.data.data.sort((a, b) => b.timestamp - a.timestamp);
           setNotifications(sortedNotifications);
         }
       } catch (error) {
-        console.error("Error fetching notifications:", error);
+    
       } finally {
         setLoading(false);
       }
@@ -73,14 +73,17 @@ const NotificationsUser = ({ setNotificationModalOpen }) => {
       router.push(`/user-dashboard/forums/${notification.forum_id}?comment_id=${notification.comment_id}`);
     } else if (notification.notificationType === 'reaction') {
       router.push(`/user-dashboard/forums/${notification.forum_id}?reaction_id=${notification.reaction_id}`);
-    } else if (notification.notificationType === 'forum_post') {
+    } 
+    else if (notification.notificationType === 'job_suggestion') {
+      router.push(`/user-dashboard/jobs/${notification.job_post_id}`);
+    }else if (notification.notificationType === 'forum_post') {
       router.push(`/user-dashboard/forums/${notification.forum_id}`);
     } else if (notification.notificationType === 'subscription_alert') {
       router.push(`/user-dashboard/subscription`);
     }
   if (notification.notificationType === 'contact_alert') {
   if (notification.enquirer_user_type === 'company') {
-    console.log(notification.enquirer_user_type);
+
     router.push(`/user-dashboard/company/${notification.enquirer_id}`);
   } else {
     router.push(`/user-dashboard/users/${notification.enquirer_id}`);

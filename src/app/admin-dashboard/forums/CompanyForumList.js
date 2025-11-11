@@ -523,7 +523,7 @@ const CompanyForumList = () => {
 
 
       {/* Posts Feed */}
-      <div className="w-full md:w-6/12 p-3 pt-0 md:p-4 md:pt-0 md:mt-3 min-h-screen pb-36">
+      <div className="w-full md:w-7/12 p-3 pt-0 md:p-4 md:pt-0 md:mt-3 min-h-screen pb-36">
         {/* Mobile Search */}
         <div className="flex flex-col sm:flex-row mt-3 sm:mt-0 justify-between sm:justify-center sm:gap-2 items-center mb-6 lg:hidden">
           <div className="max-w-md w-full mx-auto ">

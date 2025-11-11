@@ -502,218 +502,210 @@ const UserSignupScreen = () => {
       </div>
       <hr className="mt-2 mb-4 border-gray-300" />
 
-      <form onSubmit={handleSubmit}>
-        <div className="mb-4">
-          <label className="block mb-2 font-medium text-text_grey text-center">Profile Image</label>
-          <div className="text-center">
-            <img
-              src={formData.imageUri || '/assets/images/male-defaultImage.jpg'}
-              alt="Profile"
-              onContextMenu={(e) => e.preventDefault()}
-              className="h-32 w-32 rounded-full object-cover mb-4 mx-auto cursor-pointer"
-              onClick={handleImagePreviewClick}
-            />
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageSelection}
-                autoComplete="off"
-              className="hidden"
-              id="image-upload-input"
-            />
-            <p className="text-text_grey text-sm">Click to upload image (Max 5 MB)</p>
-            {formData.imageUri && (
-              <button
-                type="button"
-                onClick={handleRemoveImage}
-                className="text-red-600 hover:underline"
-              >
-                Remove Image X
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
-          {/* Left Column */}
+   <form onSubmit={handleSubmit} className="max-w-4xl mx-auto p-4">
+  {/* Two-column layout */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {/* First Name */}
+    <div>
+      <label className="block mb-1 font-medium text-text_grey">
+        First name <span className="text-red-500">*</span>
+      </label>
+      <input
+        type="text"
+        name="firstName"
+        autoComplete="off"
+        value={formData.firstName}
+        onChange={handleFirstName}
+        className="w-full p-2 border rounded bme-input"
+      />
+      {error?.firstName && (
+        <p className="text-red-500 text-sm">{error.firstName}</p>
+      )}
+    </div>
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">First name<span className="text-red-500"> *</span></label>
-            <input
-              type="text"
-              name="firstName"
-              value={formData.firstName} 
-               autoComplete="off"
+    {/* Last Name */}
+    <div>
+      <label className="block mb-1 font-medium text-text_grey">
+        Last name
+      </label>
+      <input
+        type="text"
+        name="lastName"
+        autoComplete="off"
+        value={formData.lastName}
+        onChange={handleLastName}
+        className="w-full p-2 border rounded bme-input"
+      />
+      {error?.lastName && (
+        <p className="text-red-500 text-sm">{error.lastName}</p>
+      )}
+    </div>
 
-              onChange={handleFirstName}
-              className="border p-2 rounded w-full bme-input"
-            />
-            {error && error.firstName && (
-              <label htmlFor="firstName"><span className="text-red-500 text-sm"> {error.firstName} </span></label>
-            )}
-          </div>
+    {/* Email (full width) */}
+{/* Email & OTP */}
+<div className="md:col-span-2">
+  <label className="block mb-1 font-medium text-text_grey">
+    Email <span className="text-red-500">*</span>
+  </label>
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">Last name</label>
-            <input
-              type="text"
-              name="lastName"
-              value={formData.lastName}
-                autoComplete="off"
-              onChange={handleLastName}
-              className="border p-2 rounded w-full bme-input"
-            />
-            {error && error.lastName && (
-              <label htmlFor="lastName"><span className="text-red-500 text-sm"> {error.lastName} </span></label>
-            )}
-          </div>
+  <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4">
+    <input
+      type="email"
+      name="email"
+      autoComplete="off"
+      value={formData.email}
+      onChange={handleInputChange}
+      className="w-full p-2 border rounded bme-input mb-2 sm:mb-0"
+      disabled={loading}
+    />
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">Email<span className="text-red-500"> *</span></label>
-            <div className='flex justify-center items-center gap-4'>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                  autoComplete="off"
-                onChange={handleInputChange}
-                className="border p-2 rounded w-full bme-input"
-                disabled={loading}
-              />
-              {formData.email && formData.email !== verifiedEmail && !otpSent ? (
-                <button
-                  onClick={handleSendOtp}
-                  className="w-[50%] sm:w-[30%] px-3 py-2 bg-bme_blue text-white rounded-md"
-                  disabled={loading}
-                >
-                  {loading ? "Sending OTP..." : "Verify OTP"}
-                </button>
-              ) : null}
-            </div>
-          </div>
+    {!otpSent && formData.email && formData.email !== verifiedEmail && (
+      <button
+        type="button"
+        onClick={handleSendOtp}
+        className="w-full sm:w-[30%] px-3 py-2 bg-bme_blue text-white rounded-md"
+        disabled={loading}
+      >
+        {loading ?<LoaderButton/> : "Verify OTP"}
+      </button>
+    )}
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">Gender <span className="text-red-500"> *</span></label>
-            <div className="flex gap-4">
-              <label>
-                <input
-                  type="radio"
-                  name="gender"
-                    autoComplete="off"
-                  value="Male"
-                  onChange={handleInputChange}
-                  checked={formData.gender === 'Male'}
-                />{' '}
-                Male
-              </label>
-              <label>
-                <input
-                  type="radio"
-                    autoComplete="off"
-                  name="gender"
-                  value="Female"
-                  onChange={handleInputChange}
-                  checked={formData.gender === 'Female'}
-                />{' '}
-                Female
-              </label>
-            </div>
-          </div>
+    {otpSent && !isOtpVerified && (
+      <div className="flex gap-2 justify-start">
+        {otp.map((digit, index) => (
+          <input
+            key={index}
+            autoComplete="off"
+            className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input"
+            type="number"
+            maxLength={1}
+            placeholder="•"
+            value={digit}
+            onChange={(e) => handleOTPChange(index, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            ref={(ref) => (otpInputs.current[index] = ref)}
+          />
+        ))}
+        <button
+          type="button"
+          onClick={handleVerifyOtp}
+          className="px-3 py-2 bg-bme_blue text-white rounded-md"
+          disabled={loading}
+        >
+          {loading ? <LoaderButton /> : "Verify OTP"}
+        </button>
+      </div>
+    )}
+  </div>
+</div>
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">State<span className="text-red-500"> *</span></label>
-            <select
-              name="selectedState"
-              value={formData.selectedState}
-              onChange={handleInputChange}
-              className="border p-2 rounded w-full bme-input"
-            >
-              <option value="">Select State</option>
-              {states.map((state) => (
-                <option key={state} value={state}>
-                  {state}
-                </option>
-              ))}
-            </select>
-          </div>
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">City<span className="text-red-500"> *</span></label>
-            <select
-              name="selectedCity"
-              value={formData.selectedCity}
-              onChange={handleInputChange}
-              className="border p-2 rounded w-full bme-input"
-            >
-              <option value="">Select City</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </div>
+    {/* State */}
+    <div>
+      <label className="block mb-1 font-medium text-text_grey">
+        State <span className="text-red-500">*</span>
+      </label>
+      <select
+        name="selectedState"
+        value={formData.selectedState}
+        onChange={handleInputChange}
+        className="w-full p-2 border rounded bme-input"
+      >
+        <option value="">Select State</option>
+        {states.map((state) => (
+          <option key={state} value={state}>
+            {state}
+          </option>
+        ))}
+      </select>
+    </div>
 
-          {/* Right Column */}
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">Date of Birth<span className="text-red-500"> *</span></label>
-            <input
-              autoComplete="off"
-              type="date"
-              value={formData.dateOfBirth}
-              onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-              max={minAgeDate}
-              className="w-fit p-2 border border-gray-300 rounded-lg bme-input"
-              required
-            />
-          </div>
+    {/* City */}
+    <div>
+      <label className="block mb-1 font-medium text-text_grey">
+        City <span className="text-red-500">*</span>
+      </label>
+      <select
+        name="selectedCity"
+        value={formData.selectedCity}
+        onChange={handleInputChange}
+        className="w-full p-2 border rounded bme-input"
+      >
+        <option value="">Select City</option>
+        {cities.map((city) => (
+          <option key={city} value={city}>
+            {city}
+          </option>
+        ))}
+      </select>
+    </div>
 
-          <div className="mb-4">
-            <label className="block mb-2 font-medium text-text_grey">Organisation / Institution</label>
-            <input
-              type="text"
-                autoComplete="off"
-              name="collage"
-              value={formData.collage}
-              onChange={handleInputChange}
-              className="border p-2 rounded w-full bme-input"
-            />
-          </div>
-        </div>
+    {/* Date of Birth */}
+    <div>
+      <label className="block mb-1 font-medium text-text_grey">
+        Date of Birth <span className="text-red-500">*</span>
+      </label>
+      <input
+        autoComplete="off"
+        type="date"
+        value={formData.dateOfBirth}
+        onChange={(e) =>
+          setFormData({ ...formData, dateOfBirth: e.target.value })
+        }
+        max={minAgeDate}
+        className="w-full p-2 border rounded bme-input"
+        required
+      />
+    </div>
 
-        {/* OTP Section */}
-        {otpSent && !isOtpVerified && (
-          <div className="flex flex-col space-y-2">
-            <label htmlFor="otp">Enter OTP<span className="text-red-500"> *</span></label>
-            <div className="flex justify-center gap-2">
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                    autoComplete="off"
-                  className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input "
-                  placeholder="•"
-                  type="number"
-                  maxLength={1}
-                  onChange={(e) => handleOTPChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(e, index)}
-                  value={digit}
-                  ref={(ref) => (otpInputs.current[index] = ref)}
-                />
-              ))}
-            </div>
-            <button type="submit" className="w-fit mx-auto custom-btn" onClick={() => handleVerifyOtp()} disabled={loading}>
-              {loading ? (
-                <div className='flex justify-center items-center'>
-                  <LoaderButton />
-                  Verifying OTP
-                </div>
-              ) : (
-                <>Verify OTP</>
-              )}
-            </button>
-          </div>
-        )}
+    {/* Gender */}
+    <div>
+      <label className="block mb-1 font-medium text-text_grey">
+        Gender <span className="text-red-500">*</span>
+      </label>
+      <div className="flex gap-4">
+        <label>
+          <input
+            type="radio"
+            name="gender"
+            autoComplete="off"
+            value="Male"
+            checked={formData.gender === "Male"}
+            onChange={handleInputChange}
+          />{" "}
+          Male
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="gender"
+            autoComplete="off"
+            value="Female"
+            checked={formData.gender === "Female"}
+            onChange={handleInputChange}
+          />{" "}
+          Female
+        </label>
+      </div>
+    </div>
 
-        <hr className="my-4  border-gray-300" />
+    {/* Organisation / Institution (full width) */}
+    <div className="md:col-span-2">
+      <label className="block mb-1 font-medium text-text_grey">
+        Organisation / Institution
+      </label>
+      <input
+        type="text"
+        autoComplete="off"
+        name="collage"
+        value={formData.collage}
+        onChange={handleInputChange}
+        className="w-full p-2 border rounded bme-input"
+      />
+    </div>
+    
+  </div>
+ <hr className="my-4  border-gray-300" />
 
 
         <div className='flex justify-start items-center'>
@@ -728,7 +720,9 @@ const UserSignupScreen = () => {
             )}
           </button>
         </div>
-      </form>
+
+</form>
+
       <CustomToastContainer />
 
       {showCropModal && (

@@ -210,6 +210,12 @@ const ServiceEdit = () => {
     const handleFileChange = (event) => {
         const selectedFile = event.target.files[0];
         if (!selectedFile) return;
+  // Check size (5 MB = 5 * 1024 * 1024 bytes)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+       toast.error("File size exceeds 5MB. Please upload a smaller file.");
+    event.target.value = ""; // Reset input
+    return;
+  }
 
         setFile(selectedFile);
     };
@@ -401,6 +407,21 @@ const ServiceEdit = () => {
             if (res.data.status === "success") {
                 await deleteMarkedFiles();
                 toast.success(`Service updated successfully.`);
+                    // ---- Update cached service list ----
+    const cachedServices = JSON.parse(sessionStorage.getItem("serviceList")) || [];
+    const updatedServices = cachedServices.map(service =>
+        service.service_id === service_id
+            ? {
+                ...service,
+                ...servicePayload,
+                images: uploadedImageKeys,
+                videos: uploadedVideoKey ? [uploadedVideoKey] : [],
+                files: uploadedFileKey ? [uploadedFileKey] : []
+            }
+            : service
+    );
+    sessionStorage.setItem("serviceList", JSON.stringify(updatedServices));
+
                 router.back();
             } else {
                 toast.error(res.data.message || res.data.errorMessage);

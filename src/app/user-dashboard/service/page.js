@@ -1,5 +1,5 @@
+import ServiceList from '@/app/company-dashboard/service/user-service-components/service_list';
 import React, { Suspense } from 'react'
-import ServiceList from './user-service-components/service_list';
 
 
 export const metadata = {

@@ -147,6 +147,12 @@ const ProductPostScreen = () => {
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
+  // Check size (5 MB = 5 * 1024 * 1024 bytes)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+       toast.error("File size exceeds 5MB. Please upload a smaller file.");
+    event.target.value = ""; // Reset input
+    return;
+  }
 
     setFile(selectedFile);
   };
@@ -414,6 +420,7 @@ const ProductPostScreen = () => {
               id="title"
                          autoComplete="off"
               type="text"
+       
               value={productData.title}
               onChange={(e) => setProductData({ ...productData, title: e.target.value })}
               className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5"
@@ -820,6 +827,7 @@ const ProductPostScreen = () => {
                   </label><input
                       id="other-certifications"
                       type="text"
+                     autoComplete="off"
                       value={productData.specifications.certifications}
                       onChange={(e) => setProductData({ ...productData, specifications: { ...productData.specifications, certifications: e.target.value } })}
                       className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5 mt-2"
@@ -835,6 +843,7 @@ const ProductPostScreen = () => {
                 <input
                   id="Warranty"
                   type="text"
+                autoComplete="off"
                   value={productData.specifications.warranty}
                   onChange={(e) => setProductData({ ...productData, specifications: { ...productData.specifications, warranty: e.target.value } })}
                   className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5"
@@ -848,6 +857,7 @@ const ProductPostScreen = () => {
                 <input
                   id="country_of_origin"
                   type="text"
+                         autoComplete="off"
                   value={productData.specifications.country_of_origin}
                   onChange={(e) => setProductData({ ...productData, specifications: { ...productData.specifications, country_of_origin: e.target.value } })}
                   className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5"
@@ -865,6 +875,7 @@ const ProductPostScreen = () => {
                 <input
                   id="package_contents"
                   type="text"
+                   autoComplete="off"
                   value={productData.specifications.package_contents}
                   onChange={(e) => setProductData({ ...productData, specifications: { ...productData.specifications, package_contents: e.target.value } })}
                   className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5"
@@ -913,6 +924,7 @@ const ProductPostScreen = () => {
                   </label><input
                       id="other-after_sales_service"
                       type="text"
+                           autoComplete="off"
                       value={productData.specifications.after_sales_service}
                       onChange={(e) => setProductData({ ...productData, specifications: { ...productData.specifications, after_sales_service: e.target.value } })}
                       className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5 mt-2"
@@ -928,6 +940,7 @@ const ProductPostScreen = () => {
                 <input
                   id="regulatory_and_compliance"
                   type="text"
+                   autoComplete="off"
                   value={productData.specifications.regulatory_and_compliance}
                   onChange={(e) => setProductData({ ...productData, specifications: { ...productData.specifications, regulatory_and_compliance: e.target.value } })}
                   className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5"
@@ -947,6 +960,7 @@ const ProductPostScreen = () => {
             </label>
             <input
               id="accessories"
+              autoComplete="off"
               type="text"
               value={productData.accessories}
               onChange={(e) => setProductData({ ...productData, accessories: e.target.value })}
@@ -964,6 +978,7 @@ const ProductPostScreen = () => {
             <input
               id="tags"
               type="text"
+             autoComplete="off"
               value={productData.tags}
               onChange={(e) => setProductData({ ...productData, tags: e.target.value })}
               placeholder='Product keywords (comma seperated)'

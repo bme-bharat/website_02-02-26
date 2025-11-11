@@ -1,39 +1,44 @@
-'use client';
-import React, { useEffect, useState, useContext } from "react";
-import { toast } from "react-toastify";
-import { CiSearch } from "react-icons/ci";
-import apiClient from "@/app/utils/apiClient";
-import { CustomToastContainer } from "@/app/components/CustomToastContainer";
-import { useRouter } from "next/navigation";
+'use client'
+import React, { useState, useEffect, useContext, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import LoaderButton from "@/app/components/LoaderButton";
 import { AuthContext } from "@/app/context/AuthContext";
-import { TiInfo } from "react-icons/ti";
+import { FetchMoreContext } from "@/app/context/FetchMoreContext";
+import apiClient from "@/app/utils/apiClient";
+import Highlighter from "@/app/utils/SearchQueryHighlighter";
+
+import { FaSearch, FaEdit, FaRupeeSign, FaArrowUp, FaArrowDown } from "react-icons/fa";
+import { MdDelete, MdContactPhone } from "react-icons/md";
 import { ImCross } from "react-icons/im";
-import { FaEdit, FaRupeeSign } from "react-icons/fa";
-import { MdContactPhone, MdDelete } from "react-icons/md";
+import { TiInfo } from "react-icons/ti";
+import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 import { product_category } from "@/app/constants/Data";
 import { ChevronDown, ChevronUp } from "lucide-react";
+
+import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
-import { FetchMoreContext } from "@/app/context/FetchMoreContext";
-import LoaderButton from "@/app/components/LoaderButton";
-import SearchComponent from "@/app/utils/searchComponent";
-import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 
-const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear }) => {
+
+const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear ,handleSearchResults}) => {
   const [isOpen, setIsOpen] = useState(false);
-
   const handleCheckboxChange = (category) => {
+    const updatedCategories = selectedCategories.includes(category)
+      ? selectedCategories.filter((c) => c !== category)
+      : [...selectedCategories, category];
 
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    );
+    setSelectedCategories(updatedCategories);
+
+    if (handleSearchResults) {
+      handleSearchResults("", updatedCategories); // 🔑 call parent function
+    }
   };
 
-  const handleClear = () => {
-    setSelectedCategories([]);
-    if (onClear) onClear();   // 🔑 trigger refresh on clear
-  };
+const handleClear = () => {
+  const clearedCategories = [];
+  setSelectedCategories(clearedCategories);
+  if (onClear) onClear(clearedCategories); // trigger parent refresh with empty array
+};
+
 
   return (
     <div className="my-0 mb-4 md:my-4">
@@ -61,7 +66,7 @@ const CategoryFilter = ({ product_category_data, selectedCategories, setSelected
 
       {/* Large screen header */}
       <div className="hidden md:flex justify-between items-center">
-        <h4 className="font-semibold mb-2">Select categories</h4>
+  <h4 className="font-semibold mb-2">Select categories</h4>
         <button onClick={handleClear} className="px-3 py-1 custom-btn">
           Clear
         </button>
@@ -86,148 +91,303 @@ const CategoryFilter = ({ product_category_data, selectedCategories, setSelected
   );
 };
 
-// ServiceList Component
-const ServiceList = () => {
-  const [serviceImageUrls, setServiceImageUrls] = useState({});
-  const [filteredServices, setFilteredServices] = useState([]);
-  const [allServices, setAllServices] = useState([]);
-
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const [loading, setLoading] = useState(false)
-
-  const { setIsFetchingMoreContext } = useContext(FetchMoreContext)
-
-  const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
-  const router = useRouter();
-
-  const { user } = useContext(AuthContext);
-  const [searchQuery, setSearchQuery] = useState('')
-
+const PromotionalSlider = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [imageErrors, setImageErrors] = useState({});
+  const [imagesLoaded, setImagesLoaded] = useState({});
+  const [banners, setBanners] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  // Fetch banners from AWS API
   useEffect(() => {
-    if (!user || (Array.isArray(user) && user?.length === 0)) {
-      router.push('/');
-    }
-  }, [user, router]);
-
-  if (!user || (Array.isArray(user) && user?.length === 0)) {
-    return null;
-  }
-  const user_id = user.company_id;
-  const [contactDetails, setContactDetails] = useState([]);
-  const [openDiv, setOpenDiv] = useState(false);
-  const [selectedCategories, setSelectedCategories] = useState([]);
-
-  const product_category_data = Object.keys(product_category);
-const handleClearCategories = () => {
-  setFilteredServices([]);
-  setAllServices([]);
-  setLastEvaluatedKey(null);
-  fetchMoreServices();   // 🔑 fetch initial products again
-};
-
-  useEffect(() => {
-    const filterServices = async () => {
-      setLastEvaluatedKey(null)
-      if (selectedCategories.length === 0) {
-        setFilteredServices(allServices);
-        return;
-      }
-
+    const fetchBanners = async () => {
       try {
-        const response = await apiClient.post('/searchServices', {
-          command: 'searchServices',
-          categories: selectedCategories,
-          limit: 100,
+        setLoading(true);
+        
+        // Call your getBannerImages API for the main banner
+        const response = await apiClient.post('getBannerImages', {
+          command: 'getBannerImages',
+          banners_id: 'serviceAd01'
         });
 
-        if (response.data.status === 'success') {
-          const services = response.data.response;
-          const uniqueFilteredServices = [...new Set(services)];
-          setFilteredServices(uniqueFilteredServices);
-          await getImageUrls(uniqueFilteredServices)
-        } else {
-          setFilteredServices([]);
+        if (response.data.status === 'success' && response.data.response.length > 0) {
+          const bannerData = response.data.response[0];
+          
+          if (bannerData.files && bannerData.files.length > 0) {
+            const transformedBanners = await Promise.all(
+              bannerData.files.map(async (file, index) => {
+                try {
+                  const signedUrlResponse = await apiClient.post(
+                    process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+                    {
+                      command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+                      bucket_name: 'bme-app-admin-data',
+                      key: file.fileKey
+                    }
+                  );
+
+                  return {
+                    id: index + 1,
+                    title: file.title || `Banner ${index + 1}`,
+                    description: file.description || "Discover amazing products",
+                    image: signedUrlResponse.data || file.fallbackImage || "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    fallbackImage: "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    cta: file.category || "Learn More",
+                    targetUrl: file.redirect?.target_url || "#",
+                    fileKey: file.fileKey
+                  };
+                } catch (error) {
+                  console.error('Error getting signed URL for banner:', error);
+                  return {
+                    id: index + 1,
+                    title: file.title || `Banner ${index + 1}`,
+                    description: file.description || "Discover amazing products",
+                    image: file.fallbackImage || "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    fallbackImage: "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    cta: file.category || "Learn More",
+                    targetUrl: file.redirect?.target_url || "#",
+                    fileKey: file.fileKey
+                  };
+                }
+              })
+            );
+            setBanners(transformedBanners);
+          }
         }
-      } catch (error) {
-        console.error('Error searching services:', error);
-        toast.error('Error fetching services');
+      } catch (err) {
+        console.error('Error fetching banners:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
     };
 
-    filterServices();
-  }, [selectedCategories]);
+    fetchBanners();
+  }, []);
 
-const fetchMoreServices = async () => {
-  if (lastEvaluatedKey) {
-    setIsFetchingMore(true);
-  } else {
-    setLoading(true);
-  }
+  const handleImageError = (bannerId) => {
+    setImageErrors(prev => ({ ...prev, [bannerId]: true }));
+  };
 
-  try {
-    const response = await apiClient.post('/getAllServices', {
-      command: 'getAllServices',
-      limit: 8,
-      lastEvaluatedKey,
-    });
+  const handleImageLoad = (bannerId) => {
+    setImagesLoaded(prev => ({ ...prev, [bannerId]: true }));
+  };
 
-    if (response.data.status === 'success') {
-      const services = response.data.response;
+  const getImageUrl = (banner) => {
+    return imageErrors[banner.id] ? banner.fallbackImage : banner.image;
+  };
 
-      // Deduplicate by service_id
-      const merged = [...allServices, ...services];
-      const uniqueServices = Array.from(
-        new Map(merged.map(s => [s.service_id, s])).values()
-      );
-
-      setAllServices(uniqueServices);
-      setFilteredServices(uniqueServices);
-
-      await getImageUrls(uniqueServices);
-
-      setLastEvaluatedKey(response.data.lastEvaluatedKey || null);
-      setIsFetchingMoreContext(!!response.data.lastEvaluatedKey);
+  const handleBannerClick = (banner) => {
+    if (banner.targetUrl && banner.targetUrl !== "#") {
+      window.open(banner.targetUrl, '_blank', 'noopener,noreferrer');
     }
-  } catch (error) {
-    console.error(error);
-    toast.error('Error fetching more services');
-  } finally {
-    setIsFetchingMore(false);
-    setLoading(false);
-  }
-};
-
-
+  };
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (
-        !isFetchingMore &&
-        lastEvaluatedKey &&
-        !searchQuery.trim() &&
-        window.innerHeight + document.documentElement.scrollTop + 500 >=
-        document.documentElement.offsetHeight
-      ) {
-        fetchMoreServices();
-      }
-    };
+    if (banners.length === 0) return;
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isFetchingMore, lastEvaluatedKey]);
+    setProgress(0);
+    
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % banners.length);
+    }, 5000);
+
+    const progressInterval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) return 0;
+        return prev + 1;
+      });
+    }, 50);
+
+    return () => {
+      clearInterval(interval);
+      clearInterval(progressInterval);
+    };
+  }, [currentSlide, banners.length]);
+
+  const nextSlide = () => {
+    if (banners.length === 0) return;
+    setProgress(0);
+    setCurrentSlide((prev) => (prev + 1) % banners.length);
+  };
+
+  const prevSlide = () => {
+    if (banners.length === 0) return;
+    setProgress(0);
+    setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
+  };
+
+  const goToSlide = (index) => {
+    if (banners.length === 0) return;
+    setProgress(0);
+    setCurrentSlide(index);
+  };
+
+  // Simple whitesmoke placeholder
+  const SimplePlaceholder = () => (
+    <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl bg-whitesmoke">
+      <div className="w-full h-full flex items-center justify-center">
+        <div className="text-center text-gray-500">
+       
+        
+        </div>
+      </div>
+    </div>
+  );
+
+  if (loading || banners.length === 0) {
+    return <SimplePlaceholder />;
+  }
+
+  return (
+    <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl group bg-gray-200">
+      {/* Slides */}
+      <div className="relative w-full h-full">
+        {banners.map((banner, index) => (
+          <div
+            key={banner.id}
+            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+              index === currentSlide 
+                ? 'opacity-100 transform translate-x-0' 
+                : 'opacity-0 transform translate-x-4'
+            }`}
+          >
+            {/* Background Image */}
+            <div className="absolute inset-0">
+              <img
+                src={getImageUrl(banner)}
+                alt={banner.title}
+                className="w-full h-full object-cover"
+                onError={() => handleImageError(banner.id)}
+                onLoad={() => handleImageLoad(banner.id)}
+              />
+            </div>
+            
+            {/* Text Content - Hidden on mobile, shown on desktop */}
+            <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12">
+              {/* Show text content only on medium screens and above */}
+              <div 
+                className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 md:p-6 max-w-lg z-10 cursor-pointer hidden md:block"
+                onClick={() => handleBannerClick(banner)}
+              >
+                <h2 className="text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold mb-3 md:mb-4 leading-tight text-white">
+                  {banner.title}
+                </h2>
+                <p className="text-sm md:text-base lg:text-lg mb-4 md:mb-6 leading-relaxed text-white">
+                  {banner.description}
+                </p>
+                <button className="bg-white text-gray-800 px-4 md:px-6 lg:px-8 py-2 md:py-3 rounded-xl font-bold text-sm md:text-base lg:text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                  {banner.cta} →
+                </button>
+              </div>
+              
+              {/* Mobile overlay with minimal info */}
+              <div 
+                className="md:hidden absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl p-4 z-10 cursor-pointer"
+                onClick={() => handleBannerClick(banner)}
+              >
+                <h3 className="text-lg font-bold text-white mb-2 truncate">
+                  {banner.title}
+                </h3>
+                <button className="bg-white text-gray-800 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-gray-100 transition-colors w-full">
+                  {banner.cta}
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Navigation Arrows - Hidden on mobile */}
+      <button
+        onClick={prevSlide}
+        className="absolute left-2 md:left-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full transition-all duration-300 opacity-0 md:group-hover:opacity-100 backdrop-blur-sm border border-white/30 z-20 hidden md:block"
+      >
+        <svg className="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      
+      <button
+        onClick={nextSlide}
+        className="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full transition-all duration-300 opacity-0 md:group-hover:opacity-100 backdrop-blur-sm border border-white/30 z-20 hidden md:block"
+      >
+        <svg className="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      {/* Indicators - Smaller on mobile */}
+      <div className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 md:space-x-3 z-20">
+        {banners.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            className={`w-3 h-3 md:w-4 md:h-4 rounded-full transition-all duration-300 backdrop-blur-sm border border-white/30 ${
+              index === currentSlide 
+                ? 'bg-white scale-110 md:scale-125' 
+                : 'bg-white/40 hover:bg-white/60'
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Progress Bar */}
+      <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
+        <div 
+          className="h-full bg-white transition-all duration-100 ease-linear"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const ServiceList = () => {
+  const { user } = useContext(AuthContext);
+  const user_type = user?.user_type;
+  const user_id = user?.company_id || user?.user_id;
+  const { setIsFetchingMoreContext } = useContext(FetchMoreContext);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [contactDetails, setContactDetails] = useState([]);
+  const [openDiv, setOpenDiv] = useState(false);
+
+  const [serviceImageUrls, setServiceImageUrls] = useState({}); 
+  const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [resultCount, setResultCount] = useState(0); 
+  const isMounted = useRef(false);
+  const [userId, setUserId] = useState("");
+
+  useEffect(() => {
+    if (user) setUserId(user.company_id || user.user_id);
+    setFilteredServices([]); 
+  }, [user]);
 
   const navigateToServiceDetails = (service_id) => {
-
-    router.push(`/company-dashboard/service/${service_id}`);
+    
+      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("serviceListScroll", window.scrollY); 
+      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); // Changed from productImageUrls
+    if (user_type === 'company') {
+      router.push(`/company-dashboard/service/${service_id}`);
+    } else if (user_type === 'users') {
+      router.push(`/user-dashboard/service/${service_id}`);
+    } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
+      router.push(`/admin-dashboard/service/${service_id}`);
+    }
   };
 
-  const navigateToCompanyDetails = (company_id) => {
- 
-    router.push(`/company-dashboard/company/${company_id}`);
-  };
 
   const getContactDetails = async (company_id) => {
-
     try {
       const res = await apiClient.post("/getContactDetails", {
         command: "getContactDetails",
@@ -236,31 +396,250 @@ const fetchMoreServices = async () => {
       });
 
       if (res.data.status === "success") {
-        const contactDetails = res.data.response || [];
-        setContactDetails(contactDetails);
+        setContactDetails(res.data.response || []);
         setOpenDiv(true);
       } else {
         setContactDetails([]);
         setOpenDiv(false);
       }
     } catch (error) {
-      console.error("Error fetching services:", error);
+      console.error("Error fetching contact details:", error);
+    }
+  };
+ const [filteredServices, setFilteredServices] = useState([]);
+const fetchServices = async (reset = false, query = "", categories = selectedCategories) => { // Changed from fetchProducts
+  if (!reset && !lastEvaluatedKey) return;
+
+  reset ? setLoading(true) : setIsFetchingMore(true);
+  
+
+  try {
+    const trimmedQuery = query.trim();
+    const isSearch = trimmedQuery.length > 0;
+
+    let params = {};
+    let endpoint = "";
+
+    if (isSearch || categories.length > 0) {
+      params = { 
+        searchQuery: trimmedQuery,
+        command: "searchServices",
+        categories:categories,  
+      };
+      endpoint = "/searchServices";
+    } else {
+      params = {
+        command: "getAllServices",
+        limit: 20,
+        lastEvaluatedKey: reset ? null : lastEvaluatedKey,
+      };
+      endpoint = "/getAllServices";
+    }
+
+    if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
+
+    const response = await apiClient.post(endpoint, params);
+
+    if (response.data.status === "success") {
+     
+      const services = response.data.response || [];
+      const nextKey = response.data.lastEvaluatedKey || null;
+
+      const updatedServices = reset ? services : [...filteredServices, ...services];
+      setFilteredServices(updatedServices);
+      setLastEvaluatedKey(nextKey);
+      setIsFetchingMoreContext(!!nextKey);
+      if (reset) setResultCount(response.data.count || services.length);
+
+      getImageUrls(updatedServices); 
+    } else if (response.data.status === "error" && reset) {
+      setFilteredServices([]);
+      setResultCount(0);
+    }
+  } catch (error) {
+    console.error("Error fetching services:", error); 
+  } finally {
+    reset ? setLoading(false) : setIsFetchingMore(false);
+    
+  }
+};
+
+
+  const getImageUrls = async (services) => { 
+    let urlsObject = {};
+    await Promise.all(
+      services.map(async (service) => {
+        if (service?.images?.[0]) {
+          try {
+            const res = await apiClient.post(
+              process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+              {
+                command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+                key: service.images[0],
+              }
+            );
+            if (res.data) urlsObject[service.service_id] = res.data;
+          } catch (error) {
+            console.error("Error fetching image URL:", error);
+          }
+        }
+      })
+    );
+    setServiceImageUrls((prev) => ({ ...prev, ...urlsObject }));
+  };
+
+  useEffect(() => {
+    const shouldReset = searchParams.get("reset") === "true";
+    if (shouldReset) {
+      sessionStorage.clear();
+      setFilteredServices([]); 
+      setServiceImageUrls({});
+      setLastEvaluatedKey(null);
+      setSearchQuery("");
+      setResultCount(0);
+      fetchServices(true); // Changed from fetchProducts
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
+    const cachedServices = sessionStorage.getItem("serviceList");
+    const cachedKey = sessionStorage.getItem("lastEvaluatedKey");
+    const cachedScroll = sessionStorage.getItem("serviceListScroll"); 
+    const cachedImages = sessionStorage.getItem("serviceImageUrls"); 
+
+    if (cachedServices) {
+      const services = JSON.parse(cachedServices);
+      setFilteredServices(services); 
+      setLastEvaluatedKey(cachedKey || null);
+      setServiceImageUrls(cachedImages ? JSON.parse(cachedImages) : {});
+      setResultCount(services.length);
+      if (cachedScroll) {
+        setTimeout(() => {
+          window.scrollTo({ top: parseInt(cachedScroll), behavior: "smooth" });
+        }, 50);
+      }
+      getImageUrls(services); 
+    } else {
+      fetchServices(true); 
+    }
+    isMounted.current = true;
+  }, [user_type, user_id, searchParams]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("serviceListScroll", window.scrollY); 
+      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [filteredServices, lastEvaluatedKey, serviceImageUrls]); 
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 200 &&
+        !isFetchingMore &&
+        lastEvaluatedKey
+      ) {
+        fetchServices(false, searchQuery); 
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isFetchingMore, lastEvaluatedKey, filteredServices, searchQuery]);
+useEffect(() => {
+  const handleFocus = () => {
+    sessionStorage.removeItem("serviceList");
+    fetchServices(true); // fetch fresh list
+  };
+
+  window.addEventListener("focus", handleFocus);
+  return () => window.removeEventListener("focus", handleFocus);
+}, []);
+
+  const product_category_data = Object.keys(product_category);
+const handleSearchResults = async (query, categories = selectedCategories) => {
+  setSearchQuery(query);
+ setFilteredServices([]); 
+  setLastEvaluatedKey(null);
+  if (query.trim() === "" && categories.length === 0) {
+    setFilteredServices([]); 
+    setLastEvaluatedKey(null);
+    setResultCount(0);
+    await fetchServices(true, "", []); 
+  } else {
+    await fetchServices(true, query, categories); 
+  }
+};
+
+
+  useEffect(() => {
+    const handleScroll = () => setShowScrollTop(window.scrollY > 200);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+const handleScrollButton = () => {
+  if (showScrollTop) {
+    sessionStorage.clear();
+    setFilteredServices([]); 
+    setServiceImageUrls({});
+    setLastEvaluatedKey(null);
+    setSearchQuery("");
+    setResultCount(0);
+    setSelectedCategories([]);
+    fetchServices(true, "", []); 
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+};
+
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const navigateToCompanyDetails = (company_id) => {
+     
+      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices)); 
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("serviceListScroll", window.scrollY); 
+      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+
+    if (user_type === 'company') {
+      router.push(`/company-dashboard/company/${company_id}`);
+    } else if (user_type === 'users') {
+      router.push(`/user-dashboard/company/${company_id}`);
+    } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
+      router.push(`/admin-dashboard/company/${company_id}`);
     }
   };
 
   const handleEditPress = (service_id) => {
-    router.push(`/company-dashboard/service/edit/?service_id=${encodeURIComponent(JSON.stringify(service_id))}`);
- 
+       
+      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices)); 
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("serviceListScroll", window.scrollY); 
+      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+
+    if (user_type === 'company') {
+      router.push(`/company-dashboard/service/edit/?service_id=${encodeURIComponent(JSON.stringify(service_id))}`);
+    } else if (user_type === 'users') {
+      router.push(`/user-dashboard/service/edit/?service_id=${encodeURIComponent(JSON.stringify(service_id))}`);
+    } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
+      router.push(`/admin-dashboard/service/edit/?service_id=${encodeURIComponent(JSON.stringify(service_id))}`);
+    }
   };
 
-  const handleDelete = async (service) => {
+
+  const handleDelete = async (service) => { 
     const service_id = service.service_id;
     const confirmDelete = window.confirm("Are you sure you want to delete this post?");
     if (confirmDelete) {
       try {
         const response = await apiClient.post('/deleteService', {
           command: "deleteService",
-          user_id: user.company_id,
+          user_id: service.company_id,
           service_id: service_id,
         });
 
@@ -293,8 +672,8 @@ const fetchMoreServices = async () => {
         await Promise.all(deleteRequests);
 
         if (response.data.status === 'success') {
-          setFilteredServices(filteredServices.filter(post => post.service_id !== service_id));
-          toast.success("Service has been successfully deleted.");
+
+          toast.success("Service has been successfully deleted."); // Changed message
         } else {
           toast.error(response.data.status_message);
         }
@@ -303,268 +682,220 @@ const fetchMoreServices = async () => {
       }
     }
   };
-
-  // get if scrolled
-  const [scrolled, setScrolled] = useState(false);
-  const toggleVisibility = () => {
-    if (window.scrollY > 50) {
-      setScrolled(true);
-    } else {
-      setScrolled(false);
-    }
-  };
-
-  useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility);
-    return () => {
-      window.removeEventListener("scroll", toggleVisibility);
-    };
-  }, []);
-
-  const setDefaultImage = (fileKey) => {
-    if (fileKey) {
-      return "/assets/images/bg-white.jpeg";
-    }
-
-    return "/assets/images/product-defaultImage.webp";
-  };
-
-  const getImageUrls = async (services) => {
-    let urlsObject = {};
-    await Promise.all(services.map(async (service) => {
-
-      if (service?.images[0]) {
-        try {
-          const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
-            command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-            key: service?.images[0],
-          });
-          const img_url = await res.data;
-
-          if (img_url) {
-            urlsObject[service.service_id] = img_url;
-            serviceImageUrls[service.service_id] = img_url;
-          }
-        } catch (error) {
-          console.error('Error fetching image URL:', error);
-        }
-      }
-    }));
-  }
-
-  const handleSearchResults = async (results) => {
-    setLastEvaluatedKey(null);
-    await getImageUrls(results);
-    setFilteredServices(results);
-  };
-
-useEffect(() => {
+const handleClearCategories = () => {
+  setSelectedCategories([]);
+  handleSearchResults(searchQuery, []);
+};
 
 
-  if (searchQuery.trim().length === 0) {
-    // Reset state properly
-    setFilteredServices([]);
-    setAllServices([]);
-    setLastEvaluatedKey(null);
+return (
+  <div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
 
-    // Fetch initial services fresh
-    fetchMoreServices();
-  }
-}, [searchQuery]);
+   <div className="mb-8">
+   <div className="mb-6">
+          <PromotionalSlider />
+        </div>
+   
+ 
+  </div>
+    <div className="flex flex-col md:flex-row gap-6">
+    
+      {/* Left Sidebar - Sticky on desktop */}
+      <div className="w-full md:w-64 lg:w-80 shrink-0">
+        <div className="sticky top-4 space-y-4"> {/* Added sticky positioning */}
+          {/* Search */}
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search services..." 
+              value={searchQuery}
+              onChange={(e) => handleSearchResults(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSearchResults(searchQuery);
+                if (e.key === "Escape") handleSearchResults("");
+              }}
+              className="p-2 pl-10 border rounded w-full"
+            />
+            <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+          </div>
 
-
-  return (
-    <div className="flex flex-col py-2 md:flex-row min-h-screen bg-bme_grey max-w-bme w-full mx-auto relative">
-      {/* Left Sidebar (Filters) */}
-      <div
-        className={`md:w-1/4 pt-4 md:p-4 bg-bme_white border-r max-h-[80vh] h-full flex flex-col md:block gap-2 items-center justify-center md:h-screen md:overflow-y-auto md:sticky ${scrolled ? 'md:top-24' : 'md:top-[106px]'
-          } rounded-md md:ml-1/4 transition-all duration-300 ease-in-out`}
-      >
-        <h3 className="text-lg font-semibold mb-4 hidden md:block">Filters</h3>
-
-        {/* Search Bar */}
-        <div className="relative mb-1 md:mb-4 w-[90vw] md:w-auto">
-          <SearchComponent
-            searchKeys={['company_name', 'title', 'category']}
-            onQueryChange={(setQuery) => setSearchQuery(setQuery)}
-            onSearchResults={handleSearchResults}
-            searchQuery={searchQuery}
-            endpoint='/searchServices'
-            command='searchServices'
-            placeholder='Search services ..'
-            showCount={true}
-          />
-          {searchQuery && (
-            <p className="mb-6 -mt-3 text-text_grey">
-              {filteredServices?.length} services found
+          {/* Result Count */}
+            {user_type !== "BME_ADMIN" && searchQuery && !loading && (
+            <p className="text-text_grey">
+              {resultCount > 0 ? `${resultCount} services found` : "No services found"} 
             </p>
           )}
-        </div>
 
-        {/* Category Filter */}
-        <CategoryFilter
-          product_category_data={product_category_data}
-          selectedCategories={selectedCategories}
-          setSelectedCategories={setSelectedCategories}
-            onClear={handleClearCategories}
-        />
+          {/* Show only admin count */}
+          {user_type === "BME_ADMIN" && !loading && (
+            <p className="text-text_grey">
+              {resultCount > 0 ? `${resultCount} services found` : "No services found"}
+            </p>
+          )}
+          
+
+          {/* Category Filter */}
+          <div className="bg-bme_white p-4 rounded-lg shadow-sm"> {/* Added background and padding */}
+            <CategoryFilter
+              product_category_data={product_category_data}
+              selectedCategories={selectedCategories}
+              setSelectedCategories={(categories) => {
+                setSelectedCategories(categories);
+                handleSearchResults(searchQuery, categories); 
+              }}
+              handleSearchResults={handleSearchResults} 
+              onClear={handleClearCategories}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Right Section (Service Listings) */}
-      <div className="md:w-3/4 p-4 mb-20 pb-32">
-        {loading && (<Loader />)}
-        {filteredServices?.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {filteredServices?.map((service) => (
-                <div
-                  key={service.service_id}
-                  className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                  onClick={() => navigateToServiceDetails(service.service_id)}
-                >
-                  <img
-                    src={serviceImageUrls[service.service_id] || setDefaultImage(service?.images[0])}
-                    alt={service.title}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
-                    className="w-full h-48 object-contain mb-4 p-2"
-                  />
+      {/* Right Content - Services List */}
+      <div className="flex-1">
+        {loading && <Loader />}
 
-                  <div className="p-4">
+        {filteredServices?.length > 0 ? ( 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4"> {/* Fixed grid columns */}
+            {filteredServices.map((service) => ( 
+              <div
+                key={service.service_id} 
+                className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] flex flex-col"
+              >
+                {/* Image */}
+                <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-white-100 rounded">
+                  {loading ? (
+                    <span className="text-white-400"></span> 
+                  ) : serviceImageUrls[service.service_id] ? ( 
+                    <img
+                      src={serviceImageUrls[service.service_id]} 
+                      alt={service.title}
+                      className="w-full h-48 object-contain"
+                    />
+                  ) : (
+                    <span className="text-white-400"></span>
+                  )}
+                </div>
+
+                <div className="flex flex-col justify-between flex-1">
+                  <div>
                     <h4 className="text-h1 font-semibold">
-                      <SearchQueryHighlighter text={service.title} query={searchQuery} maxLength={25} />
+                      <SearchQueryHighlighter text={service.title} query={searchQuery} maxLength={25} /> 
                     </h4>
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
-                      <span className="font-bold">
-                        <SearchQueryHighlighter text={service.company_name} query={searchQuery} maxLength={25} />
-                      </span>
-
-                      <span className="text-sm text-text_grey -mt-1">
-                        <SearchQueryHighlighter text={service.company_category} query={searchQuery} />
-                      </span>
-                    </div>
-                    <SearchQueryHighlighter text={service.description} query={searchQuery} maxLength={30} />
-
-                    {service?.status === "Available" ? (
-                      <div className="flex gap-2 items-end h-[17px]">
-                        {service?.price ? (
-                          <span className="flex font-semibold text-h1 items-center justify-center leading-none">
-                            <FaRupeeSign /> {service.price}
-                          </span>
-                        ) : (
-                          <button type="button" onClick={(e) => {
-                            e.stopPropagation()
-                            getContactDetails(service.company_id)
-                          }} className="flex items-center justify-center gap-1 hover:underline"><MdContactPhone className="w-5 h-5" /> Contact supplier </button>
-                        )
-                        }
-                      </div>
-                    ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
-                      <p className="text-red-500 font-semibold text-lg">{service.status}</p>
-                    ) : null}
-
-                    <div className="flex justify-start space-x-3 mt-3">
-                      <button
-                        className="custom-btn"
-                        onClick={() => navigateToServiceDetails(service.service_id)}
-                      >
-                        View more
-                      </button>
-                      {service.company_id === user_id && (
-                        <>
-                          <button
-                            className="custom-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditPress(service.service_id);
-                            }}
-                          >
-                            <FaEdit />
-                          </button>
-                          <button
-                            className="custom-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(service);
-                            }}
-                          >
-                            <MdDelete />
-                          </button>
-                        </>
+                    <p className="text-text_grey mb-2">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p> 
+                    <p className="text-text_grey mb-4">
+                      <SearchQueryHighlighter text={service.description} query={searchQuery} maxLength={30} /> 
+                    </p>
+                    <div className="flex gap-2 items-end h-[17px]">
+                      {service?.price && service.price.trim() !== "" ? (
+                        <span className="flex font-semibold items-center justify-center leading-none text-h1">
+                          <FaRupeeSign /> {service.price}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            getContactDetails(service?.company_id);
+                          }}
+                          className="flex items-center justify-center gap-1 hover:underline"
+                        >
+                          <MdContactPhone className="w-5 h-5" /> Contact supplier
+                        </button>
                       )}
                     </div>
                   </div>
+
+                  {/* Buttons */}
+                  <div className="flex justify-start space-x-3 mt-3">
+                    <button className="custom-btn" onClick={() => navigateToServiceDetails(service.service_id)}> 
+                      View more
+                    </button>
+                    {(user.user_type === "BME_ADMIN" || service.company_id === user_id) ? (
+                      <>
+                        <button
+                          className="custom-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditPress(service.service_id);
+                          }}
+                        >
+                          <FaEdit />
+                        </button>
+                        <button
+                          className="custom-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(service);
+                          }}
+                        >
+                          <MdDelete />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="custom-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          getContactDetails(service?.company_id);
+                        }}
+                      >
+                        Contact
+                      </button>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
-
-            {lastEvaluatedKey && isFetchingMore && (
-              <div className="text-center mt-6">
-                <LoaderButton />
-                <p className="text-text_grey">Loading more services...</p>
               </div>
-            )}
-          </>
-        ) : (
-
-          <div className="flex justify-center items-center h-[70vh]">
-            {!loading && (
-              <p className="text-text_grey">No services found</p>
-            )}
+            ))}
           </div>
+        ) : (
+          !loading && !searchQuery && <p className="text-text_grey text-center mt-8">No services found</p>
         )}
       </div>
-      {openDiv && user_id != contactDetails.target_user_id && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-          <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
-
-            <div className="absolute top-0 right-4 p-4 " onClick={() => {
-              setOpenDiv(false)
-            }}>
-              <ImCross />
-            </div>
-            <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center"><TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}</p>
-            {contactDetails.target_user_phone_number && (
-
-              <div className="p-3  border rounded-lg mt-3 ">
-                <div className="">
-                  <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-                    // navigateToCompanyDetails(contactDetails.company_id)
-                  }}>
-                    <span className="font-bold text-lg">{contactDetails.target_user_name?.slice(0, 25) || "N/A"} {contactDetails.company_name?.length > 25 && ".."}</span>
-                    <span className="text-sm text-text_grey -mt-1">{contactDetails?.target_user_category}</span>
-                  </div>
-                </div>
-                {contactDetails.target_user_phone_number && (
-                  <div className="flex justify-start items-center py-1">
-                    <p className="w-48 shrink-0">company contact number</p>
-                    <span className="mr-1">:</span>
-                    <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                      {contactDetails?.target_user_phone_number}
-                    </a>
-
-                  </div>
-                )}
-                {/* {contactDetails.company_email_id && (
-                   <div className="flex justify-start items-center pt-1">
-                     <p className="w-48">company email id</p>
- 
- 
-                     <a href={`mailto:${contactDetails?.company_email_id}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                       : {" "} {contactDetails?.company_email_id || "Not specified"}
-                     </a>
- 
-                   </div>
-                 )} */}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      <CustomToastContainer />
     </div>
-  );
+
+   {/* Floating scroll-to-top button */}
+{showScrollTop && (
+  <button
+    onClick={handleScrollButton}
+    className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
+               bottom-16 right-4 md:bottom-6 md:right-4"
+    title="Scroll to Top"
+  >
+    <FaArrowUp />
+  </button>
+)}
+
+
+    {/* Contact modal */}
+    {openDiv && user_id !== contactDetails.target_user_id && (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+        <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
+          <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
+            <ImCross />
+          </div>
+          <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
+            <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
+          </p>
+          {contactDetails.target_user_phone_number && (
+            <div className="p-3 border rounded-lg mt-3">
+              <div className="flex justify-start items-center border-b py-1">
+                <p className="w-48 shrink-0">Contact Number</p>
+                <span className="mr-1">:</span>
+                <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
+                  {contactDetails?.target_user_phone_number}
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+
+    <CustomToastContainer />
+  </div>
+);
 };
 
-export default ServiceList;
+
+export default ServiceList

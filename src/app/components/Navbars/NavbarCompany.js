@@ -41,6 +41,12 @@ const NavbarCompany = () => {
   const [imageUrl, setImageUrl] = useState();
   const [loading2, setLoading] = useState(false)
 
+  const [activeTab, setActiveTab] = useState("/company-dashboard");
+
+const handleBottomNavClick = (path) => {
+  setActiveTab(path);
+  handleItemClick(); // close any open dropdowns if needed
+};
 
 
   const fetchProfile = async (userId) => {
@@ -81,15 +87,6 @@ const NavbarCompany = () => {
   const inputRef = useRef(null);
   const [searchInput, setSearchInput] = useState('');
 
-  const handleSearch = (e) => {
-    const searchTerm = searchInput.trim();
-    setProductSearchQuery(searchTerm);
-    router.push(`/company-dashboard/product`);
-    setTimeout(() => {
-      e.target.value = '';
-      inputRef.current?.blur(); // Removes focus from the input
-    }, 3000);
-  };
 
 
   useEffect(() => {
@@ -370,7 +367,7 @@ useEffect(() => {
                   My jobs
                 </Link>
                 <Link
-                  href={`/company-dashboard/job-seekers`}
+                  href={`/company-dashboard/job-seekers?reset=true`}
                   className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
                   onClick={handleItemClick}
                 >
@@ -464,7 +461,7 @@ useEffect(() => {
               Jobs <IoIosArrowDown className={`ml-1 ${isActive("/company-dashboard/jobs") ? "fill-white dark:fill-bme_blue" : "fill-white"}`} />
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
-              <Link href="/company-dashboard/jobs" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Latest jobs</Link>
+              <Link href="/company-dashboard/jobs?reset=true" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Latest jobs</Link>
               <Link href={`/company-dashboard/jobs/my-jobs/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My jobs</Link>
               <Link href={`/company-dashboard/jobs/post`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Post a job</Link>
             </div>
@@ -472,7 +469,7 @@ useEffect(() => {
 
           {/* Companies Dropdown */}
           <Link
-            href="/company-dashboard/company"
+            href="/company-dashboard/company?reset=true"
             className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${isActive("/company-dashboard/company") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-white/20"}`}
           >
             Companies
@@ -485,7 +482,7 @@ useEffect(() => {
               Products  <IoIosArrowDown className={`ml-1 ${isActive("/company-dashboard/product") ? "fill-white dark:fill-bme_blue" : "fill-white"}`} />
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
-              <Link href="/company-dashboard/product" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Products</Link>
+              <Link href="/company-dashboard/product?reset=true" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Products</Link>
               <Link href={`/company-dashboard/product/my-product-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My products</Link>
               <Link href="/company-dashboard/product/post" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Add product</Link>
             </div>
@@ -518,10 +515,10 @@ useEffect(() => {
           {/* Services Dropdown */}
           <div className="relative group">
             <button className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${isActive("/company-dashboard/service") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-white/20"}`}>
-              Services <IoIosArrowDown className={`ml-1 ${isActive("/company-dashboard/service") ? "fill-white dark:fill-bme_blue" : "fill-white"}`} />
+              Services <IoIosArrowDown className={`ml-1 ${isActive("/company-dashboard/service?reset=true") ? "fill-white dark:fill-bme_blue" : "fill-white"}`} />
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
-              <Link href="/company-dashboard/service" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Services</Link>
+              <Link href="/company-dashboard/service?reset=true" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Services</Link>
               <Link href={`/company-dashboard/service/my-service-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My services</Link>
               <Link href={`/company-dashboard/service/my-enquiry-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My enquiries</Link>
               <Link href={`/company-dashboard/service/post`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Add service</Link>
@@ -558,32 +555,7 @@ useEffect(() => {
           </div>
         </div>
 
-        <div className="mr-5 md:mr-10">
-          <div className="mr-5">
-            <div className="flex items-center justify-start border-white text-white focus-within:border-blue-100 transition-colors duration-200 border-b-2">
-              <input
-                type="text"
-                   autoComplete="off"
-                id="searchInput"
-                ref={inputRef}
-                placeholder="Search"
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => { e.key === 'Enter' && handleSearch(e) }}
-                className="bg-transparent outline-none placeholder-white placeholder:font-semibold text-white font-bold px-1 w-32 sm:w-24"
-              />
-              <button onClick={() => {
-                if (inputRef.current) {
-                  const fakeEvent = {
-                    target: inputRef.current,
-                  };
-                  handleSearch(fakeEvent);
-                }
-              }}>
-                <ImSearch className="fill-white w-4 h-4 ml-1 font-bold" />
-              </button>
-            </div>
-          </div>
-        </div>
+       
       </div>
     </div>
 
@@ -626,7 +598,7 @@ useEffect(() => {
     }`}
   >
     <Link
-      href="/company-dashboard/jobs"
+      href="/company-dashboard/jobs?reset=true"
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
       onClick={handleItemClick}
     >
@@ -649,29 +621,14 @@ useEffect(() => {
   </div>
 </div>
 
-          {/* Companies Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => handleDropdownClick("companies")}
-              className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-200 dark:hover:bg-black dark:text-white"
-            >
-              <span>Companies</span>
-              <IoIosArrowDown className={`ml-1 transition-transform ${activeDropdown === "companies" ? "rotate-180" : ""}`} />
-            </button>
-{activeDropdown === "companies" && (
-  <div className="">
     <Link
-      href="/company-dashboard/company"
+      href="/company-dashboard/company?reset=true"
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
       onClick={handleItemClick}  // ✅ closes the dropdown + menu
     >
       Companies
     </Link>
-  </div>
-)}
 
-
-          </div>
 
           {/* Products Dropdown */}
           <div className="relative">
@@ -687,7 +644,7 @@ useEffect(() => {
             {activeDropdown === "products" && (
               <div className="">
                 <Link
-                  href="/company-dashboard/product"
+                  href="/company-dashboard/product?reset=true"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                   onClick={handleItemClick}
                 >
@@ -725,7 +682,7 @@ useEffect(() => {
             {activeDropdown === "services" && (
               <div className="">
                 <Link
-                  href="/company-dashboard/service"
+                  href="/company-dashboard/service?reset=true"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                   onClick={handleItemClick}
                 >
@@ -897,52 +854,52 @@ useEffect(() => {
     )}
 
     {/* Mobile Bottom Navigation */}
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#f2f4f7] dark:bg-[#1c1c1e]  shadow-lg flex items-center justify-between px-6 py-3 sm:flex lg:hidden">
-      <Link
-        href="/company-dashboard"
-        className={`flex flex-col items-center ${isActive("/company-dashboard") ? "text-[#075CAB]" : "text-text_grey"}`}
-        onClick={handleItemClick}
-      >
-        <IoHome className={`h-6 w-6 ${isActive("/company-dashboard") ? "fill-[#075CAB]" : ""}`} />
-        <span className="text-xs mt-1">Home</span>
-      </Link>
+  <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#f2f4f7] shadow-lg flex items-center justify-between px-6 py-3 sm:flex lg:hidden">
+  <Link
+    href="/company-dashboard"
+    className={`flex flex-col items-center ${activeTab === "/company-dashboard" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/company-dashboard")}
+  >
+    <IoHome className={`h-6 w-6 ${activeTab === "/company-dashboard" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Home</span>
+  </Link>
 
-      <Link
-        href="/company-dashboard/jobs"
-        className={`flex flex-col items-center ${isActive("/company-dashboard/jobs") ? "text-[#075CAB]" : "text-text_grey"}`}
-        onClick={handleItemClick}
-      >
-        <IoBriefcase className={`h-6 w-6 ${isActive("/company-dashboard/jobs") ? "fill-[#075CAB]" : ""}`} />
-        <span className="text-xs mt-1">Jobs</span>
-      </Link>
+  <Link
+    href="/company-dashboard/jobs?reset=true"
+    className={`flex flex-col items-center ${activeTab === "/company-dashboard/jobs" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/company-dashboard/jobs")}
+  >
+    <IoBriefcase className={`h-6 w-6 ${activeTab === "/company-dashboard/jobs" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Jobs</span>
+  </Link>
 
-      <Link
-        href="/company-dashboard/forums"
-        className={`flex flex-col items-center ${isActive("/company-dashboard/forums") ? "text-[#075CAB]" : "text-text_grey"}`}
-        onClick={handleItemClick}
-      >
-        <IoChatbubbles className={`h-6 w-6 ${isActive("/company-dashboard/forums") ? "fill-[#075CAB]" : ""}`} />
-        <span className="text-xs mt-1">Forum</span>
-      </Link>
+  <Link
+    href="/company-dashboard/forums"
+    className={`flex flex-col items-center ${activeTab === "/company-dashboard/forums" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/company-dashboard/forums")}
+  >
+    <IoChatbubbles className={`h-6 w-6 ${activeTab === "/company-dashboard/forums" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Forum</span>
+  </Link>
 
-      <Link
-        href="/company-dashboard/product"
-        className={`flex flex-col items-center ${isActive("/company-dashboard/product") ? "text-[#075CAB]" : "text-text_grey"}`}
-        onClick={handleItemClick}
-      >
-        <HiShoppingBag className={`h-6 w-6 ${isActive("/company-dashboard/product") ? "fill-[#075CAB]" : ""}`} />
-        <span className="text-xs mt-1">Products</span>
-      </Link>
+  <Link
+    href="/company-dashboard/product?reset=true"
+    className={`flex flex-col items-center ${activeTab === "/company-dashboard/product" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/company-dashboard/product")}
+  >
+    <HiShoppingBag className={`h-6 w-6 ${activeTab === "/company-dashboard/product" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Products</span>
+  </Link>
 
-      <Link
-        href="/company-dashboard/profile"
-        className={`flex flex-col items-center ${isActive("/company-dashboard/profile") ? "text-[#075CAB]" : "text-text_grey"}`}
-        onClick={handleItemClick}
-      >
-        <IoPerson className={`h-6 w-6 ${isActive("/company-dashboard/profile") ? "fill-[#075CAB]" : ""}`} />
-        <span className="text-xs mt-1">Profile</span>
-      </Link>
-    </div>
+  <Link
+    href="/company-dashboard/profile"
+    className={`flex flex-col items-center ${activeTab === "/company-dashboard/profile" ? "text-[#075CAB]" : "text-text_grey"}`}
+    onClick={() => handleBottomNavClick("/company-dashboard/profile")}
+  >
+    <IoPerson className={`h-6 w-6 ${activeTab === "/company-dashboard/profile" ? "fill-[#075CAB]" : ""}`} />
+    <span className="text-xs mt-1">Profile</span>
+  </Link>
+</div>
 
     {notificationModalOpen && (
       <div ref={dropdownRef}>

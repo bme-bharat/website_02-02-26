@@ -468,7 +468,7 @@ const CompanyDetails = ({ company_id }) => {
 
             <div className="w-full flex items-center justify-center mx-auto mt-3">
 
-              {user.user_type === 'BME_ADMIN' && (
+              {/* {user.user_type === 'BME_ADMIN' && (
                 <button
                   className="custom-btn bg-red-500 text-white hover:bg-red-600 mr-2"
                   onClick={(e) => {
@@ -478,7 +478,7 @@ const CompanyDetails = ({ company_id }) => {
                 >
                   Reject
                 </button>
-              )}
+              )} */}
               {company.admin_approval === "Approved" ? (
                 <></>
               ) : (

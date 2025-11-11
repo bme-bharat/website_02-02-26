@@ -1,38 +1,42 @@
-'use client';
-import React, { useEffect, useState, useContext } from "react";
-import { toast } from "react-toastify";
-import apiClient from "@/app/utils/apiClient";
-import { CustomToastContainer } from "@/app/components/CustomToastContainer";
-import { useRouter } from "next/navigation";
+'use client'
+import React, { useState, useEffect, useContext, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import LoaderButton from "@/app/components/LoaderButton";
 import { AuthContext } from "@/app/context/AuthContext";
-import { TiInfo } from "react-icons/ti";
+import { FetchMoreContext } from "@/app/context/FetchMoreContext";
+import apiClient from "@/app/utils/apiClient";
+import Highlighter from "@/app/utils/SearchQueryHighlighter";
+import { CustomToastContainer } from "../CustomToastContainer";
+import { FaSearch, FaEdit, FaRupeeSign, FaArrowUp, FaArrowDown } from "react-icons/fa";
+import { MdDelete, MdContactPhone } from "react-icons/md";
 import { ImCross } from "react-icons/im";
-import { FaEdit, FaRupeeSign } from "react-icons/fa";
-import { MdContactPhone, MdDelete } from "react-icons/md";
+import { TiInfo } from "react-icons/ti";
+import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 import { product_category } from "@/app/constants/Data";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import Loader from "@/app/components/Loader";
-import { FetchMoreContext } from "@/app/context/FetchMoreContext";
-import SearchComponent from "@/app/utils/searchComponent";
-import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
+import Loader from "../Loader";
 
-// CategoryFilter
-const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear }) => {
+
+const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear ,handleSearchResults}) => {
   const [isOpen, setIsOpen] = useState(false);
-
   const handleCheckboxChange = (category) => {
-    
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    );
+    const updatedCategories = selectedCategories.includes(category)
+      ? selectedCategories.filter((c) => c !== category)
+      : [...selectedCategories, category];
+
+    setSelectedCategories(updatedCategories);
+
+    if (handleSearchResults) {
+      handleSearchResults("", updatedCategories); // 🔑 call parent function
+    }
   };
 
-  const handleClear = () => {
-    setSelectedCategories([]);
-    if (onClear) onClear();   // 🔑 trigger refresh on clear
-  };
+const handleClear = () => {
+  const clearedCategories = [];
+  setSelectedCategories(clearedCategories);
+  if (onClear) onClear(clearedCategories); // trigger parent refresh with empty array
+};
+
 
   return (
     <div className="my-0 mb-4 md:my-4">
@@ -84,158 +88,292 @@ const CategoryFilter = ({ product_category_data, selectedCategories, setSelected
     </div>
   );
 };
-
-
-// ProductList Component
-const ProductList = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [productImageUrls, setProductImageUrls] = useState({});
-  const [filteredProducts, setFilteredProducts] = useState([]);
-
-  const [allProducts, setAllProducts] = useState([]);
-
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
-  const [loading, setLoading] = useState(false)
-
-  const { setIsFetchingMoreContext } = useContext(FetchMoreContext)
-
-  const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
-  const router = useRouter();
-  const { user, productSearchQuery, setProductSearchQuery } = useContext(AuthContext);
-const handleClearCategories = () => {
-  setFilteredProducts([]);
-  setAllProducts([]);
-  setLastEvaluatedKey(null);
-  fetchMoreProducts();   // 🔑 fetch initial products again
-};
-
+const PromotionalSlider = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [imageErrors, setImageErrors] = useState({});
+  const [imagesLoaded, setImagesLoaded] = useState({});
+  const [banners, setBanners] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  // Fetch banners from AWS API
   useEffect(() => {
-    if (!user || (Array.isArray(user) && user?.length === 0)) {
-      router.push('/');
-    }
-  }, [user, router]);
-
-  if (!user || (Array.isArray(user) && user?.length === 0)) {
-    return null;
-  }
-
-  const user_id = user.user_id || user.company_id
-  const user_type = user.user_type
-
-  const [contactDetails, setContactDetails] = useState([]);
-  const [openDiv, setOpenDiv] = useState(false);
-  const [selectedCategories, setSelectedCategories] = useState([]);
-
-  const product_category_data = Object.keys(product_category);
-
-
-
-  // FOR FILTERS
-  useEffect(() => {
-    const filterProducts = async () => {
-      setLastEvaluatedKey(null)
-            if (selectedCategories.length === 0) {
-
- 
-     setFilteredProducts(allProducts);
-    
-    return;
-    }
-
+    const fetchBanners = async () => {
       try {
-        const response = await apiClient.post('/searchProducts', {
-          command: 'searchProducts',
-          searchQuery: searchQuery.trim(),
-          categories: selectedCategories,
-          limit: 100,
+        setLoading(true);
+        
+        // Call your getBannerImages API for the main banner
+        const response = await apiClient.post('getBannerImages', {
+          command: 'getBannerImages',
+          banners_id: 'productAd01'
         });
 
-   if (response.data.status === 'success') {
-  const products = response.data.response;
-  
-               const uniqueProducts = [...new Set(products)];
-       
-      setFilteredProducts(uniqueProducts);
-       await getImageUrls(uniqueProducts);
-   }
-else 
-  {
-          setFilteredProducts([]);
+        if (response.data.status === 'success' && response.data.response.length > 0) {
+          const bannerData = response.data.response[0];
+          
+          if (bannerData.files && bannerData.files.length > 0) {
+            const transformedBanners = await Promise.all(
+              bannerData.files.map(async (file, index) => {
+                try {
+                  const signedUrlResponse = await apiClient.post(
+                    process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+                    {
+                      command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+                      bucket_name: 'bme-app-admin-data',
+                      key: file.fileKey
+                    }
+                  );
+
+                  return {
+                    id: index + 1,
+                    title: file.title || `Banner ${index + 1}`,
+                    description: file.description || "Discover amazing products",
+                    image: signedUrlResponse.data || file.fallbackImage || "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    fallbackImage: "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    cta: file.category || "Learn More",
+                    targetUrl: file.redirect?.target_url || "#",
+                    fileKey: file.fileKey
+                  };
+                } catch (error) {
+                  console.error('Error getting signed URL for banner:', error);
+                  return {
+                    id: index + 1,
+                    title: file.title || `Banner ${index + 1}`,
+                    description: file.description || "Discover amazing products",
+                    image: file.fallbackImage || "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    fallbackImage: "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
+                    cta: file.category || "Learn More",
+                    targetUrl: file.redirect?.target_url || "#",
+                    fileKey: file.fileKey
+                  };
+                }
+              })
+            );
+            setBanners(transformedBanners);
+          }
         }
-
-
-      } catch (error) {
-        console.error('Error searching products:', error);
-        toast.error('Error fetching products');
+      } catch (err) {
+        console.error('Error fetching banners:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
       }
     };
 
-    filterProducts();
-  }, [selectedCategories]);
+    fetchBanners();
+  }, []);
 
-  const fetchMoreProducts = async () => {
-    if (lastEvaluatedKey) {
-      setIsFetchingMore(true);
-    } else {
-      setLoading(true);
-    }
+  const handleImageError = (bannerId) => {
+    setImageErrors(prev => ({ ...prev, [bannerId]: true }));
+  };
 
-    try {
-      const response = await apiClient.post('/getAllProducts', {
-        command: 'getAllProducts',
-       limit: 8,
-        lastEvaluatedKey,
-      });
+  const handleImageLoad = (bannerId) => {
+    setImagesLoaded(prev => ({ ...prev, [bannerId]: true }));
+  };
 
-      if (response.data.status === 'success') {
-        const products = response.data.response;
+  const getImageUrl = (banner) => {
+    return imageErrors[banner.id] ? banner.fallbackImage : banner.image;
+  };
 
-              const merged = [...allProducts, ...products];
-                    const uniqueProducts = Array.from(
-        new Map(merged.map(s => [s.product_id, s])).values()
-      );
-
-        setAllProducts(uniqueProducts);
-        setFilteredProducts(uniqueProducts);
-        await getImageUrls(uniqueProducts)
-        setLastEvaluatedKey(response.data.lastEvaluatedKey || null);
-        
-      setIsFetchingMoreContext(!!response.data.lastEvaluatedKey);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.error('Error fetching more products');
-    } finally {
-      setIsFetchingMore(false);
-      setLoading(false);
+  const handleBannerClick = (banner) => {
+    if (banner.targetUrl && banner.targetUrl !== "#") {
+      window.open(banner.targetUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
-  // as searchQuery.length === 0 only fetches once again
-  // useEffect(() => {
-  //   fetchMoreProducts()
-  // }, [])
+  useEffect(() => {
+    if (banners.length === 0) return;
+
+    setProgress(0);
+    
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % banners.length);
+    }, 5000);
+
+    const progressInterval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) return 0;
+        return prev + 1;
+      });
+    }, 50);
+
+    return () => {
+      clearInterval(interval);
+      clearInterval(progressInterval);
+    };
+  }, [currentSlide, banners.length]);
+
+  const nextSlide = () => {
+    if (banners.length === 0) return;
+    setProgress(0);
+    setCurrentSlide((prev) => (prev + 1) % banners.length);
+  };
+
+  const prevSlide = () => {
+    if (banners.length === 0) return;
+    setProgress(0);
+    setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
+  };
+
+  const goToSlide = (index) => {
+    if (banners.length === 0) return;
+    setProgress(0);
+    setCurrentSlide(index);
+  };
+
+  // Simple whitesmoke placeholder
+  const SimplePlaceholder = () => (
+    <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl bg-whitesmoke">
+      <div className="w-full h-full flex items-center justify-center">
+        <div className="text-center text-gray-500">
+       
+        
+        </div>
+      </div>
+    </div>
+  );
+
+  if (loading || banners.length === 0) {
+    return <SimplePlaceholder />;
+  }
+
+  return (
+    <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl group bg-gray-200">
+      {/* Slides */}
+      <div className="relative w-full h-full">
+        {banners.map((banner, index) => (
+          <div
+            key={banner.id}
+            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+              index === currentSlide 
+                ? 'opacity-100 transform translate-x-0' 
+                : 'opacity-0 transform translate-x-4'
+            }`}
+          >
+            {/* Background Image */}
+            <div className="absolute inset-0">
+              <img
+                src={getImageUrl(banner)}
+                alt={banner.title}
+                className="w-full h-full object-cover"
+                onError={() => handleImageError(banner.id)}
+                onLoad={() => handleImageLoad(banner.id)}
+              />
+            </div>
+            
+            {/* Text Content - Hidden on mobile, shown on desktop */}
+            <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12">
+              {/* Show text content only on medium screens and above */}
+              <div 
+                className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 md:p-6 max-w-lg z-10 cursor-pointer hidden md:block"
+                onClick={() => handleBannerClick(banner)}
+              >
+                <h2 className="text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold mb-3 md:mb-4 leading-tight text-white">
+                  {banner.title}
+                </h2>
+                <p className="text-sm md:text-base lg:text-lg mb-4 md:mb-6 leading-relaxed text-white">
+                  {banner.description}
+                </p>
+                <button className="bg-white text-gray-800 px-4 md:px-6 lg:px-8 py-2 md:py-3 rounded-xl font-bold text-sm md:text-base lg:text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                  {banner.cta} →
+                </button>
+              </div>
+              
+              {/* Mobile overlay with minimal info */}
+              <div 
+                className="md:hidden absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl p-4 z-10 cursor-pointer"
+                onClick={() => handleBannerClick(banner)}
+              >
+                <h3 className="text-lg font-bold text-white mb-2 truncate">
+                  {banner.title}
+                </h3>
+                <button className="bg-white text-gray-800 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-gray-100 transition-colors w-full">
+                  {banner.cta}
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Navigation Arrows - Hidden on mobile */}
+      <button
+        onClick={prevSlide}
+        className="absolute left-2 md:left-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full transition-all duration-300 opacity-0 md:group-hover:opacity-100 backdrop-blur-sm border border-white/30 z-20 hidden md:block"
+      >
+        <svg className="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+      
+      <button
+        onClick={nextSlide}
+        className="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full transition-all duration-300 opacity-0 md:group-hover:opacity-100 backdrop-blur-sm border border-white/30 z-20 hidden md:block"
+      >
+        <svg className="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      {/* Indicators - Smaller on mobile */}
+      <div className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 md:space-x-3 z-20">
+        {banners.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            className={`w-3 h-3 md:w-4 md:h-4 rounded-full transition-all duration-300 backdrop-blur-sm border border-white/30 ${
+              index === currentSlide 
+                ? 'bg-white scale-110 md:scale-125' 
+                : 'bg-white/40 hover:bg-white/60'
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Progress Bar */}
+      <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
+        <div 
+          className="h-full bg-white transition-all duration-100 ease-linear"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const ProductList = () => {
+  const { user } = useContext(AuthContext);
+  const user_type = user?.user_type;
+  const user_id = user?.company_id || user?.user_id;
+  const { setIsFetchingMoreContext } = useContext(FetchMoreContext);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [contactDetails, setContactDetails] = useState([]);
+  const [openDiv, setOpenDiv] = useState(false);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [productImageUrls, setProductImageUrls] = useState({});
+  const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [resultCount, setResultCount] = useState(0); 
+  const isMounted = useRef(false);
+  const [userId, setUserId] = useState("");
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (
-        !isFetchingMore &&
-        lastEvaluatedKey &&
-        !searchQuery.trim() &&
-        window.innerHeight + document.documentElement.scrollTop + 500 >=
-        document.documentElement.offsetHeight
-      ) {
-        fetchMoreProducts();
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isFetchingMore, lastEvaluatedKey]);
+    if (user) setUserId(user.company_id || user.user_id);
+    setFilteredProducts([]);
+  }, [user]);
 
   const navigateToProductDetails = (product_id) => {
     
-
+      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("productListScroll", window.scrollY);
+      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
     if (user_type === 'company') {
       router.push(`/company-dashboard/product/${product_id}`);
     } else if (user_type === 'users') {
@@ -245,8 +383,232 @@ else
     }
   };
 
+useEffect(() => {
+  const handleFocus = () => {
+    // Remove cached product list from sessionStorage
+    sessionStorage.removeItem("productList");
+    fetchProducts(true); // fetch fresh product list
+  };
+
+  window.addEventListener("focus", handleFocus);
+  return () => window.removeEventListener("focus", handleFocus);
+}, []);
+
+  const getContactDetails = async (company_id) => {
+    try {
+      const res = await apiClient.post("/getContactDetails", {
+        command: "getContactDetails",
+        target_user_id: company_id,
+        user_id: user_id
+      });
+
+      if (res.data.status === "success") {
+        setContactDetails(res.data.response || []);
+        setOpenDiv(true);
+      } else {
+        setContactDetails([]);
+        setOpenDiv(false);
+      }
+    } catch (error) {
+      console.error("Error fetching contact details:", error);
+    }
+  };
+
+const fetchProducts = async (reset = false, query = "", categories = selectedCategories) => {
+  if (!reset && !lastEvaluatedKey) return;
+
+  reset ? setLoading(true) : setIsFetchingMore(true);
+
+
+  try {
+    const trimmedQuery = query.trim();
+    const isSearch = trimmedQuery.length > 0;
+
+    let params = {};
+    let endpoint = "";
+
+    if (isSearch || categories.length > 0) {
+      params = { 
+        searchQuery: trimmedQuery,
+        command: "searchProducts",
+        categories:categories,  
+      };
+      endpoint = "/searchProducts";
+    } else {
+      params = {
+        command: "getAllProducts",
+        limit: 20,
+        lastEvaluatedKey: reset ? null : lastEvaluatedKey,
+      };
+      endpoint = "/getAllProducts";
+    }
+
+    if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
+
+    const response = await apiClient.post(endpoint, params);
+
+    if (response.data.status === "success") {
+
+      const products = response.data.response || [];
+      const nextKey = response.data.lastEvaluatedKey || null;
+      const updatedProducts = reset ? products : [...filteredProducts, ...products];
+
+      setFilteredProducts(updatedProducts);
+      setLastEvaluatedKey(nextKey);
+      setIsFetchingMoreContext(!!nextKey);
+      if (reset) setResultCount(response.data.count || products.length);
+
+      getImageUrls(updatedProducts);
+    } else if (response.data.status === "error" && reset) {
+      setFilteredProducts([])
+      setFilteredProducts([]);
+      setResultCount(0);
+    }
+  } catch (error) {
+    console.error("Error fetching products:", error);
+  } finally {
+    reset ? setLoading(false) : setIsFetchingMore(false);
+    
+  }
+};
+
+
+  const getImageUrls = async (products) => {
+    let urlsObject = {};
+    await Promise.all(
+      products.map(async (product) => {
+        if (product?.images?.[0]) {
+          try {
+            const res = await apiClient.post(
+              process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+              {
+                command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+                key: product.images[0],
+              }
+            );
+            if (res.data) urlsObject[product.product_id] = res.data;
+          } catch (error) {
+            console.error("Error fetching image URL:", error);
+          }
+        }
+      })
+    );
+    setProductImageUrls((prev) => ({ ...prev, ...urlsObject }));
+  };
+
+  useEffect(() => {
+    const shouldReset = searchParams.get("reset") === "true";
+    if (shouldReset) {
+      sessionStorage.clear();
+      setFilteredProducts([]);
+      setProductImageUrls({});
+      setLastEvaluatedKey(null);
+      setSearchQuery("");
+      setResultCount(0);
+      fetchProducts(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
+    const cachedProducts = sessionStorage.getItem("productList");
+    const cachedKey = sessionStorage.getItem("lastEvaluatedKey");
+    const cachedScroll = sessionStorage.getItem("productListScroll");
+    const cachedImages = sessionStorage.getItem("productImageUrls");
+
+    if (cachedProducts) {
+      const products = JSON.parse(cachedProducts);
+      setFilteredProducts(products);
+      setLastEvaluatedKey(cachedKey || null);
+      setProductImageUrls(cachedImages ? JSON.parse(cachedImages) : {});
+      setResultCount(products.length);
+      if (cachedScroll) {
+        setTimeout(() => {
+          window.scrollTo({ top: parseInt(cachedScroll), behavior: "smooth" });
+        }, 50);
+      }
+      getImageUrls(products);
+    } else {
+      fetchProducts(true);
+    }
+    isMounted.current = true;
+  }, [user_type, user_id, searchParams]);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("productListScroll", window.scrollY);
+      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [filteredProducts, lastEvaluatedKey, productImageUrls]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 200 &&
+        !isFetchingMore &&
+        lastEvaluatedKey
+      ) {
+        fetchProducts(false, searchQuery);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isFetchingMore, lastEvaluatedKey, filteredProducts, searchQuery]);
+
+
+
+
+
+
+  const product_category_data = Object.keys(product_category);
+const handleSearchResults = async (query, categories = selectedCategories) => {
+  setSearchQuery(query);
+ setFilteredProducts([]);
+  setLastEvaluatedKey(null);
+  if (query.trim() === "" && categories.length === 0) {
+    setFilteredProducts([]);
+    setLastEvaluatedKey(null);
+    setResultCount(0);
+    await fetchProducts(true, "", []); 
+  } else {
+    await fetchProducts(true, query, categories);
+  }
+};
+
+
+  useEffect(() => {
+    const handleScroll = () => setShowScrollTop(window.scrollY > 200);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+const handleScrollButton = () => {
+  if (showScrollTop) {
+    sessionStorage.clear();
+    setFilteredProducts([]);
+    setProductImageUrls({});
+    setLastEvaluatedKey(null);
+    setSearchQuery("");
+    setResultCount(0);
+    setSelectedCategories([]); // clear selected categories
+    fetchProducts(true, "", []); // fetch all products
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  }
+};
+
+  const [selectedCategories, setSelectedCategories] = useState([]);
   const navigateToCompanyDetails = (company_id) => {
- 
+     
+      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("productListScroll", window.scrollY);
+      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
 
     if (user_type === 'company') {
       router.push(`/company-dashboard/company/${company_id}`);
@@ -258,7 +620,11 @@ else
   };
 
   const handleEditPress = (product_id) => {
-   
+       
+      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem("productListScroll", window.scrollY);
+      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
 
     if (user_type === 'company') {
       router.push(`/company-dashboard/product/edit/?product_id=${encodeURIComponent(JSON.stringify(product_id))}`);
@@ -269,28 +635,6 @@ else
     }
   };
 
-
-  const getContactDetails = async (company_id) => {
-
-    try {
-      const res = await apiClient.post("/getContactDetails", {
-        command: "getContactDetails",
-        target_user_id: company_id,
-        user_id: user_id
-      });
-
-      if (res.data.status === "success") {
-        const contactDetails = res.data.response || [];
-        setContactDetails(contactDetails);
-        setOpenDiv(true);
-      } else {
-        setContactDetails([]);
-        setOpenDiv(false);
-      }
-    } catch (error) {
-      console.error("Error fetching products:", error);
-    }
-  };
 
   const handleDelete = async (product) => {
     const product_id = product.product_id;
@@ -342,287 +686,250 @@ else
       }
     }
   };
-
-  // get if scrolled
-  const [scrolled, setScrolled] = useState(false);
-  const toggleVisibility = () => {
-    if (window.scrollY > 50) {
-      setScrolled(true);
-    } else {
-      setScrolled(false);
-    }
-  };
-
-  useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility);
-    return () => {
-      window.removeEventListener("scroll", toggleVisibility);
-    };
-  }, []);
-
-  const setDefaultImage = (fileKey) => {
-    if (fileKey) {
-      return "/assets/images/bg-white.jpeg";
-    }
-
-    return "/assets/images/product-defaultImage.webp";
-  };
-
-
-const getImageUrls = async (services) => {
-  let urlsObject = {};
-
-  await Promise.all(
-    services.map(async (service) => {
-      if (service?.images?.[0]) {
-        try {
-          const res = await apiClient.post(
-            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
-            {
-              command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-              key: service.images[0],
-            }
-          );
-
-          const img_url = res.data;
-
-          if (img_url) {
-            urlsObject[service.product_id] = img_url;
-          }
-        } catch (error) {
-          console.error("Error fetching image URL:", error);
-        }
-      }
-    })
-  );
-
-  // ✅ Merge new image urls with existing
-  setProductImageUrls((prev) => ({ ...prev, ...urlsObject }));
-
-  // 🐞 Debug log
-  console.log("Fetched image URLs:", urlsObject);
+const handleClearCategories = () => {
+  setSelectedCategories([]);
+  handleSearchResults(searchQuery, []); // pass empty array to reset
 };
 
 
+return (
+<div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+  {/* 🔥 TOP BANNERS SECTION */}
+  <div className="mb-8">
+   <div className="mb-6">
+          <PromotionalSlider />
+        </div>
+   
+ 
+  </div>
 
-
-  const handleSearchResults = async (results) => {
-    setLastEvaluatedKey(null);
-  
-
-await getImageUrls(results);
-setFilteredProducts(results);
-
-  };
-
-useEffect(() => {
-
-
-  if (searchQuery.trim().length === 0) {
-    // 🔑 Reset before fetching
-    setFilteredProducts([]);
-    setAllProducts([]);
-    setLastEvaluatedKey(null);
-
-    fetchMoreProducts();
-  }
-}, [searchQuery]);
-
-
-  return (
-    <div className="flex flex-col md:flex-row min-h-screen max-w-bme mx-auto bg-bme_grey relative">
-      {/* Left Sidebar (Filters) */}
-      <div
-        className={`md:w-1/4 pt-4 md:p-4 bg-bme_white border-r max-h-[80vh] h-full flex flex-col md:block gap-2 items-center justify-center md:h-screen md:overflow-y-auto md:sticky ${scrolled ? 'md:top-24' : 'md:top-32'
-          } rounded-md md:ml-1/4 transition-all duration-300 ease-in-out`}
-      >
-
-        <h3 className="text-lg font-semibold mb-4 hidden md:block">Filters</h3>
-
-        {/* Search Bar */}
-        <div className="relative mb-1 md:mb-4 w-[90vw] md:w-auto ">
-          <SearchComponent
-            searchKeys={['company_name', 'title', 'category']}
-            onQueryChange={(setQuery) => setSearchQuery(setQuery)}
-            onSearchResults={handleSearchResults}
-            manualSearchQuery={searchQuery}
-            endpoint='/searchProducts'
-            command='searchProducts'
-            placeholder='Search products ..'
-            showCount={true}
-            
+  <div className="flex flex-col md:flex-row gap-6">
+    {/* Left Sidebar */}
+    <div className="w-full md:w-64 lg:w-80 shrink-0">
+      {/* 🔥 STICKY CONTAINER - Everything inside this div will stick */}
+      <div className="sticky top-4 space-y-4">
+        {/* Search */}
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChange={(e) => handleSearchResults(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSearchResults(searchQuery);
+              if (e.key === "Escape") handleSearchResults("");
+            }}
+            className="p-3 pl-10 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           />
-          {searchQuery && (
-            <p className="mb-6 -mt-3 text-text_grey">
-              {filteredProducts?.length} products found
-            </p>
-          )}
+          <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
         </div>
 
-        {/* Category Filter */}
-        <CategoryFilter
-          product_category_data={product_category_data}
-          selectedCategories={selectedCategories}
-          setSelectedCategories={setSelectedCategories}
-onClear={handleClearCategories}
+        {/* Result Count - Moved INSIDE sticky container */}
+        {searchQuery && !loading && (
+          <p className="text-text_grey">
+            {resultCount > 0 ? `${resultCount} products found` : "No products found"}
+          </p>
+        )}
 
-        />
+        {/* Admin Count - Moved INSIDE sticky container */}
+        {user_type === "BME_ADMIN" && !loading && (
+          <p className="text-text_grey">
+            {resultCount > 0 ? `${resultCount} products found` : "No products found"}
+          </p>
+        )}
+
+        {/* Category Filter - Moved INSIDE sticky container */}
+        <div className="bg-bme_white p-4 rounded-lg shadow-sm border border-gray-200"> 
+          <CategoryFilter
+            product_category_data={product_category_data}
+            selectedCategories={selectedCategories}
+            setSelectedCategories={(categories) => {
+              setSelectedCategories(categories);
+              handleSearchResults(searchQuery, categories);
+            }}
+            handleSearchResults={handleSearchResults}
+            onClear={handleClearCategories}
+          />
+        </div>
       </div>
+      {/* 🔥 END STICKY CONTAINER */}
+    </div>
 
-      {/* Right Section (Product Listings) */}
-      <div className="md:w-3/4 p-4 mb-20 pb-32">
-        {loading && (<Loader />)}
-        {filteredProducts?.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {filteredProducts?.map((product) => (
-                <div
-                  key={product.product_id}
-                  className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                  onClick={() => navigateToProductDetails(product.product_id)}
-                >
+    {/* Right Side - Product List */}
+    <div className="flex-1">
+      {loading && <Loader />}
+
+      {filteredProducts?.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+          {filteredProducts.map((product) => (
+            <div
+              key={product.product_id}
+              className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col group"
+            >
+              {/* Image */}
+              <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-gray-50 rounded-lg overflow-hidden">
+                {loading ? (
+                  <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
+                ) : productImageUrls[product.product_id] ? (
                   <img
-                    src={productImageUrls[product.product_id] || setDefaultImage(product?.images[0])}
+                    src={productImageUrls[product.product_id]}
                     alt={product.title}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'}
-                    className="w-full h-48 object-contain mb-4 p-2"
+                    className="w-full h-48 object-contain group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product?.company_id)}>
-                      <span className="font-bold">
-                        <SearchQueryHighlighter text={product?.company_name} query={searchQuery} maxLength={25} />
-                      </span>
-                      <span className="text-sm text-text_grey -mt-1">
-                        <SearchQueryHighlighter text={product?.company_category} query={searchQuery} />
-                      </span>
-                    </div>
-                    <h4 className="text-h1 font-semibold">
-                      <SearchQueryHighlighter text={product.title} query={searchQuery} maxLength={25} />
-                    </h4>
-                    <p className="text-text_grey mb-4">({product.category?.slice(0, 25) || "N/A"} {product.category?.length > 25 && ".."})</p>
-                    <p className="text-text_grey mb-4"><SearchQueryHighlighter text={product.description} query={searchQuery} maxLength={30} /></p>
+                ) : (
+                  <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 rounded">
+                  
+                  </div>
+                )}
+              </div>
 
-                    {product?.status === "Available" ? (
-                      <div className="flex gap-2 items-end h-[17px]">
-                        {product?.price ? (
-                          <span className="flex font-semibold  items-center justify-center leading-none text-h1">
-                            <FaRupeeSign /> {product.price}
-                          </span>
-                        ) : (
-                          <button type="button" onClick={(e) => {
-                            e.stopPropagation()
-                            getContactDetails(product?.company_id)
-                          }} className="flex items-center justify-center gap-1 hover:underline"><MdContactPhone className="w-5 h-5" /> Contact supplier </button>
-                        )
-                        }
-                      </div>
-                    ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
-                      <p className="text-red-500 font-semibold text-lg">{product.status}</p>
-                    ) : null}
+              {/* Content */}
+              <div className="flex flex-col justify-between flex-1">
+                <div>
+                  <div
+                    className="flex flex-col justify-start mb-2 cursor-pointer"
+                    onClick={() => navigateToCompanyDetails(product?.company_id)}
+                  >
+                    <span className="font-bold text-gray-800">
+                      <SearchQueryHighlighter text={product?.company_name} query={searchQuery} maxLength={25} />
+                    </span>
+                    <span className="text-sm text-text_grey -mt-1">
+                      <SearchQueryHighlighter text={product?.company_category} query={searchQuery} />
+                    </span>
+                  </div>
 
-                    <div className="flex justify-start space-x-3 mt-3">
-                      <button
-                        className="custom-btn"
-                        onClick={() => navigateToProductDetails(product.product_id)}
-                      >
-                        View more
-                      </button>
-                      {(user.user_type === 'BME_ADMIN' || product.company_id === user_id) ? (
-                        <>
-                          <button
-                            className="custom-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditPress(product.product_id);
-                            }}
-                          >
-                            <FaEdit />
-                          </button>
-                          <button
-                            className="custom-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(product);
-                            }}
-                          >
-                            <MdDelete />
-                          </button>
-                        </>
+                  <h4 className="text-lg font-semibold text-gray-900 mb-1">
+                    <SearchQueryHighlighter text={product.title} query={searchQuery} maxLength={25} />
+                  </h4>
+                  <p className="text-text_grey text-sm mb-2">({product.category?.slice(0, 25) || "N/A"} {product.category?.length > 25 && ".."})</p>
+                  <p className="text-text_grey text-sm mb-4">
+                    <SearchQueryHighlighter text={product.description} query={searchQuery} maxLength={30} />
+                  </p>
+
+                  {product?.status === "Available" ? (
+                    <div className="flex gap-2 items-end h-[17px]">
+                      {product?.price ? (
+                        <span className="flex font-semibold items-center justify-center leading-none text-lg text-blue-600">
+                          <FaRupeeSign /> {product.price}
+                        </span>
                       ) : (
                         <button
                           type="button"
-                          className={`custom-btn`}
                           onClick={(e) => {
                             e.stopPropagation();
                             getContactDetails(product?.company_id);
                           }}
+                          className="flex items-center justify-center gap-1 hover:underline text-blue-600"
                         >
-                          Contact
+                          <MdContactPhone className="w-5 h-5" /> Contact supplier
                         </button>
                       )}
                     </div>
-                  </div>
+                  ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
+                    <p className="text-red-500 font-semibold text-lg">{product.status}</p>
+                  ) : null}
                 </div>
-              ))}
-            </div>
 
-            {lastEvaluatedKey && isFetchingMore && (
-              <div className="text-center mt-6">
-                <p className="text-text_grey">Loading more products...</p>
+                {/* Buttons */}
+                <div className="flex justify-start space-x-3 mt-4 pt-3 border-t border-gray-100">
+                  <button 
+                  className="custom-btn"
+                    onClick={() => navigateToProductDetails(product.product_id)}
+                  >
+                    View more
+                  </button>
+                  {(user.user_type === "BME_ADMIN" || product.company_id === user_id) ? (
+                    <>
+                      <button
+                        className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditPress(product.product_id);
+                        }}
+                      >
+                        <FaEdit />
+                      </button>
+                      <button
+                        className="p-2 bg-gray-100 text-red-600 rounded-lg hover:bg-gray-200 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(product);
+                        }}
+                      >
+                        <MdDelete />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                     className="custom-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        getContactDetails(product?.company_id);
+                      }}
+                    >
+                      Contact
+                    </button>
+                  )}
+                </div>
               </div>
-            )}
-          </>
-        ) : (
+            </div>
+          ))}
+        </div>
+      ) : (
+        !loading && !searchQuery && (
+          <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-100">
+            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+              <FaSearch className="text-xl" />
+            </div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+            <p className="text-text_grey">Try adjusting your search or filter criteria</p>
+          </div>
+        )
+      )}
+    </div>
+  </div>
+{showScrollTop && (
+    <button
+      onClick={handleScrollButton}
+      className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
+                 bottom-16 right-4 md:bottom-6 md:right-4"
+      title="Scroll to Top"
+    >
+      <FaArrowUp />
+    </button>
+  )}
 
-          <div className="flex justify-center items-center h-[70vh]">
-            {!loading && (
-              <p className="text-text_grey">No products found</p>
-            )}
+  {/* Contact modal */}
+  {openDiv && user_id !== contactDetails.target_user_id && (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+      <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
+        <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
+          <ImCross />
+        </div>
+        <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
+          <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
+        </p>
+        {contactDetails.target_user_phone_number && (
+          <div className="p-3 border rounded-lg mt-3">
+            <div className="flex justify-start items-center border-b py-1">
+              <p className="w-48 shrink-0">Contact Number</p>
+              <span className="mr-1">:</span>
+              <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
+                {contactDetails?.target_user_phone_number}
+              </a>
+            </div>
           </div>
         )}
       </div>
-
-      {openDiv && user_id != contactDetails.target_user_id && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-          <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
-
-            <div className="absolute top-0 right-4 p-4 " onClick={() => {
-              setOpenDiv(false)
-            }}>
-              <ImCross />
-            </div>
-            <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center"><TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}</p>
-            {contactDetails.target_user_phone_number && (
-
-              <div className="p-3  border rounded-lg mt-3 ">
-                <div className="">
-                  <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-                    // navigateToCompanyDetails(contactDetails.company_id)
-                  }}>
-                    <span className="font-bold text-lg">{contactDetails.target_user_name?.slice(0, 25) || "N/A"} {contactDetails.company_name?.length > 25 && ".."}</span>
-                    <span className="text-sm text-text_grey -mt-1">{contactDetails?.target_user_category}</span>
-                  </div>
-                </div>
-                {contactDetails.target_user_phone_number && (
-                  <div className="flex justify-start items-center py-1">
-                    <p className="w-48 shrink-0">company contact number</p>
-                    <span className="mr-1">:</span>
-                    <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                      {contactDetails?.target_user_phone_number}
-                    </a>
-
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      <CustomToastContainer />
     </div>
-  );
+  )}
+
+  <CustomToastContainer />
+</div>
+);
 };
 
 export default ProductList;
+  {/* Floating scroll-to-top button */}
+  

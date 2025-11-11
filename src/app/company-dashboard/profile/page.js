@@ -307,286 +307,174 @@ const CompanyProfile = () => {
   }
 
   return (
-    <div className="p-6 flex items-center justify-center bg-bme_grey">
+<div className="p-4 sm:p-6 flex justify-center bg-bme_grey min-h-screen">
+  <div className="max-w-5xl w-full bg-bme_white rounded-2xl shadow-xl p-6 sm:p-8 relative">
+    {loading && <Loader />}
 
-      <div className="max-w-5xl w-full bg-bme_white rounded-lg shadow-lg p-8 relative">
-        {loading && <Loader />}
-        <div className="absolute top-4 right-4">
-          <ToggleThemeButton />
-        </div>
-        <div className="flex flex-col items-center mb-6">
-
-          {/* <img
-            src={imageUrl || setDefaultImage(companyData?.fileKey)}
-            alt="Company Logo"
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={() => {
-              openModal(imageUrl)
-            }}
-            className="w-32 h-32 object-contain rounded-full mb-4 shadow-md border-4 border-gray-200"
-          /> */}
-          <div className="flex justify-center items-center pt-2" onClick={() => {
-            openModal(imageUrl)
-          }}>
-            <UserProfileImage
-              fileKey={companyData?.fileKey}
-              imageUrl={imageUrl}
-              name={companyData?.company_name}
-              size={120}
-              fontSize={40}
-            />
-          </div>
-          {companyData && (
-            <h2 className="text-2xl font-semibold text-center text-text_grey">
-              {companyData.company_name} <span className=" text-text_grey text-sm"> ({companyData.category || "Not Specified"})</span>
-            </h2>
-          )}
-        </div>
-        {companyData && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div className="bg-bme_grey p-4 rounded-lg shadow-sm">
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-32 shrink-0">Email ID</span>
-                <span className="mr-1">:</span>
-                <span className="flex justify-center items-center gap-1">{companyData.company_email_id || "Not Specified"} {companyData.is_email_verified === true ? <RiVerifiedBadgeFill style={{ fill: 'green' }} /> : null}</span>
-              </div>
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-32 shrink-0">Category</span>
-                <span className="mr-1">:</span>
-                <span>{companyData.category || "Not Specified"}</span>
-              </div>
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-32 shrink-0">Company description</span>
-                <span className="mr-1">:</span>
-                <span>{companyData.company_description || "Not Specified"}</span>
-              </div>
-            </div>
-            <div className="bg-bme_grey p-4 rounded-lg shadow-sm">
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-44 shrink-0">CIN / Business registration number</span>
-                <span className="mr-1">:</span>
-                <span>{companyData.business_registration_number || "Not Specified"}</span>
-              </div>
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-44 shrink-0">Bussiness phone no.</span>
-                <span className="mr-1">:</span>
-                <span className="flex justify-center items-center gap-1">{companyData.company_contact_number || "Not Specified"} <RiVerifiedBadgeFill style={{ fill: 'green' }} /></span>
-
-              </div>
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-44 shrink-0">Company address</span>
-                <span className="mr-1">:</span>
-                <span>{companyData.company_located_city || "Not Specified"}, {companyData.company_located_state || "Not Specified"}</span>
-              </div>
-            </div>
-          </div>
-
-        )}
-
-        {companyData && companyData.brochureKey && (
-          <div className="flex justify-center mb-4">
-            <button
-              className="custom-btn"
-              onClick={() => {
-                handleBrochure(companyData?.brochureKey);
-              }}
-            >
-              View catalogue
-            </button>
-          </div>
-        )}
-
-        <hr className="my-4" />
-
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="font-bold text-h1">Select company products</h2>
-          <button type="button" onClick={() => {
-            router.push('/company-dashboard/product/post')
-          }}
-            className={`custom-btn hover:bg-bme_blue hover:text-white`}
-          >
-            + Add Product
-          </button>
-        </div>
-        <select
-          onChange={(e) => navigateToProductDetails(e.target.value)}
-          className="w-full border rounded-lg p-2 mb-4 bme-input"
-        >
-          <option value="">Select a product</option>
-          {myProducts &&
-            myProducts?.length > 0 ? (
-            myProducts &&
-            myProducts.map((product, index) => (
-              <option key={index} value={product.product_id}>
-                {product.title}
-              </option>
-            ))
-          ) : (
-            <option disabled>No products available</option>
-          )}
-        </select>
-
-
-        <hr className="my-4" />
-
-        <div className="flex justify-between items-center mb-4 ">
-          <h2 className="font-bold text-h1">Select company services</h2>
-          <button type="button" onClick={() => {
-            router.push('/company-dashboard/service/post')
-          }}
-            className={`custom-btn hover:bg-bme_blue hover:text-white`}
-          >
-            + Add Services
-          </button>
-        </div>
-        <select
-          onChange={(e) => navigateToServiceDetails(e.target.value)}
-          className="w-full border rounded-lg p-2 mb-4 bme-input"
-        >
-          <option value="">Select a service</option>
-          {myServices &&
-            myServices?.length > 0 ? (
-            myServices &&
-            myServices.map((service, index) => (
-              <option key={index} value={service.service_id}>
-                {service.title}
-              </option>
-            ))
-          ) : (
-            <option disabled>No services available</option>
-          )}
-        </select>
-
-
-
-        <hr className="my-4" />
-
-        <div className="flex justify-start gap-2 mt-6">
-          <button
-            onClick={() => {
-              handleEditCompanyProfile()
-            }}
-            className="custom-btn"
-          >
-            Edit profile
-          </button>
-
-          <button
-            onClick={() =>
-              router.back()
-            }
-            className="custom-btn"
-          >
-            Back
-          </button>
-
-
-        </div>
-        <div className=" flex gap-2 mt-3">
-          <button
-            onClick={handleDelete}
-            className="flex items-center custom-btn text-red-600"
-          >
-            <MdOutlineDelete className="mr-2" /> Delete account
-          </button>
-
-          <button
-            onClick={handleLogout}
-            className="flex items-center custom-btn text-red-600"
-          >
-            <IoIosLogOut className="mr-2" /> Sign Out
-          </button>
-
-        </div>
-        <div>
-          <p onClick={() => router.push('/release-note')} className="text-sm text-center  mt-10  hover:cursor-pointer text-bme_blue hover:underline">
-            version {process.env.NEXT_PUBLIC_VERSION}
-          </p>
-        </div>
-
-        {/* Logout Confirmation Modal */}
-        {showLogoutModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
-            <div className="bg-bme_white p-6 rounded-lg shadow-lg">
-              <h2 className="text-xl font-bold mb-4">
-                Are you sure you want to logout?
-              </h2>
-              <div className="flex justify-end space-x-4">
-                <button
-                  onClick={cancelLogout}
-                  className="bg-gray-300 text-text_grey px-4 py-2 rounded hover:bg-gray-400 transition-all"
-                >
-                  No
-                </button>
-                <button
-                  onClick={confirmLogout}
-                  className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-all"
-                >
-                  Yes
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-        >
-          <div className="relative">
-            <img
-              src={modalImage}
-              alt="Enlarged view"
-
-              onContextMenu={(e) => e.preventDefault()}
-              onDragStart={(e) => e.preventDefault()}
-              style={{
-                transform: `scale(${zoomLevel})`,
-                transition: 'transform 0.3s',
-                width: '90vw',
-                height: '90vh',
-                objectFit: 'contain',
-                position: 'relative',
-                top: imagePosition.top,
-                left: imagePosition.left,
-              }}
-              className="cursor-pointer"
-              onMouseDown={handleMouseDown}
-            />
-            <button
-              className="absolute top-4 right-4 text-[35px] text-white  text-2xl"
-              onClick={closeModal}
-            >
-              &times;
-            </button>
-            <div className="md:absolute md:bottom-4 hidden md:left-1/2 md:transform md:-translate-x-1/2 md:flex md:space-x-4">
-              <button
-                onClick={() => handleZoom(0.2)}
-                className="bg-bme_white  px-2 py-1 rounded shadow"
-              >
-                Zoom In +
-              </button>
-              <button
-                onClick={() => handleZoom(-0.2)}
-                className="bg-bme_white  px-2 py-1 rounded shadow"
-              >
-                Zoom Out -
-              </button>
-              <button
-                onClick={() => resetbtn()}
-                className="bg-bme_white  px-2 py-1 rounded shadow"
-              >
-                <GrPowerReset />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      <CustomToastContainer />
+    {/* Theme Toggle */}
+    <div className="absolute top-4 right-4">
+      <ToggleThemeButton />
     </div>
+
+    {/* Profile Header */}
+    <div className="flex flex-col items-center mb-8">
+      <div
+        className="flex justify-center items-center pt-2 cursor-pointer"
+        onClick={() => openModal(imageUrl)}
+      >
+        <UserProfileImage
+          fileKey={companyData?.fileKey}
+          imageUrl={imageUrl}
+          name={companyData?.company_name}
+          size={120}
+          fontSize={40}
+        />
+      </div>
+      {companyData && (
+        <h2 className="text-xl sm:text-2xl font-semibold text-center text-text_grey mt-3">
+          {companyData.company_name}{" "}
+          <span className="text-sm sm:text-base text-text_grey font-normal">
+            ({companyData.category || "Not Specified"})
+          </span>
+        </h2>
+      )}
+    </div>
+
+    {/* Company Info Grid */}
+    {companyData && (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        {/* Left Column */}
+        <div className="bg-bme_grey p-5 rounded-xl shadow-sm space-y-3">
+          {[
+            ["Email ID", companyData.company_email_id, companyData.is_email_verified],
+            ["Category", companyData.category],
+            ["Company description", companyData.company_description]
+          ].map(([label, value, verified], idx) => (
+            <div key={idx} className="flex flex-wrap items-start gap-2">
+              <span className="font-semibold w-32 sm:w-36 shrink-0">{label}</span>
+              <span>:</span>
+              <span className="flex-1 break-words flex items-center gap-1">
+                {value || "Not Specified"}
+                {verified && <RiVerifiedBadgeFill className="text-green-500" />}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Right Column */}
+        <div className="bg-bme_grey p-5 rounded-xl shadow-sm space-y-3">
+          {[
+            ["CIN / Business registration number", companyData.business_registration_number],
+            ["Business phone no.", companyData.company_contact_number, true],
+            ["Company address", `${companyData.company_located_city || "Not Specified"}, ${companyData.company_located_state || "Not Specified"}`]
+          ].map(([label, value, verified], idx) => (
+            <div key={idx} className="flex flex-wrap items-start gap-2">
+              <span className="font-semibold w-44 sm:w-48 shrink-0">{label}</span>
+              <span>:</span>
+              <span className="flex-1 break-words flex items-center gap-1">
+                {value || "Not Specified"}
+                {verified && <RiVerifiedBadgeFill className="text-green-500" />}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Brochure Button */}
+    {companyData?.brochureKey && (
+      <div className="flex justify-center mb-6">
+        <button
+          className="custom-btn px-5 py-2 text-sm sm:text-base hover:bg-bme_blue hover:text-white"
+          onClick={() => handleBrochure(companyData?.brochureKey)}
+        >
+          View Catalogue
+        </button>
+      </div>
+    )}
+
+    {/* Products Section */}
+    <hr className="my-6" />
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-3">
+      <h2 className="font-bold text-lg sm:text-xl">Select company products</h2>
+      <button
+        type="button"
+        onClick={() => router.push('/company-dashboard/product/post')}
+        className="custom-btn px-4 py-2 text-sm sm:text-base hover:bg-bme_blue hover:text-white"
+      >
+        + Add Product
+      </button>
+    </div>
+    <select
+      onChange={(e) => navigateToProductDetails(e.target.value)}
+      className="w-full border rounded-lg p-2 mb-6 bme-input text-sm sm:text-base"
+    >
+      <option value="">Select a product</option>
+      {myProducts?.length > 0
+        ? myProducts.map((product) => (
+            <option key={product.product_id} value={product.product_id}>
+              {product.title}
+            </option>
+          ))
+        : <option disabled>No products available</option>}
+    </select>
+
+    {/* Services Section */}
+    <hr className="my-6" />
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-3">
+      <h2 className="font-bold text-lg sm:text-xl">Select company services</h2>
+      <button
+        type="button"
+        onClick={() => router.push('/company-dashboard/service/post')}
+        className="custom-btn px-4 py-2 text-sm sm:text-base hover:bg-bme_blue hover:text-white"
+      >
+        + Add Services
+      </button>
+    </div>
+    <select
+      onChange={(e) => navigateToServiceDetails(e.target.value)}
+      className="w-full border rounded-lg p-2 mb-6 bme-input text-sm sm:text-base"
+    >
+      <option value="">Select a service</option>
+      {myServices?.length > 0
+        ? myServices.map((service) => (
+            <option key={service.service_id} value={service.service_id}>
+              {service.title}
+            </option>
+          ))
+        : <option disabled>No services available</option>}
+    </select>
+
+    {/* Action Buttons */}
+    <hr className="my-6" />
+    <div className="flex flex-wrap gap-3 mt-4">
+      <button onClick={handleEditCompanyProfile} className="custom-btn px-5 py-2">Edit profile</button>
+      <button onClick={() => router.back()} className="custom-btn px-5 py-2">Back</button>
+    </div>
+    <div className="flex flex-wrap gap-3 mt-3">
+      <button onClick={handleDelete} className="flex items-center custom-btn text-red-600 px-5 py-2">
+        <MdOutlineDelete className="mr-2" /> Delete account
+      </button>
+      <button onClick={handleLogout} className="flex items-center custom-btn text-red-600 px-5 py-2">
+        <IoIosLogOut className="mr-2" /> Sign Out
+      </button>
+    </div>
+
+    {/* Footer */}
+    <div className="mt-8 text-center">
+      <p
+        onClick={() => router.push('/release-note')}
+        className="text-sm text-bme_blue hover:underline cursor-pointer"
+      >
+        version {process.env.NEXT_PUBLIC_VERSION}
+      </p>
+    </div>
+  </div>
+  <CustomToastContainer />
+</div>
+
+
+
   );
 };
 

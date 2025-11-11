@@ -91,6 +91,7 @@ export const viewport = {
 export default function Home() {
   return (
     <>
+          <h1 className="sr-only">BME Bharat</h1>
       <UserHomeLoginPage />
       <DownloadModal />
     </>

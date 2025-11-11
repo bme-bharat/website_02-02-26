@@ -204,6 +204,7 @@ const UserProfileScreen = () => {
   // preview zoom in out ends here ✅
 
   return (
+    <div className="min-h-screen bg-bme_grey flex flex-col">
     <div className="p-6 flex items-center justify-center bg-bme_grey ">
 
 
@@ -378,6 +379,7 @@ const UserProfileScreen = () => {
         </div>
       )}
       <CustomToastContainer />
+    </div>
     </div>
   );
 };

@@ -835,6 +835,26 @@ const UserProfileUpdateScreen = () => {
                             </label>
                         </div>
 
+{/* Mobile-only Category */}
+<label className="block md:hidden">
+  <span>
+    Category <span className="text-red-500"> *</span>
+  </span>
+  <select
+    value={postData.category}
+    onChange={(e) => handleInputChange("category", e.target.value)}
+    className="border p-2 rounded w-full bme-input"
+    required
+    disabled={profile?.category === postData.category}
+  >
+    <option value="">Select category</option>
+    {categorydata.map((category) => (
+      <option key={category} value={category}>
+        {category}
+      </option>
+    ))}
+  </select>
+</label>
 
 
 
@@ -861,6 +881,27 @@ const UserProfileUpdateScreen = () => {
                                 </select>
                             </label>
                         </div>
+
+                        {/* Mobile-only City */}
+<label className="block md:hidden">
+  <span>
+    City <span className="text-red-500"> *</span>
+  </span>
+  <select
+    value={postData.city}
+    onChange={(e) => handleInputChange("city", e.target.value)}
+    className="border p-2 rounded w-full bme-input"
+    required
+  >
+    <option value="">Select City</option>
+    {cities.map((city) => (
+      <option key={city} value={city}>
+        {city}
+      </option>
+    ))}
+  </select>
+</label>
+
                         <div>
                             <label htmlFor="college">Institute / Company</label>
                             <input
@@ -987,31 +1028,33 @@ const UserProfileUpdateScreen = () => {
 
    <div>
 
-                            <label>
-                                <span>
-                                    Category <span className="text-red-500"> *</span>
-                                </span>
-                                <select
-                                    value={postData.category}
-                                    onChange={(e) =>
-                                        handleInputChange("category", e.target.value)
-                                    }
-                                    className="border p-2 rounded w-full bme-input"
-                                    required
-                                    disabled={profile?.category === postData.category}
-                                >
-                                    <option value="">Select category</option>
-                                    {categorydata.map((category) => (
-                                        <option key={category} value={category}>
-                                            {category}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
+                           {/* Desktop-only Category */}
+<label className="hidden md:block">
+  <span>
+    Category <span className="text-red-500"> *</span>
+  </span>
+  <select
+    value={postData.category}
+    onChange={(e) =>
+      handleInputChange("category", e.target.value)
+    }
+    className="border p-2 rounded w-full bme-input"
+    required
+    disabled={profile?.category === postData.category}
+  >
+    <option value="">Select category</option>
+    {categorydata.map((category) => (
+      <option key={category} value={category}>
+        {category}
+      </option>
+    ))}
+  </select>
+</label>
+
                         </div>
 
                         <div>
-                            <label>
+                          <label className="hidden md:block">
                                 <span>City <span className="text-red-500"> *</span></span>
                                 <select
                                     value={postData.city}

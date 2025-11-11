@@ -163,7 +163,18 @@ const CompanySubscription = () => {
       deleteDueTransactions()
     }
   };
+ useEffect(() => {
+    if (showRecommendedModal) {
+      document.body.style.overflow = "hidden"; // prevent scrolling
+    } else {
+      document.body.style.overflow = "auto"; // restore scrolling
+    }
 
+    // cleanup on unmount
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showRecommendedModal]);
   const verifyPayment = async (paymentData) => {
     try {
       const verifyResponse = await axios.post('https://5kh43xmxxl.execute-api.ap-south-1.amazonaws.com/dev/verifyPayment', {
@@ -209,7 +220,7 @@ const CompanySubscription = () => {
   }
 
   return (
-    <div className="min-h-screen max-w-bme mx-auto w-full flex justify-center items-center bg-bme_grey">
+<div className="min-h-screen w-full bg-bme_grey flex justify-center items-start px-4 sm:px-6 md:px-0">
       {/* Special Offer Modal */}
       {showRecommendedModal && (
         <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
@@ -282,41 +293,43 @@ const CompanySubscription = () => {
       )}
 
       {/* Main Subscription Card */}
-      <div className="bg-bme_white rounded-3xl md:max-w-lg overflow-hidden border border-bme_blue shadow-black shadow-md my-10 transition-transform transform hover:scale-[1.015] hover:drop-shadow-2xl">
-        <div className="bg-gradient-to-r bg-bme_white p-6 md:p-8 md:py-6 flex flex-col md:flex-row items-center justify-center border-b border-bme_blue">
-          <div className=''>
-            <h2 className="text-3xl md:text-3xl font-bold text-bme_blue font-[Calibri]">Subscription</h2>
-            <p className="text-xl mt-1 text-bme_blue text-center">Validity - 30 days</p>
-          </div>
-        </div>
-
-        <div className="px-6 py-4 border- border-blue-200">
-          <div className="text-center mt-4 md:mt-0">
-            <span className="text-[42px] text-bme_blue font-[Calibri]">₹ 499</span>
-          </div>
-        </div>
-
-        <div className="">
-          {featuresList.map((feature, index) => (
-            <div
-              key={index}
-              className={`flex items-center justify-left mb-4 pl-10 gap-6 px-6 py-2 bg-bme_grey`}
-            >
-              <img src='/assets/images/tickmark.png' alt='tickmark' className='w-10'></img>
-              <span className="text-text_grey text-left">{feature}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="text-center px-6 py-6 flex justify-center items-center -mt-4">
-          <button
-            onClick={handleSubscribeClick}
-            className="bg-bme_white text-bme_blue text-lg font-semibold px-6 py-2 rounded-full transition-transform transform hover:scale-[1.015] flex justify-center items-center gap-2 border border-bme_blue hover:shadow-md hover:shadow-black"
-          >
-            Buy Now
-          </button>
-        </div>
+   <div className="bg-bme_white rounded-3xl md:max-w-lg w-full overflow-hidden border border-bme_blue shadow-black shadow-md my-10 transition-transform transform hover:scale-[1.015] hover:drop-shadow-2xl">
+    
+    <div className="bg-gradient-to-r bg-bme_white p-6 md:p-8 md:py-6 flex flex-col md:flex-row items-center justify-center border-b border-bme_blue">
+      <div>
+        <h2 className="text-3xl md:text-3xl font-bold text-bme_blue font-[Calibri]">Subscription</h2>
+        <p className="text-xl mt-1 text-bme_blue text-center">Validity - 30 days</p>
       </div>
+    </div>
+
+    <div className="px-6 py-4 border-b border-blue-200">
+      <div className="text-center mt-4 md:mt-0">
+        <span className="text-[42px] text-bme_blue font-[Calibri]">₹ 59</span>
+      </div>
+    </div>
+
+    <div>
+      {featuresList.map((feature, index) => (
+        <div
+          key={index}
+          className="flex items-center justify-start mb-4 gap-6 px-6 py-2 bg-bme_grey"
+        >
+          <img src='/assets/images/tickmark.png' alt='tickmark' className='w-10' />
+          <span className="text-text_grey text-left">{feature}</span>
+        </div>
+      ))}
+    </div>
+
+    <div className="text-center px-6 py-6 flex justify-center items-center -mt-4">
+      <button
+        onClick={handleSubscribeClick}
+        className="bg-bme_white text-bme_blue text-lg font-semibold px-6 py-2 rounded-full transition-transform transform hover:scale-[1.015] flex justify-center items-center gap-2 border border-bme_blue hover:shadow-md hover:shadow-black"
+      >
+        Buy Now
+      </button>
+    </div>
+  </div>
+
 
       <CustomToastContainer />
     </div>

@@ -121,6 +121,12 @@ const ServicePostScreen = () => {
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
+  // Check size (5 MB = 5 * 1024 * 1024 bytes)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+       toast.error("File size exceeds 5MB. Please upload a smaller file.");
+    event.target.value = ""; // Reset input
+    return;
+  }
 
     setFile(selectedFile);
   };
@@ -442,6 +448,7 @@ const ServicePostScreen = () => {
                 <input
                   id="Warranty"
                   type="text"
+                    autoComplete="off"
                   value={serviceData.specifications.warranty}
                   onChange={(e) => setServiceData({ ...serviceData, specifications: { ...serviceData.specifications, warranty: e.target.value } })}
                   className="bg-gray-50 bme-input border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-bme_blue block w-full p-2.5"
@@ -460,6 +467,7 @@ const ServicePostScreen = () => {
             </label>
             <input
               id="tags"
+                autoComplete="off"
               type="text"
               value={serviceData.tags}
               onChange={(e) => setServiceData({ ...serviceData, tags: e.target.value })}

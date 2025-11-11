@@ -10,7 +10,6 @@ export default {
     extend: {
       colors: {
         bme_blue: "#075cab",
-        // bme_grey : "#f3f4f6"
         bme_grey: "#f2f4f7"
       },
       animation: {

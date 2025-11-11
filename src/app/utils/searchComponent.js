@@ -24,11 +24,13 @@ const SearchComponent = ({
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
 
-  useEffect(() => {
-    if (!inputDisabled && searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
-  }, [inputDisabled]);
+useEffect(() => {
+  // Focus only on desktop
+  if (!inputDisabled && searchInputRef.current && window.innerWidth > 768) {
+    searchInputRef.current.focus();
+  }
+}, [inputDisabled]);
+
 
   // Handle empty query state
   useEffect(() => {

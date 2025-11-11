@@ -1,7 +1,7 @@
 
 'use client'
 import React, { useEffect, useState, useContext, useRef } from "react";
-import { FaCloudUploadAlt, FaFileAlt, FaImages, FaPencilAlt, FaTimes } from "react-icons/fa";
+import { FaCloudUploadAlt, FaEdit, FaFileAlt, FaImages, FaPencilAlt, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/app/context/AuthContext";
@@ -13,10 +13,11 @@ import LoaderButton from "@/app/components/LoaderButton";
 import SearchComponent from "@/app/utils/searchComponent";
 import RichTextDisplay from "@/app/components/textEditor/RichTextDisplay";
 import { RenderPostItem } from "@/app/components/Resource/RenderPostItem";
-import { FaFileCsv, FaFileExcel, FaFileImage, FaFileImport, FaFilePdf, FaFilePowerpoint, FaFileVideo, FaFileWord, FaTrash } from "react-icons/fa6";
+import { FaFileCsv, FaFileExcel, FaFileImage, FaFileImport, FaFilePdf, FaFilePowerpoint, FaFileVideo, FaFileWord, FaPlus, FaTrash } from "react-icons/fa6";
 import RichTextEditor from "../textEditor/RichTextEditor";
 import compressImage from '@/app/components/ImageCompressor';
 import axios from "axios";
+import AdvertisementsComp from "../Advertisement/AdvertisementsComp";
 
 const POSTS_PER_PAGE = 10;
 
@@ -51,6 +52,7 @@ const ResourceList = () => {
     body: '',
     conclusion: '',
   });
+  const [unMuteAd, setUnMuteAd] = useState(false);
 
  const [selectedFile, setSelectedFile] = useState(null);
     const [selectedFileType, setSelectedFileType] = useState('');
@@ -1341,7 +1343,10 @@ const getMediaDimensions = (file) => {
 
   // Main render
   return (
-    <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto max-w-bme ">
+ 
+
+
+  <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto max-w-bme ">
 
       {/* Sidebar*/}
       <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">
@@ -1479,38 +1484,16 @@ const getMediaDimensions = (file) => {
       </div>
 
       {/* Advertisement - Desktop */}
-      <div className="w-full md:w-3/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">
-        <div className="relative">
-          <h2 className="text-h1 font-semibold mb-4">Resources ℹ️</h2>
-
-          {isLoading && <Loader />}
-
-          {/* Scrollable content */}
-          <div className="space-y-4 max-h-[70vh] pb-8 overflow-auto scrollbar-hide pr-2">
-            {allPosts?.map((item, index) => (
-              <div
-                key={`${item.resource_id}-${index}`}
-                onClick={() => navigateToResourceDetails(item.resource_id)}
-                className="bg-bme_white p-4 rounded-lg border shadow-md hover:shadow-lg transition-shadow cursor-pointer"
-              >
-                <div className="font-semibold text-base text-text_grey">
-                  {item.title?.slice(0, 85)}{" "}
-                  {item.title?.length > 85 && ".."}
-                </div>
-                <RichTextDisplay
-                  content={
-                    item.resource_body
-                  }
-                  limit={25}
-                />
-              </div>
-            ))}
+   <div className="w-full md:w-3/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">
+        <div className="flex flex-col justify-between gap-6 items-center mb-6 " >
+          <div className="flex flex-col gap-6 text-center  ">
+            <AdvertisementsComp id={'00001'} setUnMuteAd={setUnMuteAd} unMuteAd={unMuteAd} />
+            <hr className=" border-gray-300" />
+            <AdvertisementsComp id={'00002'} setUnMuteAd={setUnMuteAd} unMuteAd={unMuteAd} />
           </div>
         </div>
-
       </div>
-
-
+ 
 
 {isModalOpen && (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-2 sm:px-4">
@@ -1939,3 +1922,9 @@ const getMediaDimensions = (file) => {
 };
 
 export default ResourceList;
+
+
+
+
+
+

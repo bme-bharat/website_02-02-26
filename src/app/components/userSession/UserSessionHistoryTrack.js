@@ -17,10 +17,10 @@ export default function UserSessionHistoryTrack({ setTrackHistoryModalOpen, user
                 command: "getLoginHistoryAdmin",
                 user_id: user_id,
             });
-                 console.log("first",response)
+                
             let data = []
             if (response.data.status === "success") {
-                console.log("first",response)
+             
              
                 data = response.data.response || [];
             }

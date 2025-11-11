@@ -19,11 +19,15 @@ export const metadata = {
 export default function UserLayout({ children }) {
   return (
     <ProtectedRoute>
-      <div>
+      <div >
+  
         <NavbarUser />
         <UserDashboardHelper />
-        <main>{children}</main>
-        <FooterUser />
+ 
+    <main >{children}</main>
+        
+
+        <FooterUser   />
       </div>
     </ProtectedRoute>
   );

@@ -49,13 +49,7 @@ function CompanyJobs({ company_id }) {
     router.push(`${dashboardPath}/jobs/${post_id}`);
   };
 
-  const setDefaultImage = (fileKey) => {
-    if (fileKey) {
-      return "/assets/images/bg-white.jpeg";
-    }
 
-    return "/assets/images/company-defaultImage.jpg";
-  };
 
   const fetchJobs = async () => {
     try {

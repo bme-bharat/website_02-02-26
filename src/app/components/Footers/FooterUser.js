@@ -14,7 +14,8 @@ const FooterAdmin = () => {
 
 
   return (
-    <div className={`bg-gray-800 dark:bg-black border-t border-gray-300 text-white py-6 lg:py-3 text-center text-xs sm:text-sm mb-16 md:mb-0 ${isFetchingMoreContext === true && "hidden"}`}>
+<div className={`bg-gray-800 dark:bg-black border-t border-gray-300 text-white py-6 lg:py-3 text-center text-xs sm:text-sm mb-16 md:mb-0 ${isFetchingMoreContext ? "hidden" : ""}`}>
+
       <div className="mx-auto flex flex-col md:flex-row justify-between">
         {/* first Section ✅ */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-6 mx-auto">

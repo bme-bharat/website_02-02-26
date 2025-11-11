@@ -122,6 +122,12 @@ const ProductPostScreen = () => {
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
+  // Check size (5 MB = 5 * 1024 * 1024 bytes)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+       toast.error("File size exceeds 5MB. Please upload a smaller file.");
+    event.target.value = ""; // Reset input
+    return;
+  }
 
     setFile(selectedFile);
   };
