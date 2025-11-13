@@ -312,9 +312,9 @@ const CompanyProfile = () => {
     {loading && <Loader />}
 
     {/* Theme Toggle */}
-    <div className="absolute top-4 right-4">
+    {/* <div className="absolute top-4 right-4">
       <ToggleThemeButton />
-    </div>
+    </div> */}
 
     {/* Profile Header */}
     <div className="flex flex-col items-center mb-8">
