@@ -67,9 +67,6 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
   useEffect(() => {
     const raw = content || '';
 
-    console.log('Raw content:', raw); // Debug log
-    console.log('Contains URL:', raw.includes('https://www.jiosaavn.com')); // Debug log
-
     // Clean up the content - remove spaces but preserve line breaks
     let cleanedContent = raw
       .replace(/>\s+</g, '><')
@@ -77,15 +74,11 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
       .replace(/<p>\s*<\/p>/g, '')
       .replace(/<div>\s*<\/div>/g, '');
 
-    console.log('Cleaned content:', cleanedContent); // Debug log
-
     // Convert URLs to links BEFORE sanitization
     // First, extract text content to find URLs, then convert them
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = cleanedContent;
     const textContent = tempDiv.textContent || tempDiv.innerText || '';
-    
-    console.log('Text content:', textContent); // Debug log
 
     // Convert URLs in plain text
     let contentWithLinks = cleanedContent;
@@ -93,7 +86,6 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
     // If the content is mostly plain text, apply URL conversion directly
     if (!cleanedContent.includes('<') || cleanedContent.trim() === textContent.trim()) {
       contentWithLinks = convertUrlsToLinks(cleanedContent);
-      console.log('Content with links:', contentWithLinks); // Debug log
     } else {
       // For HTML content, process text nodes to convert URLs
       const processNode = (node) => {
@@ -124,15 +116,11 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
       ADD_ATTR: ['target', 'rel']
     });
 
-    console.log('Sanitized content:', sanitized); // Debug log
-
     let processedContent = sanitized;
 
-    // Apply character limit if specified
-    if (limit) {
-      const limitDiv = document.createElement('div');
-      limitDiv.innerHTML = sanitized;
-      const plainText = limitDiv.textContent || limitDiv.innerText || '';
+    // Apply character limit if specified - FIXED VERSION
+    if (limit && limit > 0) {
+      const plainText = getPlainText(sanitized);
       
       if (plainText.length > limit) {
         processedContent = truncateHtml(sanitized, limit);
@@ -152,6 +140,13 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
 
     setRenderedContent(processedContent);
   }, [content, limit, searchQuery]);
+
+  // Helper function to get plain text from HTML
+  const getPlainText = (html) => {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    return tempDiv.textContent || tempDiv.innerText || '';
+  };
 
   // Helper function to highlight text nodes in HTML
   const highlightTextNodes = (node, regex) => {
@@ -173,35 +168,67 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
     }
   };
 
-  // Helper function to truncate HTML while preserving structure
+  // FIXED Helper function to truncate HTML while preserving structure
   const truncateHtml = (html, limit) => {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
-    let textContent = '';
+    
+    let charCount = 0;
+    let shouldTruncate = false;
     
     function traverseNodes(node) {
-      if (textContent.length >= limit) return;
+      if (charCount >= limit) return;
       
       if (node.nodeType === Node.TEXT_NODE) {
         const nodeText = node.textContent;
-        const remaining = limit - textContent.length;
+        const remaining = limit - charCount;
+        
         if (nodeText.length > remaining) {
-          textContent += nodeText.substring(0, remaining);
-          node.textContent = nodeText.substring(0, remaining) + '...';
+          // Truncate this text node
+          node.textContent = nodeText.substring(0, remaining);
+          charCount += remaining;
+          shouldTruncate = true;
         } else {
-          textContent += nodeText;
+          charCount += nodeText.length;
         }
       } else if (node.nodeType === Node.ELEMENT_NODE && node.childNodes) {
-        Array.from(node.childNodes).forEach(child => {
-          if (textContent.length < limit) {
-            traverseNodes(child);
+        // Process children in order
+        for (let i = 0; i < node.childNodes.length; i++) {
+          if (charCount >= limit) {
+            // Remove remaining siblings if we've reached the limit
+            while (node.childNodes.length > i) {
+              node.removeChild(node.childNodes[i]);
+            }
+            shouldTruncate = true;
+            break;
           }
-        });
+          traverseNodes(node.childNodes[i]);
+        }
       }
     }
     
     traverseNodes(tempDiv);
+    
+    // Add ellipsis if content was truncated
+    if (shouldTruncate) {
+      const ellipsis = document.createTextNode('...');
+      tempDiv.appendChild(ellipsis);
+    }
+    
     return tempDiv.innerHTML;
+  };
+
+  // Alternative simpler truncation method
+  const truncateHtmlSimple = (html, limit) => {
+    const plainText = getPlainText(html);
+    
+    if (plainText.length <= limit) {
+      return html;
+    }
+    
+    // Simple approach: strip HTML, truncate, and return as plain text with ellipsis
+    const truncatedText = plainText.substring(0, limit) + '...';
+    return truncatedText;
   };
 
   return (
