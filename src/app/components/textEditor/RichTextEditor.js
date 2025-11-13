@@ -39,10 +39,18 @@ const RichTextEditor = ({ initialContent, onChange }) => {
     ],
     content: initialContent,
     onUpdate: ({ editor }) => {
-      const textContent = editor.getText().trim();
-      // onChange(textContent);
       let html = editor.getHTML();
-      html = html.replace(/<p[^>]*>\s*<\/p>/g, ''); // Remove empty paragraphs
+      
+      // Remove empty paragraphs
+      html = html.replace(/<p[^>]*>\s*<\/p>/g, '');
+      
+      // Remove spaces between HTML tags (this fixes the enter key space issue)
+      html = html.replace(/>\s+</g, '><');
+      
+      // Remove leading/trailing spaces from text content
+      html = html.replace(/<p[^>]*>(\s*)<\/p>/g, '');
+      html = html.replace(/<p[^>]*>(\s+)([^<]+)(\s+)<\/p>/g, '<p>$2</p>');
+      
       onChange(html);
     },
     editorProps: {
@@ -103,9 +111,7 @@ const RichTextEditor = ({ initialContent, onChange }) => {
           return false;
         }
       }
-
     }
-
   });
 
   const handleLink = () => {
@@ -119,24 +125,19 @@ const RichTextEditor = ({ initialContent, onChange }) => {
       return;
     }
 
-    // Add http:// if missing (simple check)
+    // Add http:// if missing
     if (!/^https?:\/\//i.test(url)) {
       url = 'http://' + url;
     }
 
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-
-    const { state, view } = editor;
-    const { tr } = state;
-    const posAfter = state.selection.to;
-
-    const transaction = tr
-      .setSelection(state.selection.constructor.near(tr.doc.resolve(posAfter)))
-      .removeStoredMark(state.schema.marks.link)
-      .insertText(' ');
-
-    view.dispatch(transaction);
-    view.focus();
+    // Simplified approach
+    if (editor.view.state.selection.empty) {
+      // No text selected - insert link text
+      editor.chain().focus().insertContent(`<a href="${url}">${url}</a>`).run();
+    } else {
+      // Text selected - wrap with link
+      editor.chain().focus().setLink({ href: url }).run();
+    }
   };
 
   if (!editor) return <div className="p-4 border rounded-lg">Loading editor...</div>;
@@ -254,6 +255,8 @@ const RichTextEditor = ({ initialContent, onChange }) => {
         }
         .ProseMirror {
           min-height: 200px;
+          white-space: normal;
+          line-height: 1.6;
         }
         .ProseMirror:focus {
           outline: none;
@@ -268,6 +271,12 @@ const RichTextEditor = ({ initialContent, onChange }) => {
         .ProseMirror ol li p {
           display: inline;
           margin: 0;
+        }
+        .ProseMirror p {
+          margin: 0 0 0.5rem 0;
+        }
+        .ProseMirror p:last-child {
+          margin-bottom: 0;
         }
       `}</style>
     </div>

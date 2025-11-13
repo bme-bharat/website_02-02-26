@@ -6,7 +6,7 @@ const fetchHomeBannerImages = async () => {
   try {
     const response = await apiClient.post('/getBannerImages', {
       command: 'getBannerImages',
-      banners_id: '00000'
+      banners_id: '12345'
     });
 
     if (response.data.status !== 'success') {

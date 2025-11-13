@@ -5,36 +5,137 @@ import { useEffect, useState } from 'react';
 
 const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
   const [renderedContent, setRenderedContent] = useState('');
-  const [isPlainText, setIsPlainText] = useState(false);
+
+  // Enhanced function to convert URLs to anchor tags
+  const convertUrlsToLinks = (text) => {
+    // Comprehensive URL pattern that matches all common URL formats
+    const urlPattern = /(https?:\/\/[^\s<>"]+|\b(www\.[^\s<>"]+)\b)/gi;
+    
+    return text.replace(urlPattern, (match) => {
+      let fullUrl = match;
+      let displayUrl = match;
+      
+      // Add protocol if it's a www URL without protocol
+      if (match.startsWith('www.')) {
+        fullUrl = 'https://' + match;
+      }
+      
+      // Validate URL and create link
+      try {
+        const urlObj = new URL(fullUrl);
+        
+        // Additional validation - ensure it has a valid hostname
+        if (urlObj.hostname && urlObj.hostname.includes('.')) {
+          // Truncate display URL if too long
+          if (displayUrl.length > 50) {
+            displayUrl = displayUrl.substring(0, 47) + '...';
+          }
+          
+          return `<a href="${fullUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-500 underline hover:text-blue-700 transition-colors duration-200 cursor-pointer">${displayUrl}</a>`;
+        }
+        
+        return match;
+      } catch {
+        // If not a valid URL, return original text
+        return match;
+      }
+    });
+  };
+
+  // Handle link navigation safely
+  const handleLinkClick = (event) => {
+    // Only handle clicks on our generated links
+    if (event.target.tagName === 'A' && event.target.getAttribute('target') === '_blank') {
+      event.preventDefault();
+      const href = event.target.getAttribute('href');
+      
+      if (href) {
+        // Additional safety check
+        try {
+          const url = new URL(href);
+          // Only allow http/https protocols
+          if (url.protocol === 'http:' || url.protocol === 'https:') {
+            window.open(href, '_blank', 'noopener,noreferrer');
+          }
+        } catch (error) {
+          console.warn('Invalid URL:', href);
+        }
+      }
+    }
+  };
 
   useEffect(() => {
     const raw = content || '';
 
-    // Check if content contains HTML tags
-    const hasHtml = /<\/?[a-z][\s\S]*>/i.test(raw);
-    setIsPlainText(!hasHtml);
+    console.log('Raw content:', raw); // Debug log
+    console.log('Contains URL:', raw.includes('https://www.jiosaavn.com')); // Debug log
 
-    // Sanitize content
-    let sanitized = DOMPurify.sanitize(raw, {
+    // Clean up the content - remove spaces but preserve line breaks
+    let cleanedContent = raw
+      .replace(/>\s+</g, '><')
+      .trim()
+      .replace(/<p>\s*<\/p>/g, '')
+      .replace(/<div>\s*<\/div>/g, '');
+
+    console.log('Cleaned content:', cleanedContent); // Debug log
+
+    // Convert URLs to links BEFORE sanitization
+    // First, extract text content to find URLs, then convert them
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = cleanedContent;
+    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+    
+    console.log('Text content:', textContent); // Debug log
+
+    // Convert URLs in plain text
+    let contentWithLinks = cleanedContent;
+    
+    // If the content is mostly plain text, apply URL conversion directly
+    if (!cleanedContent.includes('<') || cleanedContent.trim() === textContent.trim()) {
+      contentWithLinks = convertUrlsToLinks(cleanedContent);
+      console.log('Content with links:', contentWithLinks); // Debug log
+    } else {
+      // For HTML content, process text nodes to convert URLs
+      const processNode = (node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent;
+          const withLinks = convertUrlsToLinks(text);
+          if (withLinks !== text) {
+            const span = document.createElement('span');
+            span.innerHTML = withLinks;
+            node.parentNode.replaceChild(span, node);
+          }
+        } else if (node.nodeType === Node.ELEMENT_NODE && node.childNodes) {
+          Array.from(node.childNodes).forEach(processNode);
+        }
+      };
+      
+      processNode(tempDiv);
+      contentWithLinks = tempDiv.innerHTML;
+    }
+
+    // Sanitize content with enhanced URL safety
+    let sanitized = DOMPurify.sanitize(contentWithLinks, {
       ALLOWED_TAGS: [
-        'p', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'br', 'b',
+        'p', 'div', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'br', 'b', 'span', 'mark'
       ],
-      ALLOWED_ATTR: ['href', 'target', 'rel']
+      ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'style'],
+      ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|cid|xmpp):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
+      ADD_ATTR: ['target', 'rel']
     });
 
-    // Apply character limit if specified
-    let processedContent = sanitized;
-    if (limit) {
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = sanitized;
-      const plainText = tempDiv.textContent || tempDiv.innerText || '';
-      processedContent = plainText.length > limit ?
-        plainText.slice(0, limit) + '...' :
-        plainText;
+    console.log('Sanitized content:', sanitized); // Debug log
 
-      // If we truncated, it's now plain text
+    let processedContent = sanitized;
+
+    // Apply character limit if specified
+    if (limit) {
+      const limitDiv = document.createElement('div');
+      limitDiv.innerHTML = sanitized;
+      const plainText = limitDiv.textContent || limitDiv.innerText || '';
+      
       if (plainText.length > limit) {
-        setIsPlainText(true);
+        processedContent = truncateHtml(sanitized, limit);
       }
     }
 
@@ -43,18 +144,10 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
       const escapedQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(`(${escapedQuery})`, 'gi');
 
-      if (isPlainText) {
-        processedContent = processedContent.replace(
-          regex,
-          `<mark class="bg-bme_blue text-white dark:bg-white dark:text-black rounded-sm">$1</mark>`
-        );
-      } else {
-        // For HTML content, we need to highlight text nodes while preserving HTML structure
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = processedContent;
-        highlightTextNodes(tempDiv, regex);
-        processedContent = tempDiv.innerHTML;
-      }
+      const highlightDiv = document.createElement('div');
+      highlightDiv.innerHTML = processedContent;
+      highlightTextNodes(highlightDiv, regex);
+      processedContent = highlightDiv.innerHTML;
     }
 
     setRenderedContent(processedContent);
@@ -63,39 +156,68 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
   // Helper function to highlight text nodes in HTML
   const highlightTextNodes = (node, regex) => {
     if (node.nodeType === Node.TEXT_NODE) {
-      const newText = node.nodeValue.replace(
-        regex,
-        `<mark class="bg-bme_blue text-white dark:bg-white dark:text-black rounded-sm">$1</mark>`
-      );
-      if (newText !== node.nodeValue) {
-        const newSpan = document.createElement('span');
-        newSpan.innerHTML = newText;
-        node.parentNode.replaceChild(newSpan, node);
+      const textContent = node.nodeValue;
+      if (textContent.trim()) {
+        const newText = textContent.replace(
+          regex,
+          `<mark class="bg-bme_blue text-white dark:bg-white dark:text-black rounded-sm px-1">$1</mark>`
+        );
+        if (newText !== textContent) {
+          const newSpan = document.createElement('span');
+          newSpan.innerHTML = newText;
+          node.parentNode.replaceChild(newSpan, node);
+        }
       }
     } else if (node.nodeType === Node.ELEMENT_NODE && node.childNodes) {
       Array.from(node.childNodes).forEach(child => highlightTextNodes(child, regex));
     }
   };
 
-  if (isPlainText) {
-    // Plain text: show in <p> with text-justify
-    return (
-      <p
-        style={{ whiteSpace: "pre-wrap" }}
-        className={`dark:text-white ${className}`}
-        dangerouslySetInnerHTML={{ __html: renderedContent  }}
-      />
-    );
-  }
+  // Helper function to truncate HTML while preserving structure
+  const truncateHtml = (html, limit) => {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    let textContent = '';
+    
+    function traverseNodes(node) {
+      if (textContent.length >= limit) return;
+      
+      if (node.nodeType === Node.TEXT_NODE) {
+        const nodeText = node.textContent;
+        const remaining = limit - textContent.length;
+        if (nodeText.length > remaining) {
+          textContent += nodeText.substring(0, remaining);
+          node.textContent = nodeText.substring(0, remaining) + '...';
+        } else {
+          textContent += nodeText;
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.childNodes) {
+        Array.from(node.childNodes).forEach(child => {
+          if (textContent.length < limit) {
+            traverseNodes(child);
+          }
+        });
+      }
+    }
+    
+    traverseNodes(tempDiv);
+    return tempDiv.innerHTML;
+  };
 
-  // Rich HTML content
-return (
-  <div
-    className={`rich-text-content ${className} dark:text-white 
-      leading-normal [&>ul]:my-2 [&>ul>li]:mb-1`}
-    dangerouslySetInnerHTML={{ __html: renderedContent }}
-  />
-);
+  return (
+    <div 
+      className={`rich-text-content ${className} dark:text-white 
+        [&>p]:mb-2 [&>p:last-child]:mb-0
+        [&>div]:mb-2 [&>div:last-child]:mb-0
+        [&>ul]:my-2 [&>ul>li]:mb-1 [&>ul>li]:list-disc [&>ul>li]:ml-4
+        [&>ol]:my-2 [&>ol>li]:mb-1 [&>ol>li]:list-decimal [&>ol>li]:ml-4
+        [&_a]:text-blue-500 [&_a]:underline [&_a:hover]:text-blue-700 [&_a]:cursor-pointer
+        [&_strong]:font-bold [&_em]:italic
+        whitespace-normal break-words leading-relaxed`}
+      dangerouslySetInnerHTML={{ __html: renderedContent }}
+      onClick={handleLinkClick}
+    />
+  );
 };
 
 export default RichTextDisplay;

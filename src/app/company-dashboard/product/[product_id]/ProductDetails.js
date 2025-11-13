@@ -355,19 +355,19 @@ const fetchRelatedProducts = async (product) => {
   }
 
   return (
-<div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-white dark:bg-gray-900 transition-colors duration-300">
   {/* Main Product Section */}
   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
     
     {/* Media Gallery - Enhanced */}
     <div className="space-y-4">
       {/* Main Media Display */}
-      <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors duration-300">
         <div className="aspect-square flex items-center justify-center p-4">
           {selectedMedia?.endsWith(".pdf") ? (
             <div className="text-center p-8">
               <FaFilePdf className="w-20 h-20 text-red-500 mx-auto mb-4" />
-              <p className="text-gray-600 mb-4">Product Brochure</p>
+              <p className="text-gray-600 dark:text-gray-400 mb-4">Product Brochure</p>
               <a
                 href={selectedMedia}
                 download="brochure.pdf"
@@ -412,17 +412,17 @@ const fetchRelatedProducts = async (product) => {
             onClick={() => setSelectedMedia(media)}
             className={`flex-shrink-0 w-20 h-20 rounded-lg border-2 overflow-hidden transition-all ${
               selectedMedia === media 
-                ? 'border-blue-500 ring-2 ring-blue-200' 
-                : 'border-gray-200 hover:border-gray-300'
+                ? 'border-blue-500 ring-2 ring-blue-200 dark:ring-blue-800' 
+                : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
             }`}
           >
             {media.endsWith(".pdf") ? (
-              <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+              <div className="w-full h-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center transition-colors duration-300">
                 <FaFilePdf className="w-6 h-6 text-red-500" />
               </div>
             ) : media.endsWith(".mp4") ? (
-              <div className="w-full h-full bg-gray-50 flex items-center justify-center relative">
-                <FaPlay className="w-4 h-4 text-gray-600" />
+              <div className="w-full h-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center relative transition-colors duration-300">
+                <FaPlay className="w-4 h-4 text-gray-600 dark:text-gray-400" />
               </div>
             ) : (
               <img 
@@ -447,10 +447,10 @@ const fetchRelatedProducts = async (product) => {
     >
       <div className="flex items-center gap-3 mb-2">
         <div>
-          <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+          <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
             {product?.company_name || "N/A"}
           </h3>
-          <p className="text-sm text-gray-500">{product?.company_category}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{product?.company_category}</p>
         </div>
       </div>
     </div>
@@ -459,11 +459,11 @@ const fetchRelatedProducts = async (product) => {
 
   {/* Product Title & Category - Now on same line */}
   <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
+    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
       {product?.title}
     </h1>
-    <div className="inline-flex items-center gap-2 bg-gray-100 px-3 py-1 rounded-full self-start">
-      <span className="text-sm font-medium text-gray-700">
+    <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full self-start transition-colors duration-300">
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
         {product?.category}
       </span>
     </div>
@@ -471,7 +471,7 @@ const fetchRelatedProducts = async (product) => {
 
   {/* Description with Expandable */}
   <div className="prose prose-gray max-w-none">
-    <div className={`text-gray-600 leading-relaxed ${
+    <div className={`text-gray-600 dark:text-gray-400 leading-relaxed ${
       !isExpanded ? 'line-clamp-3' : ''
     }`}>
       {product?.description?.split(" ").map((word, index) => {
@@ -480,7 +480,7 @@ const fetchRelatedProducts = async (product) => {
             <a
               key={index}
               href={word}
-              className="text-blue-600 hover:text-blue-700 underline"
+              className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -494,17 +494,17 @@ const fetchRelatedProducts = async (product) => {
     {product?.description && (
       <button
         onClick={toggleExpand}
-        className="text-blue-600 hover:text-blue-700 font-medium text-sm mt-2"
+        className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm mt-2"
       >
         {isExpanded ? "Show less" : "Read more"}
       </button>
     )}
   </div>
       {/* Specifications Table */}
-<div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+<div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-colors duration-300">
   <div className="flex items-center gap-3 mb-6">
     <div className="w-1.5 h-6 bg-gradient-to-b from-blue-500 to-blue-600 rounded-full shadow-sm"></div>
-    <h3 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+    <h3 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-gray-100 dark:to-gray-300 bg-clip-text text-transparent">
       Specifications
     </h3>
   </div>
@@ -523,12 +523,12 @@ const fetchRelatedProducts = async (product) => {
         })
         .filter(([_, value]) => value)
         .map(([key, value]) => (
-          <div key={key} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all duration-200 hover:shadow-sm border border-gray-100">
+          <div key={key} className="flex items-start gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-all duration-200 hover:shadow-sm border border-gray-100 dark:border-gray-600">
             <div className="flex-1">
-              <dt className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">
+              <dt className="text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
                 {key.replace(/_/g, " ")}
               </dt>
-              <dd className="text-base font-semibold text-gray-900">
+              <dd className="text-base font-semibold text-gray-900 dark:text-white">
                 {value}
               </dd>
             </div>
@@ -537,12 +537,12 @@ const fetchRelatedProducts = async (product) => {
     </div>
   ) : (
     <div className="text-center py-8">
-      <div className="text-gray-300 mb-2">
+      <div className="text-gray-300 dark:text-gray-600 mb-2">
         <svg className="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
       </div>
-      <p className="text-gray-400 font-medium">No specifications available</p>
+      <p className="text-gray-400 dark:text-gray-500 font-medium">No specifications available</p>
     </div>
   )}
 </div>
@@ -567,9 +567,9 @@ const fetchRelatedProducts = async (product) => {
 {product?.company_id !== user_id && (
   <button
     onClick={() => getContactDetails(product?.company_id)}
-    className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#075acb] border border-[#075acb] rounded-lg hover:bg-[#075acb] hover:text-white transition-all duration-300 font-medium shadow-md hover:shadow-lg"
+    className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 text-[#075acb] dark:text-blue-400 border border-[#075acb] dark:border-blue-400 rounded-lg hover:bg-[#075acb] dark:hover:bg-blue-600 hover:text-white dark:hover:text-white transition-all duration-300 font-medium shadow-md hover:shadow-lg"
   >
-    <FaPhone style={{ color: '#075acb' }} className="hover:text-white transition-colors duration-300" />
+    <FaPhone style={{ color: '#075acb' }} className="hover:text-white transition-colors duration-300 dark:text-blue-400" />
     Contact Supplier
   </button>
 )}
@@ -584,13 +584,13 @@ const fetchRelatedProducts = async (product) => {
 
   </div>
 
-<div className="bg-gradient-to-br from-slate-50 to-gray-100 border border-gray-300 rounded-xl p-6 mb-6 shadow-lg">
+<div className="bg-gradient-to-br from-slate-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl p-6 mb-6 shadow-lg transition-colors duration-300">
   {/* Disclaimer Header with Icon */}
-  <div className="flex items-center mb-4 pb-3 border-b border-gray-200">
+  <div className="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-600">
     <svg className="w-5 h-5 text-amber-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
     </svg>
-    <h3 className="text-lg font-semibold text-gray-800">Important Disclaimer</h3>
+    <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Important Disclaimer</h3>
   </div>
 
   {/* Disclaimer Content */}
@@ -604,21 +604,21 @@ const fetchRelatedProducts = async (product) => {
       "By using the platform, users agree that BME Bharat shall be held harmless in case of any disagreements, misunderstandings, or damages arising from user interactions"
     ].map((item, index) => (
       <span key={index} className="flex items-start transition-all duration-200 group cursor-pointer">
-        <svg className="w-4 h-4 mt-0.5 mr-3 text-gray-500 group-hover:text-[#075acb] flex-shrink-0 transition-colors duration-200" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-4 h-4 mt-0.5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-[#075acb] dark:group-hover:text-blue-400 flex-shrink-0 transition-colors duration-200" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
         </svg>
-        <p className="text-gray-700 text-sm leading-relaxed group-hover:text-gray-900 transition-colors duration-200">{item}</p>
+        <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">{item}</p>
       </span>
     ))}
   </span>
 </div>
 
   {/* Related Products Section */}
-<div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+<div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 transition-colors duration-300">
   <div className="flex items-center justify-between mb-6">
-    <h2 className="text-2xl font-bold text-gray-900">Related Products</h2>
+    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Related Products</h2>
     {filteredRelatedProducts?.length > 4 && (
-      <button className="text-blue-600 hover:text-blue-700 font-medium">
+      <button className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">
         View all
       </button>
     )}
@@ -634,10 +634,10 @@ const fetchRelatedProducts = async (product) => {
         <div
           key={product.product_id}
           onClick={() => navigateToProductDetails(product.product_id)}
-          className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col h-full"
+          className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col h-full"
         >
           {/* Image Section - Fixed Height */}
-          <div className="aspect-square bg-gray-50 p-4 flex items-center justify-center">
+          <div className="aspect-square bg-gray-50 dark:bg-gray-700 p-4 flex items-center justify-center transition-colors duration-300">
             <img
               src={relatedProductsImageUrls[product.product_id] || setDefaultImage(product?.images[0])}
               alt={product?.title}
@@ -656,21 +656,21 @@ const fetchRelatedProducts = async (product) => {
               }}
               className="cursor-pointer mb-3"
             >
-              <p className="font-semibold text-gray-900 hover:text-blue-600 transition-colors truncate text-sm mb-1">
+              <p className="font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate text-sm mb-1">
                 {product?.company_name}
               </p>
-              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full inline-block truncate max-w-full">
+              <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full inline-block truncate max-w-full transition-colors duration-300">
                 {product?.company_category}
               </span>
             </div>
             
             {/* Product Title - Single Line Truncated */}
-            <h3 className="font-bold text-gray-900 mb-2 truncate text-base">
+            <h3 className="font-bold text-gray-900 dark:text-white mb-2 truncate text-base">
               {product?.title}
             </h3>
             
             {/* Category - Single Line */}
-            <p className="text-sm text-gray-600 mb-4 truncate">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 truncate">
               {product.category}
             </p>
             
@@ -678,7 +678,7 @@ const fetchRelatedProducts = async (product) => {
             <div className="flex items-center justify-between mt-auto">
               {product?.status === "Available" ? (
                 product?.price ? (
-                  <span className="text-lg font-bold text-gray-900">
+                  <span className="text-lg font-bold text-gray-900 dark:text-white">
                     ₹{product.price}
                   </span>
                 ) : (
@@ -687,13 +687,13 @@ const fetchRelatedProducts = async (product) => {
                       e.stopPropagation();
                       getContactDetails(product?.company_id);
                     }}
-                    className="text-blue-600 hover:text-blue-700 font-medium text-sm truncate"
+                    className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm truncate"
                   >
                     Contact for Price
                   </button>
                 )
               ) : (
-                <span className="text-red-600 font-medium text-sm truncate">
+                <span className="text-red-600 dark:text-red-400 font-medium text-sm truncate">
                   {product.status}
                 </span>
               )}
@@ -703,7 +703,7 @@ const fetchRelatedProducts = async (product) => {
                   e.stopPropagation();
                   navigateToProductDetails(product.product_id);
                 }}
-                className="text-blue-600 hover:text-blue-700 font-medium text-sm whitespace-nowrap"
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm whitespace-nowrap"
               >
                 View Details
               </button>
@@ -714,14 +714,14 @@ const fetchRelatedProducts = async (product) => {
     </div>
   ) : (
     <div className="text-center py-12">
-      <p className="text-gray-500 text-lg">No related products found</p>
+      <p className="text-gray-500 dark:text-gray-400 text-lg">No related products found</p>
     </div>
   )}
 
   {lastEvaluatedKey && isFetchingMore && (
     <div className="text-center mt-8">
       <LoaderButton />
-      <p className="text-gray-500 mt-2">Loading more products...</p>
+      <p className="text-gray-500 dark:text-gray-400 mt-2">Loading more products...</p>
     </div>
   )}
 </div>
@@ -730,7 +730,7 @@ const fetchRelatedProducts = async (product) => {
   <div className="flex justify-center mt-8">
     <button
       onClick={() => router.back()}
-      className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+      className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
     >
       <FaArrowLeft />
       Back to Previous
@@ -749,33 +749,33 @@ const fetchRelatedProducts = async (product) => {
   {/* Contact Details Modal */}
   {openDiv && user_id !== contactDetails.target_user_id && (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 relative">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 relative transition-colors duration-300">
         <button
           onClick={() => setOpenDiv(false)}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          className="absolute top-4 right-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
         >
           <ImCross className="w-5 h-5" />
         </button>
         
         <div className="text-center mb-6">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <FaCheck className="w-8 h-8 text-green-600" />
+          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+            <FaCheck className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
-          <p className="text-gray-600">{contactDetails?.successMessage}</p>
+          <p className="text-gray-600 dark:text-gray-400">{contactDetails?.successMessage}</p>
         </div>
 
         {contactDetails.target_user_phone_number && (
-          <div className="bg-gray-50 rounded-xl p-4">
+          <div className="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 transition-colors duration-300">
             <div className="text-center mb-4">
-              <h4 className="font-semibold text-gray-900">{contactDetails.target_user_name}</h4>
-              <p className="text-sm text-gray-500">{contactDetails?.target_user_category}</p>
+              <h4 className="font-semibold text-gray-900 dark:text-white">{contactDetails.target_user_name}</h4>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{contactDetails?.target_user_category}</p>
             </div>
             
-            <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-              <span className="text-gray-700">Contact Number:</span>
+            <div className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-lg transition-colors duration-300">
+              <span className="text-gray-700 dark:text-gray-300">Contact Number:</span>
               <a
                 href={`tel:${contactDetails?.target_user_phone_number}`}
-                className="text-blue-600 hover:text-blue-700 font-semibold"
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold"
               >
                 {contactDetails?.target_user_phone_number}
               </a>

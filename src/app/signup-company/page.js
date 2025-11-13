@@ -359,7 +359,7 @@ const CompanySignUp = () => {
         setOtpSent(false)
         setVerifiedEmail(postData.company_email_id)
         setOtp(new Array(otp.length).fill(""));
-        toast.success("Phone number verified successfully.");
+        toast.success("Email verified successfully.");
       } else {
         toast.error(response.data.errorMessage);
       }

@@ -2307,7 +2307,23 @@ Download BME Bharat now and start building your biomedical career with verified 
 // data/changelog.js
 export const changelogData = [
 
-
+{
+  "date": "13/11/2025",
+  "major": [
+    "Significantly improved overall performance and load times across the portal",
+    "Enhanced UI with refreshed component styling and smoother animations",
+    "Introduced refined layout structure for better visual hierarchy and usability"
+  ],
+  "minor": [
+    "Applied minor design tweaks for better color balance and element spacing",
+    "Improved button states and hover effects for a more modern interaction experience"
+  ],
+  "patch": [
+    "Fixed small visual inconsistencies in responsive layouts",
+    "Optimized image rendering and caching for better page speed",
+    "Resolved minor alignment and padding issues across various components"
+  ]
+},
 {
   date: "13/09/2025",
   major: [

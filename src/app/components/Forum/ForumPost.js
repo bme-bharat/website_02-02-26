@@ -57,18 +57,7 @@ const ForumPost = () => {
 
         const sizeLimit = isImage ? 5 * 1024 * 1024 : isVideo ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
 
-        // if (selectedFile.size > sizeLimit) {
-        //   toast.error(
-        //     isImage
-        //       ? "Image size limit exceeds 5 MB"
-        //       : isVideo
-        //         ? "Video size limit exceeds 25 MB"
-        //         : "File size limit exceeds 5 MB"
-        //   );
-        //   setFile(null);
-        //   return;
-        // }
-
+       
         if (isVideo) {
             const videoElement = document.createElement("video");
             videoElement.preload = "metadata";
@@ -422,14 +411,7 @@ const ForumPost = () => {
                             initialContent={postData.body}
                             onChange={(content) => setPostData({ ...postData, body: content })}
                         />
-                        {/* <textarea
-              id="body"
-              value={postData.body}
-              onChange={(e) => setPostData({ ...postData, body: e.target.value })}
-              className="w-full px-4 py-3 border bme-input border-gray-300 rounded-lg focus:ring-2 focus:ring-bme_blue focus:border-blue-500 transition-all duration-200"
-              placeholder="Share your thoughts, questions, or ideas..."
-              rows={6}
-            /> */}
+            
                     </div>
 
                     {/* File Upload Section */}

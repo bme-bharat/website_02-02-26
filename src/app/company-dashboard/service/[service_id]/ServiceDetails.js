@@ -483,18 +483,18 @@ const fetchRelatedServices = async (service) => {
   };
 
   return (
-<div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+<div className="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-white dark:bg-gray-900 transition-colors duration-300">
   {/* Main Product Section */}
   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
         {/* Left: Image & Media Gallery */}
     <div className="space-y-4">
   {/* Main Media Display */}
-  <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+  <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors duration-300">
     <div className="aspect-square flex items-center justify-center p-4">
       {selectedMedia?.endsWith(".pdf") ? (
         <div className="text-center p-8">
           <FaFilePdf className="w-20 h-20 text-red-500 mx-auto mb-4" />
-          <p className="text-gray-600 mb-4">Service Brochure</p>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">Service Brochure</p>
           <a
             href={selectedMedia}
             download="service-brochure.pdf"
@@ -541,17 +541,17 @@ const fetchRelatedServices = async (service) => {
         onClick={() => setSelectedMedia(media)}
         className={`flex-shrink-0 w-20 h-20 rounded-lg border-2 overflow-hidden transition-all ${
           selectedMedia === media 
-            ? 'border-blue-500 ring-2 ring-blue-200' 
-            : 'border-gray-200 hover:border-gray-300'
+            ? 'border-blue-500 ring-2 ring-blue-200 dark:ring-blue-800' 
+            : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
         }`}
       >
         {media.endsWith(".pdf") ? (
-          <div className="w-full h-full bg-gray-50 flex items-center justify-center">
+          <div className="w-full h-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center transition-colors duration-300">
             <FaFilePdf className="w-6 h-6 text-red-500" />
           </div>
         ) : media.endsWith(".mp4") ? (
-          <div className="w-full h-full bg-gray-50 flex items-center justify-center relative">
-            <FaPlay className="w-4 h-4 text-gray-600" />
+          <div className="w-full h-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center relative transition-colors duration-300">
+            <FaPlay className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           </div>
         ) : (
           <img 
@@ -568,7 +568,7 @@ const fetchRelatedServices = async (service) => {
 
   {/* Mobile Swiper (Hidden on desktop) */}
   <div className="block sm:hidden">
-    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors duration-300">
       <div className="h-[300px]">
         <Swiper
           modules={[Pagination]}
@@ -582,7 +582,7 @@ const fetchRelatedServices = async (service) => {
               {media.endsWith(".pdf") ? (
                 <div className="w-full h-full flex flex-col items-center justify-center p-8">
                   <FaFilePdf className="w-16 h-16 text-red-500 mb-4" />
-                  <p className="text-gray-600 mb-4">Service Brochure</p>
+                  <p className="text-gray-600 dark:text-gray-400 mb-4">Service Brochure</p>
                   <a
                     href={media}
                     download="service-brochure.pdf"
@@ -629,16 +629,15 @@ const fetchRelatedServices = async (service) => {
         {/* Right: Service Details */}
    <div className="space-y-6">
          <div className="flex items-start justify-between">
-            <div       className="cursor-pointer group" onClick={() => {
+            <div className="cursor-pointer group" onClick={() => {
               navigateToCompanyDetails(service.company_id);
             }}>
-            
                 <div className="flex items-center gap-3 mb-2">
         <div>
-          <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+          <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
             {service?.company_name || "N/A"}
           </h3>
-          <p className="text-sm text-gray-500">{service?.company_category}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{service?.company_category}</p>
         </div>
       </div>
             </div>
@@ -646,17 +645,17 @@ const fetchRelatedServices = async (service) => {
           </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
+    <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
       {service?.title}
     </h1>
-    <div className="inline-flex items-center gap-2 bg-gray-100 px-3 py-1 rounded-full self-start">
-      <span className="text-sm font-medium text-gray-700">
+    <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full self-start transition-colors duration-300">
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
         {service?.category}
       </span>
     </div>
   </div>
          <div className="prose prose-gray max-w-none">
-    <div className={`text-gray-600 leading-relaxed ${
+    <div className={`text-gray-600 dark:text-gray-400 leading-relaxed ${
       !isExpanded ? 'line-clamp-3' : ''
     }`}>
       {service?.description?.split(" ").map((word, index) => {
@@ -665,7 +664,7 @@ const fetchRelatedServices = async (service) => {
             <a
               key={index}
               href={word}
-              className="text-blue-600 hover:text-blue-700 underline"
+              className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -679,7 +678,7 @@ const fetchRelatedServices = async (service) => {
     {service?.description && (
       <button
         onClick={toggleExpand}
-        className="text-blue-600 hover:text-blue-700 font-medium text-sm mt-2"
+        className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm mt-2"
       >
         {isExpanded ? "Show less" : "Read more"}
       </button>
@@ -688,23 +687,23 @@ const fetchRelatedServices = async (service) => {
           {service?.status === "Available" ? (
             <div className="flex gap-2 items-end">
               {service?.price && (
-                <span className="flex font-semibold text-xl items-center justify-center leading-none">
+                <span className="flex font-semibold text-xl items-center justify-center leading-none text-gray-900 dark:text-white">
                   <FaRupeeSign /> {service.price}
                 </span>
               )}
             </div>
           ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
-            <p className="text-red-500 font-semibold text-2xl">{service.status}</p>
+            <p className="text-red-500 dark:text-red-400 font-semibold text-2xl">{service.status}</p>
           ) : null}
 
           {/* Specifications */}
 
 {service?.specifications && 
   Object.entries(service.specifications).some(([_, value]) => value) && (
-  <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+  <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 transition-colors duration-300">
     <div className="flex items-center gap-3 mb-6">
       <div className="w-1.5 h-6 bg-gradient-to-b from-blue-500 to-blue-600 rounded-full shadow-sm"></div>
-      <h3 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+      <h3 className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 dark:from-gray-100 dark:to-gray-300 bg-clip-text text-transparent">
         Specifications
       </h3>
     </div>
@@ -724,13 +723,13 @@ const fetchRelatedServices = async (service) => {
         .map(([key, value]) => (
           <div
             key={key}
-            className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all duration-200 hover:shadow-sm border border-gray-100"
+            className="flex items-start gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-all duration-200 hover:shadow-sm border border-gray-100 dark:border-gray-600"
           >
             <div className="flex-1">
-              <dt className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">
+              <dt className="text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
                 {key.replace(/_/g, " ")}
               </dt>
-              <dd className="text-base font-semibold text-gray-900">
+              <dd className="text-base font-semibold text-gray-900 dark:text-white">
                 {value}
               </dd>
             </div>
@@ -749,10 +748,10 @@ const fetchRelatedServices = async (service) => {
                   download="brochure.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
+                  className="w-fit flex flex-col gap-2 p-5 items-center justify-center text-text_grey dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
-                  <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
-                  <span className="text-sm text-text_grey font-bold">Brochure</span>
+                  <span className="text-sm font-bold"><FaFilePdf className="w-10 h-10" /></span>
+                  <span className="text-sm font-bold">Brochure</span>
                 </a>
               ) : (
                 null
@@ -763,7 +762,7 @@ const fetchRelatedServices = async (service) => {
               appliedServices?.includes(service.service_id) ? (
                 <button
                   type="button"
-                  className="custom-btn"
+                  className="custom-btn bg-red-500 hover:bg-red-600 text-white"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRevoke(service);
@@ -774,7 +773,7 @@ const fetchRelatedServices = async (service) => {
               ) : (
                 <button
                   type="button"
-                  className="custom-btn"
+                  className="custom-btn bg-blue-500 hover:bg-blue-600 text-white"
                   onClick={(e) => {
                     e.stopPropagation();
                     enquireService(service);
@@ -788,7 +787,7 @@ const fetchRelatedServices = async (service) => {
             {service.company_id != user_id && (
               <button
                 type="button"
-                className={`custom-btn hover:bg-bme_blue hover:text-white`}
+                className={`custom-btn bg-white dark:bg-gray-800 text-[#075acb] dark:text-blue-400 border border-[#075acb] dark:border-blue-400 hover:bg-[#075acb] dark:hover:bg-blue-600 hover:text-white dark:hover:text-white transition-all duration-300`}
                 onClick={(e) => {
                   getContactDetails(service.company_id)
                 }}
@@ -801,13 +800,13 @@ const fetchRelatedServices = async (service) => {
    
         </div>
       </div>
-  <div className="bg-gradient-to-br from-slate-50 to-gray-100 border border-gray-300 rounded-xl p-6 mb-6 shadow-lg">
+  <div className="bg-gradient-to-br from-slate-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl p-6 mb-6 shadow-lg transition-colors duration-300">
   {/* Disclaimer Header with Icon */}
-  <div className="flex items-center mb-4 pb-3 border-b border-gray-200">
+  <div className="flex items-center mb-4 pb-3 border-b border-gray-200 dark:border-gray-600">
     <svg className="w-5 h-5 text-amber-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
     </svg>
-    <h3 className="text-lg font-semibold text-gray-800">Important Disclaimer</h3>
+    <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Important Disclaimer</h3>
   </div>
 
   {/* Disclaimer Content */}
@@ -821,21 +820,21 @@ const fetchRelatedServices = async (service) => {
       "By using the platform, users agree that BME Bharat shall be held harmless in case of any disagreements, misunderstandings, or damages arising from user interactions"
     ].map((item, index) => (
       <span key={index} className="flex items-start transition-all duration-200 group cursor-pointer">
-        <svg className="w-4 h-4 mt-0.5 mr-3 text-gray-500 group-hover:text-[#075acb] flex-shrink-0 transition-colors duration-200" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-4 h-4 mt-0.5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-[#075acb] dark:group-hover:text-blue-400 flex-shrink-0 transition-colors duration-200" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
         </svg>
-        <p className="text-gray-700 text-sm leading-relaxed group-hover:text-gray-900 transition-colors duration-200">{item}</p>
+        <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-200">{item}</p>
       </span>
     ))}
   </span>
 </div>
 
       {/* Related services */}
- <div className="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+ <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6 transition-colors duration-300">
   <div className="flex items-center justify-between mb-6">
-    <h2 className="text-2xl font-bold text-gray-900">Related Services</h2>
+    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Related Services</h2>
     {filteredRelatedServices?.length > 4 && (
-      <button className="text-blue-600 hover:text-blue-700 font-medium">
+      <button className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">
         View all
       </button>
     )}
@@ -851,10 +850,10 @@ const fetchRelatedServices = async (service) => {
         <div
           key={service.service_id}
           onClick={() => navigateToServiceDetails(service.service_id)}
-          className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col h-full"
+          className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col h-full"
         >
           {/* Image Section - Fixed Height */}
-          <div className="aspect-square bg-gray-50 p-4 flex items-center justify-center">
+          <div className="aspect-square bg-gray-50 dark:bg-gray-700 p-4 flex items-center justify-center transition-colors duration-300">
             <img
               src={relatedServicesImageUrls[service.service_id] || setDefaultImage(service?.images[0])}
               alt={service.title}
@@ -874,33 +873,33 @@ const fetchRelatedServices = async (service) => {
               }}
               className="cursor-pointer mb-3"
             >
-              <p className="font-semibold text-gray-900 hover:text-blue-600 transition-colors truncate text-sm mb-1">
+              <p className="font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate text-sm mb-1">
                 {service.company_name || "N/A"}
               </p>
-              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full inline-block truncate max-w-full">
+              <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full inline-block truncate max-w-full transition-colors duration-300">
                 {service.company_category || "N/A"}
               </span>
             </div>
             
             {/* Service Title - Single Line Truncated */}
-            <h3 className="font-bold text-gray-900 mb-2 truncate text-base">
+            <h3 className="font-bold text-gray-900 dark:text-white mb-2 truncate text-base">
               {service.title || "N/A"}
             </h3>
             
             {/* Category - Single Line */}
-            <p className="text-sm text-gray-600 mb-4 truncate">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 truncate">
               {service.category || "N/A"}
             </p>
             
             {/* Description - Limited to 2 lines */}
-            <p className="text-sm text-gray-500 mb-4 line-clamp-2 flex-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-2 flex-1">
               {service.description}...
             </p>
             
     <div className="flex items-center justify-between mt-auto">
   {/* Price or Contact Supplier */}
   {service?.price ? (
-    <span className="text-lg font-bold text-gray-900">
+    <span className="text-lg font-bold text-gray-900 dark:text-white">
       ₹{service.price}
     </span>
   ) : (
@@ -909,7 +908,7 @@ const fetchRelatedServices = async (service) => {
         e.stopPropagation();
         getContactDetails(service.company_id);
       }}
-      className="text-blue-600 hover:text-blue-700 font-medium text-sm truncate flex items-center gap-1 transition-colors"
+      className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm truncate flex items-center gap-1 transition-colors"
     >
       <MdContactPhone className="w-4 h-4 flex-shrink-0" />
       Contact supplier
@@ -923,7 +922,7 @@ const fetchRelatedServices = async (service) => {
         e.stopPropagation();
         navigateToServiceDetails(service.service_id);
       }}
-      className="text-blue-600 hover:text-blue-700 font-medium text-sm whitespace-nowrap"
+      className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm whitespace-nowrap"
     >
       View more
     </button>
@@ -937,7 +936,7 @@ const fetchRelatedServices = async (service) => {
           e.stopPropagation();
           getContactDetails(service.company_id);
         }}
-        className="text-blue-600 hover:text-blue-700 font-medium text-sm whitespace-nowrap"
+        className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium text-sm whitespace-nowrap"
       >
         Contact
       </button>
@@ -950,47 +949,47 @@ const fetchRelatedServices = async (service) => {
     </div>
   ) : (
     <div className="text-center py-12">
-      <p className="text-gray-500 text-lg">No related services found</p>
+      <p className="text-gray-500 dark:text-gray-400 text-lg">No related services found</p>
     </div>
   )}
 
   {lastEvaluatedKey && isFetchingMore && (
     <div className="text-center mt-8">
       <LoaderButton />
-      <p className="text-gray-500 mt-2">Loading more services...</p>
+      <p className="text-gray-500 dark:text-gray-400 mt-2">Loading more services...</p>
     </div>
   )}
 </div>
       {/* Contact Details Modal */}
     {openDiv && user_id !== contactDetails.target_user_id && (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-2xl max-w-md w-full p-6 relative">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 relative transition-colors duration-300">
           <button
             onClick={() => setOpenDiv(false)}
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute top-4 right-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
           >
             <ImCross className="w-5 h-5" />
           </button>
           
           <div className="text-center mb-6">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FaCheck className="w-8 h-8 text-green-600" />
+            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FaCheck className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
-            <p className="text-gray-600">{contactDetails?.successMessage}</p>
+            <p className="text-gray-600 dark:text-gray-400">{contactDetails?.successMessage}</p>
           </div>
   
           {contactDetails.target_user_phone_number && (
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 transition-colors duration-300">
               <div className="text-center mb-4">
-                <h4 className="font-semibold text-gray-900">{contactDetails.target_user_name}</h4>
-                <p className="text-sm text-gray-500">{contactDetails?.target_user_category}</p>
+                <h4 className="font-semibold text-gray-900 dark:text-white">{contactDetails.target_user_name}</h4>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{contactDetails?.target_user_category}</p>
               </div>
               
-              <div className="flex items-center justify-between p-3 bg-white rounded-lg">
-                <span className="text-gray-700">Contact Number:</span>
+              <div className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-lg transition-colors duration-300">
+                <span className="text-gray-700 dark:text-gray-300">Contact Number:</span>
                 <a
                   href={`tel:${contactDetails?.target_user_phone_number}`}
-                  className="text-blue-600 hover:text-blue-700 font-semibold"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-semibold"
                 >
                   {contactDetails?.target_user_phone_number}
                 </a>
@@ -1003,30 +1002,30 @@ const fetchRelatedServices = async (service) => {
       {/* Enquiry Modal */}
       {isEnquiryModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-bme_white p-4 rounded-lg shadow-lg w-full max-w-md">
+          <div className="bg-bme_white dark:bg-gray-800 p-4 rounded-lg shadow-lg w-full max-w-md transition-colors duration-300">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="custom-h1">Service Enquiry</h3>
+              <h3 className="custom-h1 text-gray-900 dark:text-white">Service Enquiry</h3>
               <button
                 onClick={() => {
                   setIsEnquiryModalOpen(false);
                   setEnquiryDescription('');
                   setEnquiryFile(null);
                 }}
-                className="text-text_grey hover:text-text_grey"
+                className="text-text_grey dark:text-gray-400 hover:text-text_grey dark:hover:text-gray-300"
               >
                 <ImCross />
               </button>
             </div>
 
             <div className="mb-4">
-              <label htmlFor="enquiryDescription" className="block text-text_grey mb-1">
+              <label htmlFor="enquiryDescription" className="block text-text_grey dark:text-gray-400 mb-1">
                 Description *
               </label>
               <textarea
                 id="enquiryDescription"
                 value={enquiryDescription}
                 onChange={(e) => setEnquiryDescription(e.target.value)}
-                className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bme-input border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                 rows={4}
                 placeholder="Describe your enquiry in detail..."
                 required
@@ -1034,7 +1033,7 @@ const fetchRelatedServices = async (service) => {
             </div>
 
             <div className="mb-4">
-              <label htmlFor="enquiryFile" className="block text-text_grey mb-1">
+              <label htmlFor="enquiryFile" className="block text-text_grey dark:text-gray-400 mb-1">
                 Attachment
               </label>
               <input
@@ -1053,10 +1052,10 @@ const fetchRelatedServices = async (service) => {
       setEnquiryFile(file);
     }
   }}
-                className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bme-input border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               />
               {enquiryFile && (
-                <p className="mt-1 text-sm text-text_grey">
+                <p className="mt-1 text-sm text-text_grey dark:text-gray-400">
                   Selected file: {enquiryFile.name}
                 </p>
               )}
@@ -1069,14 +1068,14 @@ const fetchRelatedServices = async (service) => {
                   setEnquiryDescription('');
                   setEnquiryFile(null);
                 }}
-                className="px-4 py-2 custom-btn"
+                className="px-4 py-2 custom-btn bg-gray-500 hover:bg-gray-600 text-white"
                 disabled={isSubmittingEnquiry}
               >
                 Cancel
               </button>
               <button
                 onClick={submitEnquiry}
-                className="px-4 py-2 custom-btn flex items-center justify-center"
+                className="px-4 py-2 custom-btn bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center"
                 disabled={isSubmittingEnquiry}
               >
                 {isSubmittingEnquiry ? (
@@ -1104,7 +1103,7 @@ const fetchRelatedServices = async (service) => {
            <div className="w-full flex justify-center mt-4">
   <button
     onClick={() => router.back()}
-    className="custom-btn"
+    className="custom-btn bg-gray-500 hover:bg-gray-600 text-white"
   >
     Back
   </button>

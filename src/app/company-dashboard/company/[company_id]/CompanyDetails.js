@@ -245,8 +245,8 @@ const SharePost = ({ item }) => {
   const postUrl = `${window.location.origin}/company/${item?.company_id}`;
   
   return (
-    <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 shadow-sm">
-      <span className="text-sm font-medium text-gray-700 mr-2">Share:</span>
+    <div className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm transition-colors duration-300">
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300 mr-2">Share:</span>
       
       <div className="flex items-center gap-2">
         <button
@@ -258,32 +258,32 @@ const SharePost = ({ item }) => {
               toast.error("Failed to copy link");
             });
           }}
-          className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
+          className="p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors"
           title="Copy link"
         >
           <FaShareAlt className="w-4 h-4" />
         </button>
         
         <LinkedinShareButton url={postUrl} title={item?.title}>
-          <div className="p-2 hover:bg-blue-50 rounded-full transition-colors">
+          <div className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors">
             <LinkedinIcon size={20} round />
           </div>
         </LinkedinShareButton>
         
         <FacebookShareButton url={postUrl} quote={item?.title}>
-          <div className="p-2 hover:bg-blue-50 rounded-full transition-colors">
+          <div className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors">
             <FacebookIcon size={20} round />
           </div>
         </FacebookShareButton>
         
         <WhatsappShareButton url={postUrl} title={item?.title}>
-          <div className="p-2 hover:bg-green-50 rounded-full transition-colors">
+          <div className="p-2 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-full transition-colors">
             <WhatsappIcon size={20} round />
           </div>
         </WhatsappShareButton>
         
         <TwitterShareButton url={postUrl} title={item?.title}>
-          <div className="p-2 hover:bg-blue-50 rounded-full transition-colors">
+          <div className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors">
             <TwitterIcon size={20} round />
           </div>
         </TwitterShareButton>
@@ -293,15 +293,15 @@ const SharePost = ({ item }) => {
 };
 
 return (
-  <div className="min-h-screen bg-bme_grey py-8">
+<div className="min-h-screen bg-bme_grey dark:bg-gray-900 py-8 transition-colors duration-300">
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Main Card */}
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-colors duration-300">
         {/* Header Section with Share */}
-        <div className="border-b border-gray-200 px-6 py-4 flex justify-between items-center bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div className="border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex justify-between items-center bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 transition-colors duration-300">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors font-medium"
+            className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -327,22 +327,22 @@ return (
                   name={company.company_name} 
                   size={120} 
                   fontSize={50} 
-                  className="rounded-xl border-4 border-white shadow-lg" 
+                  className="rounded-xl border-4 border-white dark:border-gray-800 shadow-lg" 
                 />
               </div>
             </div>
             
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
               {company.company_name || "N/A"}
             </h1>
-            <p className="text-lg text-blue-600 font-medium mb-4">
+            <p className="text-lg text-blue-600 dark:text-blue-400 font-medium mb-4">
               {company?.category}
             </p>
             
             {/* Location Badges */}
             <div className="flex flex-wrap justify-center gap-3 mb-6">
               {company.company_located_city && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -351,7 +351,7 @@ return (
                 </span>
               )}
               {company.company_located_state && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-sm font-medium">
                   {company.company_located_state}
                 </span>
               )}
@@ -362,9 +362,9 @@ return (
           <div className="space-y-8 mb-8">
             {/* Contact Information Section */}
             <div className="grid md:grid-cols-1 gap-6">
-              <div className="bg-gray-50 rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-4">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 transition-colors duration-300">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+                  <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
                   Contact Information
@@ -373,28 +373,28 @@ return (
                 <div className="space-y-4">
                   {company.company_address && (
                     <div className="flex items-start gap-3">
-                      <svg className="w-5 h-5 text-gray-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       </svg>
                       <div>
-                        <p className="font-medium text-gray-700 mb-1">Address</p>
-                        <p className="text-gray-600">{company.company_address}</p>
+                        <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Address</p>
+                        <p className="text-gray-600 dark:text-gray-400">{company.company_address}</p>
                       </div>
                     </div>
                   )}
 
                   {company.Website && (
                     <div className="flex items-center gap-3">
-                      <svg className="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9m0 9a9 9 0 01-9-9m9 9c0 5-4 9-9 9s-9-4-9-9m9-9a9 9 0 00-9 9" />
                       </svg>
                       <div>
-                        <p className="font-medium text-gray-700 mb-1">Website</p>
+                        <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Website</p>
                         <a
                           href={company.Website.startsWith("http") ? company.Website : `https://${company.Website}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors"
                         >
                           {company.Website}
                         </a>
@@ -407,15 +407,15 @@ return (
 
             {/* About Company Section - SEPARATE ROW */}
             {company.company_description && (
-              <div className="bg-gray-50 rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 transition-colors duration-300">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   About Company
                 </h3>
                 <div className="prose max-w-none">
-                  <p className="text-gray-700 leading-relaxed whitespace-pre-wrap bg-white p-4 rounded-lg border border-gray-200">
+                  <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors duration-300">
                     {company.company_description}
                   </p>
                 </div>
@@ -429,10 +429,10 @@ return (
           <button
   type="button"
   className="flex items-center gap-2 px-6 py-3 
-             bg-white text-[#075cab] 
-             rounded-lg font-medium shadow-sm border border-[#075cab] 
+             bg-white dark:bg-gray-800 text-[#075cab] dark:text-blue-400
+             rounded-lg font-medium shadow-sm border border-[#075cab] dark:border-blue-400
              transition-colors 
-             hover:bg-[#075cab] hover:text-white"
+             hover:bg-[#075cab] dark:hover:bg-blue-600 hover:text-white dark:hover:text-white"
   onClick={() => getContactDetails(company.company_id)}
 >
   <svg
@@ -456,10 +456,10 @@ return (
             {company?.brochureKey && (
        <button
   className="flex items-center gap-2 px-6 py-3 
-             bg-white text-[#075cab] 
-             rounded-lg font-medium shadow-sm border border-[#075cab] 
+             bg-white dark:bg-gray-800 text-[#075cab] dark:text-blue-400
+             rounded-lg font-medium shadow-sm border border-[#075cab] dark:border-blue-400
              transition-colors 
-             hover:bg-[#075cab] hover:text-white"
+             hover:bg-[#075cab] dark:hover:bg-blue-600 hover:text-white dark:hover:text-white"
   onClick={() => handleBrochure(company.brochureKey)}
 >
   <svg
@@ -532,19 +532,19 @@ return (
           <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-3">
             <button
               onClick={() => handleZoom(0.2)}
-              className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium"
+              className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
             >
               Zoom In +
             </button>
             <button
               onClick={() => handleZoom(-0.2)}
-              className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium"
+              className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
             >
               Zoom Out -
             </button>
             <button
               onClick={resetbtn}
-              className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium flex items-center gap-2"
+              className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium flex items-center gap-2"
             >
               <GrPowerReset className="w-4 h-4" />
               Reset
@@ -557,43 +557,43 @@ return (
     {/* Enhanced Contact Details Modal */}
     {openDiv && user_id != contactDetails.target_user_id && (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-        <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 relative">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6 relative transition-colors duration-300">
           <button
             onClick={() => setOpenDiv(false)}
-            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
           >
             <ImCross className="w-4 h-4" />
           </button>
           
           <div className="text-center mb-6">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Contact Information</h3>
-            <p className="text-gray-600">{contactDetails?.successMessage || 'Contact details retrieved successfully'}</p>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Contact Information</h3>
+            <p className="text-gray-600 dark:text-gray-400">{contactDetails?.successMessage || 'Contact details retrieved successfully'}</p>
           </div>
 
           {contactDetails.target_user_phone_number && (
-            <div className="border border-gray-200 rounded-xl p-4 bg-gray-50">
+            <div className="border border-gray-200 dark:border-gray-600 rounded-xl p-4 bg-gray-50 dark:bg-gray-700 transition-colors duration-300">
               <div className="text-center mb-4">
-                <h4 className="font-semibold text-gray-900 text-lg">
+                <h4 className="font-semibold text-gray-900 dark:text-white text-lg">
                   {contactDetails.target_user_name || "N/A"}
                 </h4>
-                <p className="text-gray-600 text-sm">{contactDetails?.target_user_category}</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">{contactDetails?.target_user_category}</p>
               </div>
               
-              <div className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200">
+              <div className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors duration-300">
                 <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
-                  <span className="font-medium text-gray-700">Phone Number</span>
+                  <span className="font-medium text-gray-700 dark:text-gray-300">Phone Number</span>
                 </div>
                 <a 
                   href={`tel:${contactDetails?.target_user_phone_number}`}
-                  className="text-blue-600 hover:text-blue-800 font-medium"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
                 >
                   {contactDetails?.target_user_phone_number}
                 </a>

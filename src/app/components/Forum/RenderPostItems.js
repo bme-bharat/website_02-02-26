@@ -176,7 +176,6 @@ useEffect(() => {
 
 
 
-
     return (
         <div className="w-full flex flex-col bg-bme_white rounded-lg shadow-md mb-4 border border-gray-300" ref={postRef} data-post-id={item.forum_id}>
             {/* Post Header */}
@@ -263,17 +262,9 @@ useEffect(() => {
                 </div>
 
 
-  {/* Edit/Delete Buttons (always top-right) */}
   {item.user_id === user_id && (
     <div className="ml-2 flex space-x-2 items-start">
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          handleEditForum(item, imageUrl);
-        }}
-      >
-        <FaEdit className="w-5 h-5" />
-      </button>
+    
       <button
         onClick={(e) => {
           e.stopPropagation();

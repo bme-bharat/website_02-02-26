@@ -327,7 +327,7 @@ const UserSignupScreen = () => {
         setOtpSent(false)
         setVerifiedEmail(formData.email)
         setOtp(new Array(otp.length).fill(""));
-        toast.success("Phone number verified successfully.");
+        toast.success("Email verified successfully.");
       } else {
         toast.error(response.data.errorMessage);
       }

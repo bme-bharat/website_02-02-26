@@ -220,10 +220,7 @@ const CompanyJobSeekers = () => {
 
   return (
     <div className="mx-4 min-h-screen max-w-bme md:mx-auto px-4 py-6 bg-bme_grey">
-      {/* 
-      <h1 className="custom-h1 my-5 text-center">
-        Job Seekers
-      </h1> */}
+
       <div className='flex justify-start items-start'>
         <SearchComponent
           searchKeys={['user_category', 'first_name', 'last_name']}
