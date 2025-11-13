@@ -13,12 +13,12 @@ const RichTextDisplay = ({ content, className = '', limit, searchQuery }) => {
     
     return text.replace(urlPattern, (match) => {
       let fullUrl = match;
-      let displayUrl = match;
+      let displayUrl = match;    
       
       // Add protocol if it's a www URL without protocol
       if (match.startsWith('www.')) {
         fullUrl = 'https://' + match;
-      }
+      }       
       
       // Validate URL and create link
       try {
