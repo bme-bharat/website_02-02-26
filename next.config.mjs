@@ -10,14 +10,17 @@ const nextConfig = {
       {
         source: "/apple-app-site-association",
         headers: [
-          {
-            key: "Content-Type",
-            value: "application/json",
-          },
+          { key: "Content-Type", value: "application/json" }
         ],
       },
+      {
+        source: "/.well-known/assetlinks.json",
+        headers: [
+          { key: "Content-Type", value: "application/json" }
+        ],
+      }
     ];
   },
-}
+};
 
 export default nextConfig;

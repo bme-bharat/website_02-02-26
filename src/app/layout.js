@@ -7,7 +7,6 @@ import { FetchMoreProvider } from "./context/FetchMoreContext";
 import { DarkModeProvider } from "./context/DarkModeContext";
 import NetworkStatusProvider from "./context/NetworkStatusProvider";
 import NetworkStatusBanner from "./components/Modals/NetworkStatusBanner";
-import Script from "next/script";
 
 export const metadata = {
   title: "BME Bharat",
@@ -67,15 +66,6 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <head>
-        {/* Google Ads Script */}
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8759356093673281"
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-        />
-      </head>
       <AuthProvider>
         <RouteHistoryProvider>
           <TrialProvider>
