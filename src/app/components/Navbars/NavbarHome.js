@@ -12,6 +12,7 @@ import { ImSearch, ImSpinner8 } from "react-icons/im";
 import { FaWhatsapp } from "react-icons/fa6";
 import GetAppBanner from "../Banners/GetAppBanner";
 
+
 const NavbarHome = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState("");
@@ -315,24 +316,19 @@ useEffect(() => {
                       }`} />
               </Link>
 
-          <Link
-  href="/login"
-  onClick={() => {
-    handleItemClick()
-    navigateHardToLogin()
-  }}
-  className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${
-    isActive("/forums")
+          
+{/* Forum - Direct link to ForumPost page */}
+<Link
+  href="/ForumPostPublic"
+  className={`px-4 py-1 transition duration-150 ease-in-out ${
+    isActive("/ForumPostPublic")
       ? "text-white dark:text-[#075cab] font-bold"
       : "text-white hover:bg-bme_white/20"
   }`}
 >
-  Forum <IoIosArrowDown
-                    className={`ml-1  ${isActive("/forums")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
+  Forum
 </Link>
+
 
 
           <Link
@@ -542,19 +538,13 @@ useEffect(() => {
   </Link>
 </div>
            
-           <div className="relative">
-  <Link
-    href="/login"
-    onClick={() => {
-      handleItemClick()
-      navigateHardToLogin()
-    }}
-    className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-  >
-    <span className="flex items-center">Forum</span>
-    <IoIosArrowDown className="ml-1" />
-  </Link>
-</div>
+           <Link
+              href="/ForumPostPublic"
+              className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+              onClick={handleItemClick}
+            >
+              <span>Forum</span>
+            </Link>
            
 
               
@@ -690,14 +680,11 @@ useEffect(() => {
           </Link>
 
           <Link
-            href="/login"
-            className={`flex flex-col items-center ${isActive("/forums") ? "text-[#075CAB]" : "text-text_grey"}`}
-            onClick={() => {
-              handleItemClick()
-              navigateHardToLogin()
-            }}
+            href="/ForumPostPublic"
+            className={`flex flex-col items-center ${isActive("/Forum/ForumPost") ? "text-[#075CAB]" : "text-text_grey"}`}
+            onClick={handleItemClick}
           >
-            <IoChatbubbles className={`h-6 w-6 ${isActive("/forums") ? "fill-[#075CAB]" : ""}`} />
+            <IoChatbubbles className={`h-6 w-6 ${isActive("/Forum/ForumPost") ? "fill-[#075CAB]" : ""}`} />
             <span className="text-xs mt-1">Forum</span>
           </Link>
 

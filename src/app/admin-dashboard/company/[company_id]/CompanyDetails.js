@@ -181,25 +181,31 @@ const CompanyDetails = ({ company_id }) => {
   };
 
   const handleMouseDown = (e) => {
+  if (zoomLevel > 1) {        // drag only when zoomed in
     setIsDragging(true);
     setStartCoords({ x: e.clientX, y: e.clientY });
-  };
+  }
+};
+
 
   const handleMouseMove = (e) => {
-    if (isDragging) {
-      const deltaX = e.clientX - startCoords.x;
-      const deltaY = e.clientY - startCoords.y;
-      setImagePosition(prevPosition => ({
-        top: prevPosition.top + deltaY,
-        left: prevPosition.left + deltaX,
-      }));
-      setStartCoords({ x: e.clientX, y: e.clientY });
-    }
-  };
+  if (zoomLevel > 1 && isDragging) {   // drag only when zoomed
+    const deltaX = e.clientX - startCoords.x;
+    const deltaY = e.clientY - startCoords.y;
+
+    setImagePosition(prev => ({
+      top: prev.top + deltaY,
+      left: prev.left + deltaX,
+    }));
+
+    setStartCoords({ x: e.clientX, y: e.clientY });
+  }
+};
 
   const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  setIsDragging(false);
+};
+
 
   // admin copy from here
 
@@ -531,13 +537,13 @@ const CompanyDetails = ({ company_id }) => {
 
         {/* modal for image preview with zoom in and out starts here ✅ */}
 
-        {isModalOpen && (
+       {isModalOpen && (
           <div
             className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
-          >
+          > 
             <div className="relative">
               <img
                 src={modalImage}

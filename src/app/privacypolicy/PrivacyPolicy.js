@@ -17,7 +17,7 @@ const PrivacyPolicy = () => {
       </Head>
       <h1 className="text-center custom-h1 mb-2">Privacy policy</h1>
       <hr className="my-2" />
-      <p className=" text-[12px] leading-6 text-justify">
+      <p className=" text-[12px] leading-6 text-justify text-gray-600">
         Effective Date: 01 July 2024
         <br />
         This Privacy policy outlines how B M E Bharat ("we," "us," or "our")
@@ -29,9 +29,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Information We Collect:
-        </strong>
+        </p>
         <br />
         User-Provided Information: We may collect information that you
         voluntarily provide when using our App, including but not limited to:
@@ -47,9 +47,9 @@ const PrivacyPolicy = () => {
         Content you submit, post, or share on the App
         <br />
         <br />
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Automatically Collected Information:
-        </strong>     <br />
+        </p>     <br />
         We may automatically collect
         information about your usage of the App, such as: Device information
         (e.g., device type, operating system) Log data (e.g., IP address,
@@ -58,9 +58,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]">
           How We Use Your Information:
-        </strong>
+        </p>
         <br />
         We use the collected information for the following purposes:
         <br /> To provide and maintain the App.
@@ -73,9 +73,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Sharing of Your Information:
-        </strong>
+        </p>
         <br />
         We do not sell, trade, or rent your personal information to third
         parties. However, we may share your information with: Service
@@ -85,9 +85,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]">
           Your Choices and Controls:
-        </strong>
+        </p>
         <br />
         You have certain rights and choices regarding your personal
         information: <br /> You can review and update your account information at any
@@ -97,9 +97,9 @@ const PrivacyPolicy = () => {
      */}
 
         <br />
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Opt-Out Procedure
-        </strong>
+        </p>
         <br />
         If you wish to withdraw your consent for the use and disclosure of your personal information as outlined in this policy, or if you want your data to be deleted, please write to us at admin@bmebharat.com or bmebharat@gmail.com.
         We will process your request promptly. <br /> Please note: <br />
@@ -110,9 +110,9 @@ const PrivacyPolicy = () => {
         Also, you can request the deletion of your account and associated data by clicking on the <Link href="/delete_account" className="text-[12px] text-blue-500 underline">Delete Account</Link> link.
         <br />
         <br />
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Security:
-        </strong>
+        </p>
         <br />
         We take reasonable measures to protect your information from
         unauthorized access, disclosure, alteration, or destruction. However,
@@ -122,9 +122,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Children's Privacy:
-        </strong>
+        </p>
         <br />
         Our App is not intended for children under the age of 13. We do not
         knowingly collect personal information from individuals under the age
@@ -133,9 +133,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px] ">
           Changes to this Privacy policy:
-        </strong>
+        </p>
         <br />
         We may update this Privacy policy to reflect changes in our practices
         or for other operational, legal, or regulatory reasons. We will
@@ -144,9 +144,9 @@ const PrivacyPolicy = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]">
           Contact Us:
-        </strong>
+        </p>
         <br />
         If you have any questions, concerns, or requests related to this
         Privacy policy If you have questions or concerns about our legal

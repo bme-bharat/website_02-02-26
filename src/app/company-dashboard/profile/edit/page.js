@@ -1006,70 +1006,101 @@ const CompanyProfileUpdate = () => {
     </label>
 
     {/* Upload Company Logo */}
-    <label className="w-full min-w-0 flex flex-col">
-      <span>Upload company logo</span>
-      <input
-        type="file"
-        accept="image/*"
-        id="logo_company"
-        onChange={handleFileChange}
-        className="border p-2 rounded w-full hidden"
-      />
+    {/* Upload Company Logo */}
+<div className="w-full min-w-0 flex flex-col">
+  <span>Upload company logo</span>
+  
+  <input
+    type="file"
+    accept="image/*"
+    id="logo_company"
+    onChange={handleFileChange}
+    className="hidden"
+  />
 
-      {/* Preview Existing Image */}
-      {imageUrls && !imageFile && (
-        <div className="relative mt-4 w-full sm:w-64">
-          <img
-            src={imageUrls || `/assets/images/company-defaultImage.jpg`}
-            alt="company logo"
-            className="w-full h-auto rounded cursor-pointer object-contain"
-            onClick={() => document.getElementById("logo_company").click()}
-            onContextMenu={(e) => e.preventDefault()}
-          />
-          <button
-            type="button"
-            className="absolute top-0 right-0 bg-bme_white p-2 rounded-full shadow"
-            onClick={() => document.getElementById("logo_company").click()}
-          >
-            <FaPencil />
-          </button>
-          {fileKey && (
-            <button
-              onClick={() => {
-                setImageFile("");
-                setImageRemoved(true);
-                setImageUrls(`/assets/images/company-defaultImage.jpg`);
-              }}
-              className="text-red-500 mt-2"
-            >
-              Remove Image <i className="fa fa-trash text-red-500"></i>
-            </button>
-          )}
-        </div>
+  {/* Preview Existing Image */}
+  {imageUrls && !imageFile && (
+    <div className="relative mt-4 w-full sm:w-64">
+      <div 
+        className="cursor-pointer"
+        onClick={() => document.getElementById("logo_company").click()}
+      >
+        <img
+          src={imageUrls || `/assets/images/company-defaultImage.jpg`}
+          alt="company logo"
+          className="w-full h-auto rounded object-contain"
+          onContextMenu={(e) => e.preventDefault()}
+        />
+      </div>
+      {/* Pencil button - also triggers file input */}
+      <button
+        type="button"
+        className="absolute top-0 right-0 bg-bme_white p-2 rounded-full shadow hover:bg-gray-100"
+        onClick={() => document.getElementById("logo_company").click()}
+      >
+        <FaPencil />
+      </button>
+      {fileKey && (
+        <button
+          onClick={() => {
+            setImageFile("");
+            setImageRemoved(true);
+            setImageUrls(`/assets/images/company-defaultImage.jpg`);
+          }}
+          className="text-red-500 mt-2"
+        >
+          Remove Image <i className="fa fa-trash text-red-500"></i>
+        </button>
       )}
+    </div>
+  )}
 
-      {/* Preview Newly Selected Image */}
-      {imageFile && (
-        <div className="mt-2 w-full sm:w-64">
-          <img
-            src={URL.createObjectURL(imageFile)}
-            alt="Company preview"
-            className="w-full h-auto rounded object-contain"
-            onContextMenu={(e) => e.preventDefault()}
-          />
-          <button
-            onClick={() => {
-              setImageFile("");
-              setImageRemoved(true);
-              setImageUrls(`/assets/images/company-defaultImage.jpg`);
-            }}
-            className="text-red-500 mt-2"
-          >
-            Remove image <i className="fa fa-trash text-red-500"></i>
-          </button>
-        </div>
-      )}
-    </label>
+  {/* Preview Newly Selected Image */}
+  {imageFile && (
+    <div className="relative mt-2 w-full sm:w-64">
+      <div 
+        className="cursor-pointer"
+        onClick={() => document.getElementById("logo_company").click()}
+      >
+        <img
+          src={URL.createObjectURL(imageFile)}
+          alt="Company preview"
+          className="w-full h-auto rounded object-contain"
+          onContextMenu={(e) => e.preventDefault()}
+        />
+      </div>
+      {/* Pencil button - also triggers file input */}
+      <button
+        type="button"
+        className="absolute top-0 right-0 bg-bme_white p-2 rounded-full shadow hover:bg-gray-100"
+        onClick={() => document.getElementById("logo_company").click()}
+      >
+        <FaPencil />
+      </button>
+      <button
+        onClick={() => {
+          setImageFile("");
+          setImageRemoved(true);
+          setImageUrls(`/assets/images/company-defaultImage.jpg`);
+        }}
+        className="text-red-500 mt-2 block"
+      >
+        Remove image <i className="fa fa-trash text-red-500"></i>
+      </button>
+    </div>
+  )}
+
+  {/* Show upload button only when no image is present */}
+  {!imageUrls && !imageFile && (
+    <button
+      type="button"
+      onClick={() => document.getElementById("logo_company").click()}
+      className="mt-2 px-4 py-2 bg-bme_blue text-white rounded-md w-fit"
+    >
+      Upload Logo
+    </button>
+  )}
+</div>
   </div>
 
   {/* Submit Buttons */}

@@ -44,7 +44,7 @@ const handleClear = () => {
     <div className="my-0 mb-4 md:my-4">
       {/* Small screen toggle button */}
       <div
-        className="md:hidden flex justify-between items-center cursor-pointer gap-5 w-[90vw]"
+        className="md:hidden flex items-center justify-between cursor-pointer w-full pr-3"
         onClick={() => setIsOpen(!isOpen)}
       >
         <h4 className="flex items-center justify-center gap-2">
@@ -242,7 +242,7 @@ const PromotionalSlider = () => {
   }
 
   return (
-    <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl group bg-gray-200">
+    <div className="relative w-[calc(100vw-2rem)] md:w-[1200px] h-72 md:h-96 rounded-2xl mx-auto overflow-hidden shadow-2xl group bg-gray-200">
       {/* Slides */}
       <div className="relative w-full h-full">
         {banners.map((banner, index) => (
@@ -376,7 +376,7 @@ const ServiceList = () => {
       sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
       sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
       sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); // Changed from productImageUrls
+      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
     if (user_type === 'company') {
       router.push(`/company-dashboard/service/${service_id}`);
     } else if (user_type === 'users') {
@@ -407,7 +407,7 @@ const ServiceList = () => {
     }
   };
  const [filteredServices, setFilteredServices] = useState([]);
-const fetchServices = async (reset = false, query = "", categories = selectedCategories) => { // Changed from fetchProducts
+const fetchServices = async (reset = false, query = "", categories = selectedCategories) => {
   if (!reset && !lastEvaluatedKey) return;
 
   reset ? setLoading(true) : setIsFetchingMore(true);
@@ -497,7 +497,7 @@ const fetchServices = async (reset = false, query = "", categories = selectedCat
       setLastEvaluatedKey(null);
       setSearchQuery("");
       setResultCount(0);
-      fetchServices(true); // Changed from fetchProducts
+      fetchServices(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
       window.history.replaceState(null, "", window.location.pathname);
       return;
@@ -673,7 +673,7 @@ const handleScrollButton = () => {
 
         if (response.data.status === 'success') {
 
-          toast.success("Service has been successfully deleted."); // Changed message
+          toast.success("Service has been successfully deleted.");
         } else {
           toast.error(response.data.status_message);
         }
@@ -689,210 +689,211 @@ const handleClearCategories = () => {
 
 
 return (
-  <div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
-
-   <div className="mb-8">
-   <div className="mb-6">
+  <div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
+    {/* Banner Section - Full width without max-w-bme */}
+    <div className="w-full bg-bme_grey px-4">
+      <div className="mb-8">
+        <div className="mb-6">
           <PromotionalSlider />
         </div>
-   
- 
-  </div>
-    <div className="flex flex-col md:flex-row gap-6">
-    
-      {/* Left Sidebar - Sticky on desktop */}
-      <div className="w-full md:w-64 lg:w-80 shrink-0">
-        <div className="sticky top-4 space-y-4"> {/* Added sticky positioning */}
-          {/* Search */}
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search services..." 
-              value={searchQuery}
-              onChange={(e) => handleSearchResults(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSearchResults(searchQuery);
-                if (e.key === "Escape") handleSearchResults("");
-              }}
-              className="p-2 pl-10 border rounded w-full"
-            />
-            <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-          </div>
+      </div>
+    </div>
 
-          {/* Result Count */}
+    {/* Content Section - WITH max-w-bme */}
+    <div className="max-w-bme mx-auto px-4 py-6">
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Left Sidebar - Sticky on desktop */}
+        <div className="w-full md:w-64 lg:w-80 shrink-0">
+          <div className="sticky top-4 space-y-4">
+            {/* Search */}
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search services..." 
+                value={searchQuery}
+                onChange={(e) => handleSearchResults(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleSearchResults(searchQuery);
+                  if (e.key === "Escape") handleSearchResults("");
+                }}
+                className="p-2 pl-10 border rounded w-full"
+              />
+              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            </div>
+
+            {/* Result Count */}
             {user_type !== "BME_ADMIN" && searchQuery && !loading && (
-            <p className="text-text_grey">
-              {resultCount > 0 ? `${resultCount} services found` : "No services found"} 
-            </p>
-          )}
+              <p className="text-text_grey">
+                {resultCount > 0 ? `${resultCount} services found` : "No services found"} 
+              </p>
+            )}
 
-          {/* Show only admin count */}
-          {user_type === "BME_ADMIN" && !loading && (
-            <p className="text-text_grey">
-              {resultCount > 0 ? `${resultCount} services found` : "No services found"}
-            </p>
-          )}
-          
-
-          {/* Category Filter */}
-          <div className="bg-bme_white p-4 rounded-lg shadow-sm"> {/* Added background and padding */}
-            <CategoryFilter
-              product_category_data={product_category_data}
-              selectedCategories={selectedCategories}
-              setSelectedCategories={(categories) => {
-                setSelectedCategories(categories);
-                handleSearchResults(searchQuery, categories); 
-              }}
-              handleSearchResults={handleSearchResults} 
-              onClear={handleClearCategories}
-            />
+            {/* Show only admin count */}
+            {user_type === "BME_ADMIN" && !loading && (
+              <p className="text-text_grey">
+                {resultCount > 0 ? `${resultCount} services found` : "No services found"}
+              </p>
+            )}
+            
+            {/* Category Filter */}
+            <div className="bg-bme_white p-4 rounded-lg shadow-sm">
+              <CategoryFilter
+                product_category_data={product_category_data}
+                selectedCategories={selectedCategories}
+                setSelectedCategories={(categories) => {
+                  setSelectedCategories(categories);
+                  handleSearchResults(searchQuery, categories); 
+                }}
+                handleSearchResults={handleSearchResults} 
+                onClear={handleClearCategories}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Right Content - Services List */}
-      <div className="flex-1">
-        {loading && <Loader />}
+        {/* Right Content - Services List */}
+        <div className="flex-1">
+          {loading && <Loader />}
 
-        {filteredServices?.length > 0 ? ( 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4"> {/* Fixed grid columns */}
-            {filteredServices.map((service) => ( 
-              <div
-                key={service.service_id} 
-                className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] flex flex-col"
-              >
-                {/* Image */}
-                <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-white-100 rounded">
-                  {loading ? (
-                    <span className="text-white-400"></span> 
-                  ) : serviceImageUrls[service.service_id] ? ( 
-                    <img
-                      src={serviceImageUrls[service.service_id]} 
-                      alt={service.title}
-                      className="w-full h-48 object-contain"
-                    />
-                  ) : (
-                    <span className="text-white-400"></span>
-                  )}
-                </div>
+          {filteredServices?.length > 0 ? ( 
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
+              {filteredServices.map((service) => ( 
+                <div
+                  key={service.service_id} 
+                  className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] flex flex-col"
+                >
+                  {/* Image */}
+                  <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-white-100 rounded">
+                    {loading ? (
+                      <span className="text-white-400"></span> 
+                    ) : serviceImageUrls[service.service_id] ? ( 
+                      <img
+                        src={serviceImageUrls[service.service_id]} 
+                        alt={service.title}
+                        className="w-full h-48 object-contain"
+                      />
+                    ) : (
+                      <span className="text-white-400"></span>
+                    )}
+                  </div>
 
-                <div className="flex flex-col justify-between flex-1">
-                  <div>
-                    <h4 className="text-h1 font-semibold">
-                      <SearchQueryHighlighter text={service.title} query={searchQuery} maxLength={25} /> 
-                    </h4>
-                    <p className="text-text_grey mb-2">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p> 
-                    <p className="text-text_grey mb-4">
-                      <SearchQueryHighlighter text={service.description} query={searchQuery} maxLength={30} /> 
-                    </p>
-                    <div className="flex gap-2 items-end h-[17px]">
-                      {service?.price && service.price.trim() !== "" ? (
-                        <span className="flex font-semibold items-center justify-center leading-none text-h1">
-                          <FaRupeeSign /> {service.price}
-                        </span>
+                  <div className="flex flex-col justify-between flex-1">
+                    <div>
+                      <h4 className="text-h1 font-semibold">
+                        <SearchQueryHighlighter text={service.title} query={searchQuery} maxLength={25} /> 
+                      </h4>
+                      <p className="text-text_grey mb-2">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p> 
+                      <p className="text-text_grey mb-4">
+                        <SearchQueryHighlighter text={service.description} query={searchQuery} maxLength={30} /> 
+                      </p>
+                      <div className="flex gap-2 items-end h-[17px]">
+                        {service?.price && service.price.trim() !== "" ? (
+                          <span className="flex font-semibold items-center justify-center leading-none text-h1">
+                            <FaRupeeSign /> {service.price}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              getContactDetails(service?.company_id);
+                            }}
+                            className="flex items-center justify-center gap-1 hover:underline"
+                          >
+                            <MdContactPhone className="w-5 h-5" /> Contact supplier
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Buttons */}
+                    <div className="flex justify-start space-x-3 mt-3">
+                      <button className="custom-btn" onClick={() => navigateToServiceDetails(service.service_id)}> 
+                        View more
+                      </button>
+                      {(user.user_type === "BME_ADMIN" || service.company_id === user_id) ? (
+                        <>
+                          <button
+                            className="custom-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditPress(service.service_id);
+                            }}
+                          >
+                            <FaEdit />
+                          </button>
+                          <button
+                            className="custom-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDelete(service);
+                            }}
+                          >
+                            <MdDelete />
+                          </button>
+                        </>
                       ) : (
                         <button
                           type="button"
+                          className="custom-btn"
                           onClick={(e) => {
                             e.stopPropagation();
                             getContactDetails(service?.company_id);
                           }}
-                          className="flex items-center justify-center gap-1 hover:underline"
                         >
-                          <MdContactPhone className="w-5 h-5" /> Contact supplier
+                          Contact
                         </button>
                       )}
                     </div>
                   </div>
-
-                  {/* Buttons */}
-                  <div className="flex justify-start space-x-3 mt-3">
-                    <button className="custom-btn" onClick={() => navigateToServiceDetails(service.service_id)}> 
-                      View more
-                    </button>
-                    {(user.user_type === "BME_ADMIN" || service.company_id === user_id) ? (
-                      <>
-                        <button
-                          className="custom-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditPress(service.service_id);
-                          }}
-                        >
-                          <FaEdit />
-                        </button>
-                        <button
-                          className="custom-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(service);
-                          }}
-                        >
-                          <MdDelete />
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className="custom-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          getContactDetails(service?.company_id);
-                        }}
-                      >
-                        Contact
-                      </button>
-                    )}
-                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          !loading && !searchQuery && <p className="text-text_grey text-center mt-8">No services found</p>
-        )}
-      </div>
-    </div>
-
-   {/* Floating scroll-to-top button */}
-{showScrollTop && (
-  <button
-    onClick={handleScrollButton}
-    className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
-               bottom-16 right-4 md:bottom-6 md:right-4"
-    title="Scroll to Top"
-  >
-    <FaArrowUp />
-  </button>
-)}
-
-
-    {/* Contact modal */}
-    {openDiv && user_id !== contactDetails.target_user_id && (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-        <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
-          <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
-            <ImCross />
-          </div>
-          <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
-            <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
-          </p>
-          {contactDetails.target_user_phone_number && (
-            <div className="p-3 border rounded-lg mt-3">
-              <div className="flex justify-start items-center border-b py-1">
-                <p className="w-48 shrink-0">Contact Number</p>
-                <span className="mr-1">:</span>
-                <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
-                  {contactDetails?.target_user_phone_number}
-                </a>
-              </div>
+              ))}
             </div>
+          ) : (
+            !loading && !searchQuery && <p className="text-text_grey text-center mt-8">No services found</p>
           )}
         </div>
       </div>
-    )}
 
-    <CustomToastContainer />
+      {/* Floating scroll-to-top button */}
+      {showScrollTop && (
+        <button
+          onClick={handleScrollButton}
+          className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
+                     bottom-16 right-4 md:bottom-6 md:right-4"
+          title="Scroll to Top"
+        >
+          <FaArrowUp />
+        </button>
+      )}
+
+      {/* Contact modal */}
+      {openDiv && user_id !== contactDetails.target_user_id && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
+            <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
+              <ImCross />
+            </div>
+            <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
+              <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
+            </p>
+            {contactDetails.target_user_phone_number && (
+              <div className="p-3 border rounded-lg mt-3">
+                <div className="flex justify-start items-center border-b py-1">
+                  <p className="w-48 shrink-0">Contact Number</p>
+                  <span className="mr-1">:</span>
+                  <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
+                    {contactDetails?.target_user_phone_number}
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <CustomToastContainer />
+    </div>
   </div>
 );
 };

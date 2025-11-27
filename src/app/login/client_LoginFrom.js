@@ -9,40 +9,63 @@ import { CustomToastContainer } from '../components/CustomToastContainer';
 import { CountryCodes } from '../constants/Data';
 import * as Select from "@radix-ui/react-select";
 
-
 const LoginForm = () => {
     const router = useRouter();
     const [phoneNumber, setPhoneNumber] = useState('');
     const [countryCode, setCountryCode] = useState('+91');
     const [loading, setLoading] = useState(false);
+    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
     const inputRef = useRef(null);
 
     useEffect(() => {
-        if (inputRef.current) {
+        checkAuthentication();
+    }, []);
+
+    const checkAuthentication = () => {
+        const session = localStorage.getItem("session_id");
+        if (session) {
+            // User is already logged in, redirect to dashboard
+            router.replace("/user-dashboard");
+        } else {
+            setIsCheckingAuth(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!isCheckingAuth && inputRef.current) {
             inputRef.current.focus();
         }
-    })
+    }, [isCheckingAuth]);
 
+    // Prevent navigation back to login after successful login
+    useEffect(() => {
+        const handleBeforeUnload = (event) => {
+            const session = localStorage.getItem("session_id");
+            if (session) {
+                // Remove the session if user tries to reload or close tab
+                // This ensures fresh login on next visit
+                // localStorage.removeItem("session_id");
+            }
+        };
 
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [router]);
 
     const validatePhoneNumber = (number) => /^[0-9]{10}$/.test(number);
 
     const validateEmail = (email) => {
         if (!email || typeof email !== 'string') return false;
-
         const trimmedEmail = email.trim();
-
-        // Basic regex
         const basicRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!basicRegex.test(trimmedEmail)) return false;
-
-        // Disallow consecutive dots
         if (trimmedEmail.includes('..')) return false;
-
+        
         const [localPart, domainPart] = trimmedEmail.split('@');
-
-        // Disallow leading/trailing dot in local or domain
         if (
             localPart.startsWith('.') || localPart.endsWith('.') ||
             domainPart.startsWith('.') || domainPart.endsWith('.')
@@ -51,15 +74,12 @@ const LoginForm = () => {
         return true;
     };
 
-
     const sendOTPHandle = async (event) => {
         event.preventDefault();
 
         const isPhone = validatePhoneNumber(phoneNumber);
         const isEmail = validateEmail(phoneNumber);
         const fullPhoneNumber = `${countryCode}${phoneNumber}`;
-
-
 
         if (isPhone || isEmail) {
             setLoading(true);
@@ -78,7 +98,8 @@ const LoginForm = () => {
                         });
 
                         if (otpRes.data?.type === 'success') {
-                            router.push(
+                            // Use replace instead of push to prevent going back
+                            router.replace(
                                 `/login-verify/?userId=${encodeURIComponent(userId)}&fullPhoneNumber=${encodeURIComponent(fullPhoneNumber)}&loginType=Phone`
                             );
                         }
@@ -98,7 +119,8 @@ const LoginForm = () => {
                             email: phoneNumber,
                         });
                         if (otpRes.data?.status === 'success') {
-                            router.push(
+                            // Use replace instead of push to prevent going back
+                            router.replace(
                                 `/login-verify/?userId=${encodeURIComponent(userId)}&userEmail=${encodeURIComponent(phoneNumber)}&loginType=Email`
                             );
                         }
@@ -109,8 +131,7 @@ const LoginForm = () => {
             } catch (error) {
                 console.error(error);
                 toast.error('Something went wrong. Please try again.');
-            }
-            finally {
+            } finally {
                 setLoading(false);
             }
         } else {
@@ -121,6 +142,18 @@ const LoginForm = () => {
     const registerHandle = () => {
         router.push('/profile-type');
     };
+
+    // Show loading while checking authentication
+    if (isCheckingAuth) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+                    <p className="mt-4 text-gray-600">Checking authentication...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center relative">
@@ -137,66 +170,60 @@ const LoginForm = () => {
                 />
                 <h1 className="text-2xl custom-h1 text-center mb-4">Sign-in</h1>
                 <form onSubmit={sendOTPHandle} className="space-y-6">
-        {/* Phone/email input row */}
-<div className="flex w-full">
+                    {/* Phone/email input row */}
+                    <div className="flex w-full">
+                        {/* Country code dropdown */}
+                        <Select.Root value={countryCode} onValueChange={setCountryCode}>
+                            <Select.Trigger
+                                className="inline-flex items-center justify-between flex-shrink-0 rounded-l-lg border border-gray-300 bg-gray-100 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-w-[60px] max-w-[120px] sm:min-w-[70px] sm:max-w-[150px]"
+                                aria-label="Country code"
+                            >
+                                <Select.Value placeholder="Code" />
+                                <Select.Icon />
+                            </Select.Trigger>
 
-  {/* Country code dropdown */}
-  <Select.Root value={countryCode} onValueChange={setCountryCode}>
-    <Select.Trigger
-      className="inline-flex items-center justify-between flex-shrink-0 rounded-l-lg border border-gray-300 bg-gray-100 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
-                 min-w-[60px] max-w-[120px] sm:min-w-[70px] sm:max-w-[150px]"
-      aria-label="Country code"
-    >
-      <Select.Value placeholder="Code" />
-      <Select.Icon>{/* optional chevron */}</Select.Icon>
-    </Select.Trigger>
+                            <Select.Portal>
+                                <Select.Content
+                                    className="z-50 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
+                                    position="popper"
+                                >
+                                    <Select.Viewport className="p-1">
+                                        {CountryCodes.map((c) => (
+                                            <Select.Item
+                                                key={c.value}
+                                                value={c.value}
+                                                className="relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 text-sm hover:bg-indigo-100"
+                                            >
+                                                <Select.ItemText>
+                                                    {c.label} {c.value}
+                                                </Select.ItemText>
+                                            </Select.Item>
+                                        ))}
+                                    </Select.Viewport>
+                                </Select.Content>
+                            </Select.Portal>
+                        </Select.Root>
 
-    <Select.Portal>
-      <Select.Content
-        className="z-50 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg"
-        position="popper"
-      >
-        <Select.Viewport className="p-1">
-          {CountryCodes.map((c) => (
-            <Select.Item
-              key={c.value}
-              value={c.value}
-              className="relative flex cursor-pointer select-none items-center rounded px-2 py-1.5 text-sm hover:bg-indigo-100"
-            >
-              <Select.ItemText>
-                {c.label} {c.value}
-              </Select.ItemText>
-            </Select.Item>
-          ))}
-        </Select.Viewport>
-      </Select.Content>
-    </Select.Portal>
-  </Select.Root>
-
-  {/* Input */}
-  <input
-    type="text"
-    id="phoneNumber"
-    value={phoneNumber}
-    ref={inputRef}
-    onChange={(e) => {
-      let value = e.target.value;
-      if (/^\d*$/.test(value)) {
-        if (value.length <= 10) setPhoneNumber(value);
-      } else {
-        setPhoneNumber(value); // allow email
-      }
-    }}
-    placeholder="Enter email or number"
-    required
-    autoComplete="off"
-    className="flex-1 min-w-0 -ml-px rounded-r-lg px-3 sm:px-4 py-3 border border-gray-300 
-               border-l-0 bg-transparent shadow-sm focus:outline-none focus:ring-indigo-500 
-               focus:border-indigo-500"
-  />
-</div>
-
-
+                        {/* Input */}
+                        <input
+                            type="text"
+                            id="phoneNumber"
+                            value={phoneNumber}
+                            ref={inputRef}
+                            onChange={(e) => {
+                                let value = e.target.value;
+                                if (/^\d*$/.test(value)) {
+                                    if (value.length <= 10) setPhoneNumber(value);
+                                } else {
+                                    setPhoneNumber(value);
+                                }
+                            }}
+                            placeholder="Enter email or number"
+                            required
+                            autoComplete="off"
+                            className="flex-1 min-w-0 -ml-px rounded-r-lg px-3 sm:px-4 py-3 border border-gray-300 border-l-0 bg-transparent shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                    </div>
 
                     <div className="flex justify-center items-center">
                         <button type="submit" className="custom-btn" disabled={loading}>
@@ -238,7 +265,6 @@ const LoginForm = () => {
                     </p>
                 </form>
             </div>
-
             <CustomToastContainer />
         </div>
     );

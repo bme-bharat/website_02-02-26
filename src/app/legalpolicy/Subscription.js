@@ -24,7 +24,7 @@ const Subscription = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">Compliance with Data Protection Laws in Bharat:</strong>
+        <p className=" text-[12px]  ">Compliance with Data Protection Laws in Bharat:</p>
         <br />
         <ul className="list-disc ml-5  text-[12px] leading-6">
           <li className="text-[12px]">
@@ -34,7 +34,7 @@ const Subscription = () => {
             Data Localization: We comply with any data localization requirements outlined in Bharat law, which may include storing and processing certain types of data within the geographical boundaries of Bharat.
           </li>
         </ul>
-        <strong className=" text-[12px] font-bold">Copyright and Intellectual Property in Bharat:</strong>
+        <p className=" text-[12px]  ">Copyright and Intellectual Property in Bharat:</p>
         <br />
         <ul className="list-disc ml-5  text-[12px] leading-6">
           <li className="text-[12px]">
@@ -44,13 +44,13 @@ const Subscription = () => {
             Notification of Copyright Infringement: If you believe your copyright has been infringed by a user of our App, please notify us as described in our Copyright Policy. We will take appropriate action, which may include the removal of the infringing content and, in some cases, termination of the user's account.
           </li>
         </ul>
-        <strong className=" text-[12px] font-bold">Compliance with Health Regulations in Bharat:</strong>
+        <p className=" text-[12px]  ">Compliance with Health Regulations in Bharat:</p>
         <br />
         Our App may provide information related to biomedical engineering and medical technologies. We do not provide medical advice or services, and the content within the App is for informational purposes only. Users should always consult with qualified healthcare professionals for medical advice and treatment. We do not endorse or promote the use of unapproved or non-compliant medical devices or treatments in India.
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">User Content and Community Guidelines:</strong>
+        <p className=" text-[12px]  ">User Content and Community Guidelines:</p>
         <br />
         <ul className="list-disc ml-5  text-[12px] leading-6">
           <li className="text-[12px]">
@@ -63,13 +63,13 @@ const Subscription = () => {
             Reporting Violations: If you encounter content or behaviour that violates our community guidelines or Indian laws, please report it to us for review and appropriate action.
           </li>
         </ul>
-        <strong className=" text-[12px] font-bold">Updates to Legal Compliance:</strong>
+        <p className=" text-[12px]  ">Updates to Legal Compliance:</p>
         <br />
         We may update our Legal Compliance to reflect changes in Bharat laws, regulations, or operational requirements. Any significant updates will be communicated to our users in Bharat. By continuing to use the App, you agree to abide by the latest version of our Legal Compliance.
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">Contact Us:</strong>
+        <p className=" text-[12px]  ">Contact Us:</p>
         <br />
         If you have questions or concerns about our legal compliance specific to Bharat or require assistance related to legal matters, please contact us at Email{" "}
         admin@bmebharat.com or{" "}

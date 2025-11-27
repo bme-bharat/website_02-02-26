@@ -346,38 +346,37 @@ return (
       {/* Main Job Content */}
       <div className="lg:flex-1">
         {/* Mobile Auth Section */}
-        <div className="lg:hidden bg-white rounded-2xl shadow-md p-6 mb-6 text-center border border-gray-100">
-          {!user_id && (
-            <>
-              <img
-                src={'/assets/images/logo-removebg-preview.png'}
-                alt="BME Bharat Logo"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleNavigateToHome()
-                }}
-                onContextMenu={(e) => e.preventDefault()}
-                className="mx-auto mb-4 h-20 w-auto cursor-pointer transform hover:scale-105 transition-transform"
-              />
-              <h2 className="text-xl font-bold text-gray-900 mb-2">New to BME Bharat?</h2>
-              <p className="text-gray-600 mb-4">Sign up to apply for this job and explore more opportunities.</p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button 
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 font-medium shadow-md hover:shadow-lg"
-                  onClick={() => router.push('/login')}
-                >
-                  Sign In
-                </button>
-                <button 
-                  className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-xl hover:bg-blue-50 transition-all duration-200 font-medium"
-                  onClick={() => router.push('/profile-type')}
-                >
-                  Sign Up
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        {!user_id && (
+          <div className="lg:hidden bg-white rounded-2xl shadow-md p-6 mb-6 text-center border border-gray-100">
+            <img
+              src={'/assets/images/logo-removebg-preview.png'}
+              alt="BME Bharat Logo"
+              onClick={(e) => {
+                e.stopPropagation()
+                handleNavigateToHome()
+              }}
+              onContextMenu={(e) => e.preventDefault()}
+              className="mx-auto mb-4 h-20 w-auto cursor-pointer transform hover:scale-105 transition-transform"
+            />
+            <h2 className="text-xl font-bold text-gray-900 mb-2">New to BME Bharat?</h2>
+            <p className="text-gray-600 mb-4">Sign up to apply for this job and explore more opportunities.</p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button 
+                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 font-medium shadow-md hover:shadow-lg"
+                onClick={() => router.push('/login')}
+              >
+                Sign In
+              </button>
+              <button 
+                className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-xl hover:bg-blue-50 transition-all duration-200 font-medium"
+                onClick={() => router.push('/profile-type')}
+              >
+                Sign Up
+              </button>
+            </div>
+          </div>
+)}
+
 
         {!job ? (
           <div className="flex flex-col items-center justify-center min-h-[400px] text-center bg-white rounded-2xl shadow-md p-8 border border-gray-100">

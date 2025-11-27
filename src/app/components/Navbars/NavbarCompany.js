@@ -154,8 +154,8 @@ const handleBottomNavClick = (path) => {
 
 const secondNavClass = `
   bg-bme_blue dark:bg-[#2c2c2e] 
-  w-full md:max-w-[1155px] md:w-full fixed top-[98px] md:top-[60px] z-40 rounded-none md:rounded-md p-0
-  left-1/2 transform -translate-x-1/2 
+  w-full fixed top-[98px] md:top-[60px] z-40 p-0
+  left-0
   transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
   ${!scrolled
       ? "translate-y-0 opacity-100 pointer-events-auto"

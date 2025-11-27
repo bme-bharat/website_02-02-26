@@ -143,11 +143,11 @@ const ClientBannerDummy = ({ images, bannerData }) => {
   };
 
   return (
-    <div className="bg-bme_grey max-w-[1155px] mx-auto">
-      <div className="relative overflow-hidden bg-bme_grey mx-auto">
+    <div className="bg-bme_grey max-w-[1200px] mx-auto">
+      <div className="relative overflow-hidden bg-bme_grey mx-auto rounded-xl">
         {/* Slides */}
         <div
-          className="flex transition-transform duration-700 bg-bme_grey"
+          className="flex transition-transform duration-700 bg-bme_grey "
           style={{
             transform: `translateX(-${currentIndex * 100}%)`,
             transition: isTransitioning ? "transform 0.7s ease-in-out" : "none",
@@ -156,13 +156,13 @@ const ClientBannerDummy = ({ images, bannerData }) => {
           {extendedImages.map((url, index) => (
             <div
               key={index}
-              className="min-w-full bg-bme_grey cursor-pointer"
+              className="min-w-full bg-bme_grey cursor-pointer h-[400px] flex items-center justify-center"
               onClick={handleBannerClick}
             >
               {url?.toLowerCase().endsWith(".mp4") ? (
                 <video
                   ref={(el) => (videoRefs.current[index] = el)}
-                  className="object-contain w-full"
+                  className="object-cover w-full"
                   muted
                   playsInline
                 >
@@ -172,7 +172,7 @@ const ClientBannerDummy = ({ images, bannerData }) => {
                 <img
                   src={url}
                   alt={`Slide ${index + 1}`}
-                  className="object-contain w-full"
+                  className="object-cover w-full"
                 />
               )}
             </div>

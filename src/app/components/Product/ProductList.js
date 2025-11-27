@@ -42,7 +42,7 @@ const handleClear = () => {
     <div className="my-0 mb-4 md:my-4">
       {/* Small screen toggle button */}
       <div
-        className="md:hidden flex justify-between items-center cursor-pointer gap-5 w-[90vw]"
+        className="md:hidden flex items-center justify-between cursor-pointer w-full pr-3"
         onClick={() => setIsOpen(!isOpen)}
       >
         <h4 className="flex items-center justify-center gap-2">
@@ -437,7 +437,7 @@ const fetchProducts = async (reset = false, query = "", categories = selectedCat
     } else {
       params = {
         command: "getAllProducts",
-        limit: 20,
+        limit: 200,
         lastEvaluatedKey: reset ? null : lastEvaluatedKey,
       };
       endpoint = "/getAllProducts";
@@ -693,17 +693,19 @@ const handleClearCategories = () => {
 
 
 return (
-<div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+<div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
   {/* 🔥 TOP BANNERS SECTION */}
-  <div className="mb-8">
-   <div className="mb-6">
-          <PromotionalSlider />
-        </div>
-   
- 
+    {/* 🔥 TOP BANNERS SECTION - WITHOUT max-w-bme */}
+  <div className="w-full bg-bme_grey px-4">
+    <div className="mb-8">
+      <div className="mb-6">
+        <PromotionalSlider />
+      </div>
+    </div>
   </div>
 
-  <div className="flex flex-col md:flex-row gap-6">
+  <div className="max-w-bme mx-auto px-4 py-6">
+    <div className="flex flex-col md:flex-row gap-6">
     {/* Left Sidebar */}
     <div className="w-full md:w-64 lg:w-80 shrink-0">
       {/* 🔥 STICKY CONTAINER - Everything inside this div will stick */}
@@ -888,6 +890,7 @@ return (
         )
       )}
     </div>
+  </div>
   </div>
 {showScrollTop && (
     <button

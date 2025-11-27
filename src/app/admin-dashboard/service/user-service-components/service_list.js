@@ -44,7 +44,7 @@ const handleClear = () => {
     <div className="my-0 mb-4 md:my-4">
       {/* Small screen toggle button */}
       <div
-        className="md:hidden flex justify-between items-center cursor-pointer gap-5 w-[90vw]"
+        className="md:hidden flex items-center justify-between cursor-pointer w-full pr-3"
         onClick={() => setIsOpen(!isOpen)}
       >
         <h4 className="flex items-center justify-center gap-2">

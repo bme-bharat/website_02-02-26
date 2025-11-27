@@ -41,7 +41,7 @@ const UserHome = async () => {
  <BannerDummy />
 
       <Client_UserHomeLoginPage />
-      <hr style={{ border: '2px solid #ccc', height: '1px' }} />
+      <hr style={{ border: '1px solid #ccc', height: '1px' }} />
 
       <Client_UserHomeProductsSection />
  

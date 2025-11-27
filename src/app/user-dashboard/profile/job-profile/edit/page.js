@@ -271,149 +271,207 @@ const MyJobProfileEdit = () => {
 
   return (
     <div className="max-w-bme w-full mt-0 p-4 mx-auto">
-      <h1 className="custom-h1 my-8 text-center">Edit your job profile</h1>
+  <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center my-6 md:my-8">Edit Your Job Profile</h1>
 
-      <form className="grid grid-cols-1 md:grid-cols-2 gap-8 md:w-[80%] mx-auto" onSubmit={handlePostSubmission}>
-        <div>
-          {/* Industry type */}
-          <label className="font-medium block mb-1">Industry type *</label>
-          <select
-            className="border p-2 rounded w-full bme-input"
-            value={postData.industry_type}
-            onChange={(e) => {
-              handleInputChange("industry_type", e.target.value);
-              handleInputChange("expert_in", []);
-            }}
-          >
-            <option value="">Select Industry Type</option>
-            {industry_type.map((type) => (
-              <option key={type} value={type}>{type}</option>
-            ))}
-          </select>
-
-          {/* Skills */}
-          <label className="font-medium block mt-4 mb-1">Expert in (Max 3) *</label>
-          <Select
-            isMulti
-            options={skillOption}
-            value={skillOption.filter(opt => postData.expert_in.includes(opt.value))}
-            onChange={handleSkillChange}
-            className="my-react-select-container"
-            classNamePrefix="my-react-select"
-            placeholder="Select expertise fields"
-            isDisabled={!postData.industry_type}
-          />
-          <div className="flex flex-wrap gap-2 mt-2">
-            {postData.expert_in.map((skill, idx) => (
-              <span key={idx} className="bg-blue-100 dark:bg-black text-blue-800 dark:text-white px-3 py-1 rounded-full text-sm">{skill}</span>
-            ))}
-          </div>
-
-          {/* Education */}
-          <label className="font-medium block mt-4 mb-1">Education qualifications *</label>
-          <input
-            type="text"
-              autoComplete="off"
-            className="border p-2 rounded w-full bme-input"
-            value={postData.education_qualifications}
-            onChange={(e) => handleInputChange("education_qualifications", e.target.value)}
-          />
-
-          {/* Resume */}
-          <label className="font-medium block mt-4 mb-1">Upload CV *</label>
-          {brochureKey ? (
-            <div className="flex gap-3">
-              <button type="button" onClick={() => handleResume(brochureKey)} className="custom-btn">View Resume</button>
-              <button type="button" onClick={handleRemoveResume} className="text-red-500">Remove</button>
-            </div>
-          ) : (
-            <input type="file" accept=".pdf"   autoComplete="off" onChange={handleFileChange} className="border p-2 rounded w-full bme-input" />
-          )}
-        </div>
-
-        <div>
-          {/* Domain strength */}
-          <label className="font-medium block mb-1">Domain strength *</label>
-          <select
-            className="border p-2 rounded w-full bme-input"
-            value={postData.domain_strength}
-            onChange={(e) => handleInputChange("domain_strength", e.target.value)}
-          >
-            <option value="">Select Domain Strength</option>
-            {DomainStrengthType.map((item) => (
-              <option key={item.label} value={item.label}>{item.label}</option>
-            ))}
-          </select>
-
-          {/* Work experience */}
-          <label className="font-medium block mt-4 mb-1">Work experience *</label>
-          <select
-            className="border p-2 rounded w-full bme-input"
-            value={postData.work_experience}
-            onChange={(e) => handleInputChange("work_experience", e.target.value)}
-
-          >
-            <option value="">Select Work Experience</option>
-            {ExperienceType.map((item) => (
-              <option key={item.label} value={item.label}>{item.label}</option>
-            ))}
-          </select>
-
-          {/* Preferred cities */}
-          <label className="font-medium block mt-4 mb-1">Preferred cities (Max 5) *</label>
-          <Select
-            isMulti
-            options={cityOptions}
-            value={cityOptions.filter(opt => postData.preferred_cities.includes(opt.value))}
-            onChange={handleCityChange}
-            className="my-react-select-container"
-             placeholder="Select preferred cities"
-            classNamePrefix="my-react-select"
-          />
-          <div className="flex flex-wrap gap-2 mt-2">
-            {postData.preferred_cities.map((city, idx) => (
-              <span key={idx} className="bg-blue-100 dark:bg-black text-blue-800 dark:text-white px-3 py-1 rounded-full text-sm">{city}</span>
-            ))}
-          </div>
-
-          {/* Salary */}
-          <label className="font-medium block mt-4 mb-1">Expected salary *</label>
-          <select
-            className="border p-2 rounded w-full bme-input"
-            value={postData.expected_salary}
-            onChange={(e) => handleInputChange("expected_salary", e.target.value)}
-
-          >
-            <option value="">Select Salary</option>
-            {SalaryType.map((item) => (
-              <option key={item.label} value={item.label}>{item.label}</option>
-            ))}
-          </select>
-
-          {/* Languages */}
-          <label className="font-medium block mt-4 mb-1">Languages known</label>
-          <input
-            type="text"
-              autoComplete="off"
-            className="border p-2 rounded w-full bme-input"
-            value={postData.languages}
-            onChange={(e) => handleInputChange("languages", e.target.value)}
-          />
-        </div>
-
-        <div className="col-span-2 flex gap-4 mt-6">
-          <button type="submit" className="custom-btn">Update</button>
-          <button type="button" className="custom-btn" onClick={() => {
-            const confirmBack = window.confirm("Are you sure you want to go back?");
-            if (confirmBack) {
-              router.back();
-            }
+  <form className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 md:w-[80%] mx-auto" onSubmit={handlePostSubmission}>
+    <div className="space-y-6">
+      {/* Industry type */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Industry type *</label>
+        <select
+          className="border border-gray-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          value={postData.industry_type}
+          onChange={(e) => {
+            handleInputChange("industry_type", e.target.value);
+            handleInputChange("expert_in", []);
           }}
-          >Cancel</button>
+        >
+          <option value="">Select Industry Type</option>
+          {industry_type.map((type) => (
+            <option key={type} value={type}>{type}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Skills */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Expert in (Max 3) *</label>
+        <Select
+          isMulti
+          options={skillOption}
+          value={skillOption.filter(opt => postData.expert_in.includes(opt.value))}
+          onChange={handleSkillChange}
+          className="react-select-container"
+          classNamePrefix="react-select"
+          placeholder="Select expertise fields"
+          isDisabled={!postData.industry_type}
+        />
+        <div className="flex flex-wrap gap-2 mt-3">
+          {postData.expert_in.map((skill, idx) => (
+            <span key={idx} className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full text-sm font-medium">
+              {skill}
+            </span>
+          ))}
         </div>
-      </form>
-      <CustomToastContainer />
+      </div>
+
+      {/* Education */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Education qualifications *</label>
+        <input
+          type="text"
+          autoComplete="off"
+          className="border border-gray-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          value={postData.education_qualifications}
+          onChange={(e) => handleInputChange("education_qualifications", e.target.value)}
+        />
+      </div>
+
+      {/* Resume */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Upload CV *</label>
+        {brochureKey ? (
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button 
+              type="button" 
+              onClick={() => handleResume(brochureKey)} 
+              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2.5 rounded-lg font-medium transition-colors"
+            >
+              View Resume
+            </button>
+            <button 
+              type="button" 
+              onClick={handleRemoveResume} 
+              className="text-red-500 hover:text-red-700 px-4 py-2.5 rounded-lg font-medium transition-colors border border-red-300 hover:border-red-500"
+            >
+              Remove
+            </button>
+          </div>
+        ) : (
+          <div className="relative">
+            <input 
+              type="file" 
+              accept=".pdf" 
+              autoComplete="off" 
+              onChange={handleFileChange} 
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
+            />
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors cursor-pointer bg-gray-50">
+              <div className="flex flex-col items-center justify-center gap-2">
+                <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <span className="text-gray-600 text-sm">Click to upload your CV (PDF only)</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
+
+    <div className="space-y-6">
+      {/* Domain strength */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Domain strength *</label>
+        <select
+          className="border border-gray-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          value={postData.domain_strength}
+          onChange={(e) => handleInputChange("domain_strength", e.target.value)}
+        >
+          <option value="">Select Domain Strength</option>
+          {DomainStrengthType.map((item) => (
+            <option key={item.label} value={item.label}>{item.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Work experience */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Work experience *</label>
+        <select
+          className="border border-gray-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          value={postData.work_experience}
+          onChange={(e) => handleInputChange("work_experience", e.target.value)}
+        >
+          <option value="">Select Work Experience</option>
+          {ExperienceType.map((item) => (
+            <option key={item.label} value={item.label}>{item.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Preferred cities */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Preferred cities (Max 5) *</label>
+        <Select
+          isMulti
+          options={cityOptions}
+          value={cityOptions.filter(opt => postData.preferred_cities.includes(opt.value))}
+          onChange={handleCityChange}
+          className="react-select-container"
+          placeholder="Select preferred cities"
+          classNamePrefix="react-select"
+        />
+        <div className="flex flex-wrap gap-2 mt-3">
+          {postData.preferred_cities.map((city, idx) => (
+            <span key={idx} className="bg-green-100 text-green-800 px-3 py-1.5 rounded-full text-sm font-medium">
+              {city}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Salary */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Expected salary *</label>
+        <select
+          className="border border-gray-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          value={postData.expected_salary}
+          onChange={(e) => handleInputChange("expected_salary", e.target.value)}
+        >
+          <option value="">Select Salary</option>
+          {SalaryType.map((item) => (
+            <option key={item.label} value={item.label}>{item.label}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Languages */}
+      <div className="flex flex-col">
+        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Languages known</label>
+        <input
+          type="text"
+          autoComplete="off"
+          className="border border-gray-300 p-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          value={postData.languages}
+          onChange={(e) => handleInputChange("languages", e.target.value)}
+        />
+      </div>
+    </div>
+
+    <div className="col-span-2 flex flex-col sm:flex-row gap-4 mt-8">
+      <button 
+        type="submit" 
+        className="bg-[#075cab] text-white px-6 py-3 rounded-lg font-semibold transition-colors flex-1"
+      >
+        Update Profile
+      </button>
+      <button 
+        type="button" 
+        className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-semibold transition-colors flex-1 border border-gray-300"
+        onClick={() => {
+          const confirmBack = window.confirm("Are you sure you want to go back?");
+          if (confirmBack) {
+            router.back();
+          }
+        }}
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+  <CustomToastContainer />
+</div>
   );
 };
 

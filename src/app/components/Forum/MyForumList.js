@@ -253,12 +253,12 @@ const MyUserForumList = () => {
                             alt={item.body?.slice(0, 15)}
 
                             onContextMenu={(e) => e.preventDefault()}
-                            className="w-full h-64 object-contain rounded-t-lg"
+                            className="w-full h-[180px] object-contain rounded-t-lg"
                             onError={(e) => { e.target.style.display = "none"; }}
                         />
                         <div className="">
                             <div className="inline-flex flex-col justify-start my-2 w-fit">
-                                <span className="font-bold text-h1">{item.author?.slice(0, 15) || "N/A"}{item.author?.length > 15 && ".."}</span>
+                                <span className=" text-h1">{item.author?.slice(0, 15) || "N/A"}{item.author?.length > 15 && ".."}</span>
                                 <span className="text-sm text-text_grey -mt-1">{item?.author_category}</span>
                             </div>
                             <RichTextDisplay
@@ -311,11 +311,11 @@ const MyUserForumList = () => {
     }
 
     return (
-        <div className="p-6 max-w-bme mx-auto min-h-screen py-6 bg-bme_grey">
+        <div className="p-6 max-w-bme mx-auto min-h-screen py-6 bg-bme_white">
             <div className=" mx-auto">
 
                 {!loading && filteredPosts?.length === 0 ? (
-                    <div className="flex min-h-screen flex-col items-center py-5 bg-bme_grey">
+                    <div className="flex min-h-screen flex-col items-center py-5 bg-bme_white" >
                         <p className="text-center text-h1 mt-32 mb-2">No posts yet.</p>
                         <button
                             onClick={()=> navigateToPostForum()}

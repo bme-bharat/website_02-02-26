@@ -161,8 +161,8 @@ const handleBottomNavClick = (path) => {
 
 const secondNavClass = `
   bg-bme_blue dark:bg-[#2c2c2e] 
-  w-full md:max-w-[1155px] md:w-full fixed top-[98px] md:top-[60px] z-40 rounded-none md:rounded-md p-0
-  left-1/2 transform -translate-x-1/2 
+  w-full fixed top-[98px] md:top-[60px] z-40 p-0
+  left-0
   transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
   ${!scrolled
       ? "translate-y-0 opacity-100 pointer-events-auto"
@@ -415,6 +415,13 @@ const secondNavClass = `
                     >
                       My subscription
                     </Link>
+                    <Link
+                    href="/user-dashboard/settings"
+                    className="block px-4 py-2 text-text_grey hover:bg-bme_grey"
+                    onClick={handleItemClick}
+                    >
+                      Settings& Policies
+                    </Link>
                     <button
                       onClick={handleLogout}
                       className="block w-full text-left px-4 py-2 text-red-600 font-semibold hover:bg-bme_grey"
@@ -433,6 +440,7 @@ const secondNavClass = `
         {/* border border-gray-300 */}
       <div className={secondNavClass}>
       <div className="max-w-bme flex mx-auto justify-end md:justify-between">
+      
         <div className="hidden lg:flex justify-start">
 
               {/* Home */}

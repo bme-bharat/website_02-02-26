@@ -1,3 +1,5 @@
+"use client";
+import { useRouter } from "next/navigation";
 import apiClient from "@/app/utils/apiClient";
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { CommentSection } from "./CommentSection";
@@ -16,6 +18,7 @@ import UserProfileImage from "../UI/UserProfileImage";
 export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, userProfileImage, imageUrls, imageUrlsProfile, imageUrlsThumbnail, setDefaultImage, handleDelete, handleEditForum, incrementViewCount, navigateToUserDetails, comment_id, scrollToComment, reaction_id, highlightReaction }) => {
     const postRef = useRef(null);
     const videoRef = useRef(null);
+    const router = useRouter();
     const imageUrl = imageUrls[item.forum_id];
 
     const imageUrlProfile = imageUrlsProfile[item.forum_id];
@@ -35,6 +38,16 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, us
     // modal thing
     const [isModalOpen, setModalOpen] = useState(false);
     const [modalImage, setModalImage] = useState('');
+
+
+    const requireLogin = (actionName = 'perform this action') => {
+        if (!user_id) {
+            toast.info(`Please login to ${actionName}`);
+            router.push('/login');
+            return false;
+        }
+        return true;
+    };
     
 useEffect(() => {
     if (isModalOpen) {
@@ -84,15 +97,18 @@ useEffect(() => {
         setCommentsCount(count);
     };
   const textareaRef = useRef(null);
-  const toggleCommentsSection = () => {
+  // Toggle comments function update cheyyi
+const toggleCommentsSection = () => {
+    if (!requireLogin('comment')) return;
+    
     setIsCommentsOpen((prev) => {
-      const newState = !prev;
-      if (!prev) {
-        incrementViewCount(item.forum_id);
-      }
-      return newState;
+        const newState = !prev;
+        if (!prev) {
+            incrementViewCount(item.forum_id);
+        }
+        return newState;
     });
-  };
+};
     useEffect(() => {
     if (isCommentsOpen && textareaRef.current) {
       textareaRef.current.focus();
@@ -371,6 +387,7 @@ useEffect(() => {
         forumId={item.forum_id}
         userId={user_id}
         onUpdate={setReactionData}
+        requireLogin={() => requireLogin('react to posts')}
       />
     </div>
 
@@ -396,29 +413,43 @@ useEffect(() => {
 
       {/* Desktop Share Buttons */}
       <div className="hidden sm:flex items-center space-x-2">
-        <button
+        <button className="sm:hidden flex items-center space-x-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors"
+          onClick={() => requireLogin('share posts')}>
+          <FaShareAlt className="text-gray-600" />
+          <span className="text-sm">Share</span>
+      </button>
+
+      <FaShareAlt
           onClick={() => {
-            navigator.clipboard.writeText(postUrl).then(() => {
-              toast.info("Link copied to clipboard!");
-            });
+              if (!requireLogin('share posts')) return;
+              navigator.clipboard.writeText(postUrl).then(() => {
+                  toast.info("Link copied to clipboard!");
+              }).catch((error) => {
+                  console.error("Failed to copy link: ", error);
+              });
           }}
-          className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors"
-          title="Copy link"
-        >
-          <FaShareAlt className="w-4 h-4 text-gray-600" />
-        </button>
-        <LinkedinShareButton url={postUrl} title={item.title} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors">
-          <LinkedinIcon size={20} round />
-        </LinkedinShareButton>
-        <FacebookShareButton url={postUrl} quote={item.title} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors">
-          <FacebookIcon size={20} round />
-        </FacebookShareButton>
-        <WhatsappShareButton url={postUrl} title={item?.title} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors">
-          <WhatsappIcon size={20} round />
-        </WhatsappShareButton>
-        <TwitterShareButton url={postUrl} title={item.title} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors">
-          <TwitterIcon size={20} round />
-        </TwitterShareButton>
+          className="text-text_grey cursor-pointer w-5 h-5"
+      />
+
+      <LinkedinShareButton url={postUrl} title={item.title}
+          onClick={() => requireLogin('share posts')}>
+          <LinkedinIcon size={22} round />
+      </LinkedinShareButton>
+
+      <FacebookShareButton url={postUrl} quote={item.title}
+          onClick={() => requireLogin('share posts')}>
+          <FacebookIcon size={22} round />
+      </FacebookShareButton>
+
+      <WhatsappShareButton url={postUrl} title={item?.title}
+          onClick={() => requireLogin('share posts')}>
+          <WhatsappIcon size={22} round />
+      </WhatsappShareButton>
+
+      <TwitterShareButton url={postUrl} title={item.title}
+          onClick={() => requireLogin('share posts')}>
+          <TwitterIcon size={22} round />
+      </TwitterShareButton>
       </div>
     </div>
   </div>

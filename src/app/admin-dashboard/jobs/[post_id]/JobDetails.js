@@ -125,21 +125,27 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
   };
 
   const handleMouseDown = (e) => {
-    setIsDragging(true);
-    setStartCoords({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging) {
-      const deltaX = e.clientX - startCoords.x;
-      const deltaY = e.clientY - startCoords.y;
-      setImagePosition(prevPosition => ({
-        top: prevPosition.top + deltaY,
-        left: prevPosition.left + deltaX,
-      }));
+    if (zoomLevel > 1) {   // enable drag only on zoom
+      setIsDragging(true);
       setStartCoords({ x: e.clientX, y: e.clientY });
     }
   };
+
+
+  const handleMouseMove = (e) => {
+  if (zoomLevel > 1 && isDragging) {   // drag only when zoomed in
+    const deltaX = e.clientX - startCoords.x;
+    const deltaY = e.clientY - startCoords.y;
+
+    setImagePosition(prevPosition => ({
+      top: prevPosition.top + deltaY,
+      left: prevPosition.left + deltaX,
+    }));
+
+    setStartCoords({ x: e.clientX, y: e.clientY });
+  }
+};
+
 
   const handleMouseUp = () => {
     setIsDragging(false);

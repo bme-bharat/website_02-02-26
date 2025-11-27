@@ -1,5 +1,4 @@
 import CompanyMyPostedJobs from "./CompanyMyPostedJobLists";
-
 async function page() {
 
     return (

@@ -12,12 +12,15 @@ import Loader from "@/app/components/Loader";
 import ToggleThemeButton from "@/app/utils/ToggleThemeButton";
 import UserProfileImage from "@/app/components/UI/UserProfileImage";
 import { RiVerifiedBadgeFill } from "react-icons/ri";
+import MyResourceList from "@/app/components/Resource/MyResourceList";
+import MyUserForumList from "@/app/components/Forum/MyForumList";
 
 const UserProfileScreen = () => {
   const router = useRouter();
   const [profile, setProfile] = useState(null);
   const [imageUrl, setImageUrl] = useState();
   const { user, logout, profileUpdated } = useContext(AuthContext);
+  const [activeSection, setActiveSection] = useState(null);
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
       router.push('/');
@@ -257,140 +260,163 @@ const ImageModal = ({ imageUrl, onClose, onZoom, onReset, zoomLevel }) => (
   </div>
 );
   return (
-<div className="min-h-screen bg-bme_grey dark:from-gray-900 dark:to-gray-800 flex flex-col items-center justify-center p-4">
-  <div className="w-full max-w-4xl">
-    {/* Main Profile Card */}
-    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700">
-      
-      {/* Loading Overlay */}
-      {loading && (
-        <div className="absolute inset-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm z-50 flex items-center justify-center">
-          <Loader />
-        </div>
-      )}
-
-      {/* Header with Theme Toggle */}
-      <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-gray-700">
-        <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Profile</h1>
-        {/* <ToggleThemeButton /> */}
+<div className="flex justify-center bg-bme_grey min-h-screen">
+  <div className="w-full bg-bme_white shadow-xl relative">
+    {loading && (
+      <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center">
+        <Loader />
       </div>
+    )}
 
-      {/* Profile Content */}
-      <div className="p-6 md:p-8">
-        {/* Profile Header */}
-        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 mb-8">
-          {/* Profile Image */}
-          <div className="relative group">
-            <div 
-              className="relative cursor-pointer transform transition-transform duration-300 group-hover:scale-105"
-              onClick={() => openModal(imageUrl, profile.fileKey)}
+    {/* Main Container with Two Columns Split by Line */}
+    <div className="bg-bme_white">
+      <div className="flex flex-col md:flex-row">
+        {/* Left Column - 30% - Profile & Personal Info */}
+        <div className="w-full md:w-[30%] p-5 border-r-0 md:border-r border-gray-300">
+          {/* Profile Header with Edit Button */}
+          <div className="flex items-start justify-between mb-6">
+            <div className="flex flex-col items-center flex-1" style={{position:"relative",left:"20px"}}>
+              <div
+                className="flex justify-center items-center pt-2 cursor-pointer mb-2"
+                onClick={() => openModal(imageUrl, profile.fileKey)}
+              >
+                <UserProfileImage
+                  fileKey={profile.fileKey}
+                  imageUrl={imageUrl}
+                  name={profile.first_name}
+                  size={120}
+                  fontSize={40}
+                />
+              </div>
+              {profile && (
+                <div className="text-center mt-3">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-text_grey">
+                    {profile.first_name} {profile.last_name}
+                  </h2>
+                  <p className="text-sm text-text_grey mt-1">
+                    ({profile.select_your_profile || "Not Specified"})
+                  </p>
+                </div>
+              )}
+            </div>
+            
+            {/* Edit Profile Button - Top Right */}
+            <button 
+              onClick={handleUpdate}
+              className="custom-btn text-xs" style={{position:"relative", bottom:"12px",fontSize:"14px"}}
             >
-              <UserProfileImage
-                fileKey={profile.fileKey}
-                imageUrl={imageUrl}
-                name={profile.first_name}
-                size={140}
-                fontSize={48}
-                className="border-4 border-white dark:border-gray-700 shadow-lg"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 rounded-full transition-colors duration-300" />
-            </div>
+              Edit
+            </button>
           </div>
 
-          {/* Basic Info */}
-          <div className="flex-1 text-center md:text-left">
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
-              {profile.first_name} {profile.last_name}
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-3">{profile.select_your_profile || "Not Specified"}</p>
-            <div className="flex flex-wrap gap-2 justify-center md:justify-start">
-              <span className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full text-sm font-medium">
-                {profile.city || "No City"}
-              </span>
-              <span className="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-3 py-1 rounded-full text-sm font-medium">
-                {profile.category || "No Category"}
-              </span>
+          {/* Personal & Professional Info */}
+          {profile && (
+            <div className="space-y-4">
+              <div className="space-y-3">
+                {[
+                  ["Email ID", profile.user_email_id, profile.is_email_verified],
+                  ["Phone Number", profile.user_phone_number, true],
+                  ["Date of Birth", profile.date_of_birth === "NaN/NaN/NaN" ? "Not specified" : profile.date_of_birth],
+                  ["Gender", profile.gender],
+                  ["Institute / Company", profile.college],
+                  ["Category", profile.category],
+                  ["Location", `${profile.city || "Not Specified"}, ${profile.state || "Not Specified"}`]
+                ].map(([label, value, verified], idx) => (
+                  <div key={idx} className="flex flex-wrap items-start gap-2">
+                    <span className="font-semibold w-44 sm:w-48 shrink-0 text-sm">{label}</span>
+                    <span>:</span>
+                    <span className="flex-1 break-words flex items-center gap-1 text-sm">
+                      {value || "Not Specified"}
+                      {verified && <RiVerifiedBadgeFill className="text-green-500" />}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col gap-3 mt-6 pt-4 border-t border-gray-300">
+                <button onClick={handleDelete} className="flex items-center justify-center custom-btn text-red-600 px-5 py-2 text-sm">
+                  <MdOutlineDelete className="mr-2" /> Delete account
+                </button>
+                <button onClick={handleLogout} className="flex items-center justify-center custom-btn text-red-600 px-5 py-2 text-sm">
+                  <IoIosLogOut className="mr-2" /> Sign Out
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Profile Details Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Personal Information Card */}
-          <div className="bg-gradient-to-br from-blue-20 to-indigo-20 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-6 border border-blue-100 dark:border-blue-800">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-blue-100 dark:bg-blue-800 rounded-lg">
-                <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
+        {/* Right Column - 70% - Navigation & Content */}
+        <div className="w-full md:w-[70%]">
+          <div className="bg-white">
+            {/* User Navigation Bar */}
+            <div className="px-6">
+              <div className="flex flex-wrap items-center gap-8">
+                <button
+                  onClick={() => setActiveSection('myPosts')}
+                  className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                    activeSection === 'myPosts' 
+                      ? 'text-purple-700' 
+                      : 'text-gray-600 hover:text-purple-600'
+                  }`}
+                >
+                  <span className="font-medium text-sm">My Posts</span>
+                  {activeSection === 'myPosts' && (
+                    <div className="absolute bottom-0 left-0 w-full h-0.5 bg-purple-600 rounded-full"></div>
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveSection('myResources')}
+                  className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                    activeSection === 'myResources' 
+                      ? 'text-orange-700' 
+                      : 'text-gray-600 hover:text-orange-600'
+                  }`}
+                >
+                  <span className="font-medium text-sm">My Resources</span>
+                  {activeSection === 'myResources' && (
+                    <div className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600 rounded-full"></div>
+                  )}
+                </button>
               </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Personal Information</h3>
             </div>
-            
-            <div className="space-y-4">
-              <InfoCardRow label="Email" value={profile.user_email_id} verified={profile.is_email_verified} />
-              <InfoCardRow label="Phone" value={profile.user_phone_number} verified={true} />
-              <InfoCardRow label="Date of Birth" value={profile.date_of_birth === "NaN/NaN/NaN" ? "Not specified" : profile.date_of_birth} />
-              <InfoCardRow label="Gender" value={profile.gender} />
+            <hr className="border-b border-gray-150" />
+
+            {/* Dynamic Content Area */}
+            <div className="min-h-[600px]">
+              {activeSection === 'myPosts' && (
+                <div className="w-full">
+                  <MyUserForumList />
+                </div>
+              )}
+
+              {activeSection === 'myResources' && (
+                 <div className="w-full">
+                  <MyResourceList />
+                </div>
+              )}
+
+              {/* Default view when no section is selected */}
+              {!activeSection && (
+                <div className="flex items-center justify-center min-h-96">
+                  <p className="text-text_grey text-lg">Welcome to User Dashboard</p>
+                </div>
+              )}
             </div>
           </div>
-
-          {/* Professional Information Card */}
-          <div className="bg-gradient-to-br from-green-20 to-emerald-20 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-6 border border-green-100 dark:border-green-800">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-green-100 dark:bg-green-800 rounded-lg">
-                <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2V6" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Professional Information</h3>
-            </div>
-            
-            <div className="space-y-4">
-              <InfoCardRow label="Institute / Company" value={profile.college} />
-              <InfoCardRow label="Profile Type" value={profile.select_your_profile} />
-              <InfoCardRow label="Category" value={profile.category} />
-              <InfoCardRow label="Location" value={`${profile.city}, ${profile.state}`} />
-            </div>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            onClick={handleUpdate}
-            className="flex-1 max-w-md bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
-          >
-            Edit Profile
-          </button>
-          
-          <button
-            onClick={handleLogout}
-            className="flex-1 max-w-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 font-semibold py-3 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
-          >
-            <IoIosLogOut className="text-lg" />
-            Sign Out
-          </button>
-          
-          <button
-            onClick={handleDelete}
-            className="flex-1 max-w-md bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
-          >
-            <MdOutlineDelete className="text-lg" />
-            Delete Account
-          </button>
         </div>
       </div>
+    </div>
 
-      {/* Footer */}
-      <div className="border-t border-gray-100 dark:border-gray-700 px-6 py-4 bg-gray-50 dark:bg-gray-750">
-        <p 
-          onClick={() => router.push('/release-note')} 
-          className="text-sm text-center text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 cursor-pointer transition-colors duration-300"
-        >
-          Version {process.env.NEXT_PUBLIC_VERSION}
-        </p>
-      </div>
+    {/* Back Button and Version */}
+    <div className="flex flex-col items-center gap-4 mt-8">
+      <button onClick={() => router.back()} className="custom-btn px-5 py-2">Back</button>
+      <p
+        onClick={() => router.push('/release-note')}
+        className="text-sm text-bme_blue hover:underline cursor-pointer"
+      >
+        version {process.env.NEXT_PUBLIC_VERSION}
+      </p>
     </div>
   </div>
 

@@ -264,17 +264,17 @@ const MyResourceList = () => {
                                 src={'/assets/images/defaultImage.jpg'}
                                 alt={item.title}
                                 onContextMenu={(e) => e.preventDefault()}
-                                className="w-full h-64 object-contain sm:max-h-[400px]"
+                                className="w-full h-[180px] object-contain sm:max-h-[400px]"
                                 onError={(e) => e.target.src = '/assets/images/defaultImage.jpg'}
 
                             />}
 
                         <div className="">
                             <div className="inline-flex flex-col justify-start my-2 w-fit">
-                                <span className="font-bold text-lg">{item.author?.slice(0, 15) || "N/A"}{item.author?.length > 15 && ".."}</span>
+                                <span className=" text-lg">{item.author?.slice(0, 15) || "N/A"}{item.author?.length > 15 && ".."}</span>
                                 <span className="text-sm text-text_grey -mt-1">{item?.author_category}</span>
                             </div>
-                            <p className=" font-semibold">{item.title?.slice(0, 25) || "Title not specified"} {item.title?.length > 25 && ".."}</p>
+                            <p>{item.title?.slice(0, 25) || "Title not specified"} {item.title?.length > 25 && ".."}</p>
 
                             <RichTextDisplay
                                 content={
@@ -321,13 +321,13 @@ const MyResourceList = () => {
     }
 
     return (
-        <div className="p-6 max-w-bme mx-auto min-h-screen py-6 bg-bme_grey">
+        <div className="p-6 max-w-bme mx-auto min-h-screen py-6 bg-bme_white">
 
 
             <div className=" mx-auto">
 
                 {!loading && filteredPosts?.length === 0 ? (
-                    <div className="flex min-h-screen flex-col items-center py-5 bg-bme_grey">
+                    <div className="flex min-h-screen flex-col items-center py-5 bg-bme_white">
                         <p className="text-center text-h1 mt-32 mb-2">No resource has been posted yet.</p>
                         <button
                             onClick={navigateToResourcePost}

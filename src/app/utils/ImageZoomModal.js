@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { GrPowerReset } from 'react-icons/gr';
 
 const ImageZoomModal = ({
@@ -11,37 +11,48 @@ const ImageZoomModal = ({
 }) => {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
-  const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
-  const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
 
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [startPos, setStartPos] = useState({ x: 0, y: 0 });
+
+  // ONLY allow drag when zoomed in
   const handleMouseDown = (e) => {
+    if (zoomLevel <= 1) return; // ❌ No drag at zoom=1
+
     setIsDragging(true);
-    setStartCoords({ x: e.clientX, y: e.clientY });
+    setStartPos({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    });
   };
 
   const handleMouseMove = (e) => {
-    if (isDragging) {
-      const deltaX = e.clientX - startCoords.x;
-      const deltaY = e.clientY - startCoords.y;
-      setImagePosition((prev) => ({
-        top: prev.top + deltaY,
-        left: prev.left + deltaX,
-      }));
-      setStartCoords({ x: e.clientX, y: e.clientY });
-    }
+    if (!isDragging || zoomLevel <= 1) return;
+
+    setPosition({
+      x: e.clientX - startPos.x,
+      y: e.clientY - startPos.y,
+    });
   };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  const handleMouseUp = () => setIsDragging(false);
 
   const handleZoom = (increment) => {
-    setZoomLevel((prev) => Math.min(Math.max(prev + increment, 1), 3));
+    setZoomLevel((prev) => {
+      const newZoom = Math.min(Math.max(prev + increment, 1), 3);
+
+      // When zoom resets to 1 → remove drag offset
+      if (newZoom === 1) {
+        setPosition({ x: 0, y: 0 });
+      }
+
+      return newZoom;
+    });
   };
 
   const handleReset = () => {
     setZoomLevel(1);
-    setImagePosition({ top: 0, left: 0 });
+    setPosition({ x: 0, y: 0 });
     setIsDragging(false);
   };
 
@@ -54,7 +65,7 @@ const ImageZoomModal = ({
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
     >
-      <div className="relative">
+      <div className="relative select-none">
         <img
           src={imageUrl || defaultImage}
           alt="Zoom Preview"
@@ -62,45 +73,45 @@ const ImageZoomModal = ({
           onDragStart={(e) => e.preventDefault()}
           onMouseDown={handleMouseDown}
           style={{
-            transform: `scale(${zoomLevel})`,
-            transition: 'transform 0.3s',
-            width: '90vw',
-            height: '90vh',
-            objectFit: 'contain',
-            position: 'relative',
-            top: imagePosition.top,
-            left: imagePosition.left,
+            transform: `translate(${position.x}px, ${position.y}px) scale(${zoomLevel})`,
+            cursor: zoomLevel > 1 ? (isDragging ? "grabbing" : "grab") : "default",
+            transition: isDragging ? "none" : "transform 0.2s ease-out",
+            width: "90vw",
+            height: "90vh",
+            objectFit: "contain",
           }}
-          className="cursor-pointer"
         />
-<button
-  className="absolute top-4 right-4 text-white text-2xl bg-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-700 transition"
-  onClick={() => {
-    handleReset();
-    onClose();
-  }}
->
-  &times;
-</button>
 
+        {/* Close Button */}
+        <button
+          className="absolute top-4 right-4 text-white text-2xl bg-gray-600 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-700 transition"
+          onClick={() => {
+            handleReset();
+            onClose();
+          }}
+        >
+          &times;
+        </button>
 
-
+        {/* Controls */}
         <div className="md:absolute md:bottom-4 hidden md:left-1/2 md:transform md:-translate-x-1/2 md:flex md:space-x-4">
           <button
             onClick={() => handleZoom(0.2)}
-            className="bg-bme_white px-2 py-1 rounded shadow"
+            className="bg-white px-2 py-1 rounded shadow"
           >
             Zoom In +
           </button>
+
           <button
             onClick={() => handleZoom(-0.2)}
-            className="bg-bme_white px-2 py-1 rounded shadow"
+            className="bg-white px-2 py-1 rounded shadow"
           >
             Zoom Out -
           </button>
+
           <button
             onClick={handleReset}
-            className="bg-bme_white px-2 py-1 rounded shadow"
+            className="bg-white px-2 py-1 rounded shadow"
           >
             <GrPowerReset />
           </button>

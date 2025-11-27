@@ -1,8 +1,8 @@
 'use client'
 import React, { useState } from "react";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
-import Ads01 from "../ads01/page";
-import Ads02 from "../ads02/page";
+import Ads01 from "./components/Ads01";
+import Ads02 from "./components/Ads02";
 
 const Ads = () => {
     const [choice, setChoice] = useState('Ads01');

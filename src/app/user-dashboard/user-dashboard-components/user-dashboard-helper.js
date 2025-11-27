@@ -29,6 +29,17 @@ const CompanyDashboardHelper = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   useEffect(() => {
+  if (sessionExpired) {
+    const timer = setTimeout(() => {
+      logout(); // Auto logout after 5 seconds
+    }, 5000);
+
+    return () => clearTimeout(timer); // cleanup
+  }
+}, [sessionExpired, logout]);
+
+
+  useEffect(() => {
     const getUserDetails = async () => {
       try {
         const response = await apiClient.post("/getUserDetails", {

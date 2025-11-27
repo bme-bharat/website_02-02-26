@@ -253,11 +253,14 @@ const ServiceList = () => {
   };
 
   return (
-    <div className="max-w-bme mx-auto flex flex-col md:flex-row min-h-screen  relative">
+    <div className="w-full max-w-none flex flex-col md:flex-row min-h-screen relative" style={{
+      width: '100% !important',
+      maxWidth: 'none !important'
+    }}>
 
 
       {/* Right Section (Service Listings) */}
-      <div className="p-4 mx-auto">
+      <div className="w-full max-w-none p-2">
         {filteredServices?.length > 0 ? (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -272,14 +275,14 @@ const ServiceList = () => {
                     alt={service.title}
                     onContextMenu={(e) => e.preventDefault()}
                     onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
-                    className="w-full h-48 object-contain mb-4 p-2"
+                    className="w-full h-48 object-contain mb-2 p-2"
                   />
                   <div className="p-4">
                     <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
-                      <span className="font-bold text-sm">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
-                      <span className="text-xs text-text_grey -mt-1">{service?.company_category}</span>
+                      <span className=" text-xl">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
+                      <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
                     </div>
-                    <h4 className="text-xl font-semibold">{service.title?.slice(0, 25) || "N/A"} {service.title?.length > 25 && ".."} </h4>
+                    <h4 className="text-xl ">{service.title?.slice(0, 25) || "N/A"} {service.title?.length > 25 && ".."} </h4>
                     <p className="text-text_grey mb-4">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p>
                     <p className="text-text_grey mb-4">{service.description.slice(0, 35)}...</p>
 

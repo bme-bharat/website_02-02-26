@@ -22,25 +22,25 @@ const Cancellation = () => {
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]  ">
           Subscription Cancellations:
-        </strong>
+        </p>
         <br />
         <ul className="list-disc ml-5  text-[12px] leading-6">
           <li className="text-[12px]">
-            <strong className="text-[12px]">Cancellation by the Subscriber:</strong> Subscribers may cancel their subscription at any time. To cancel your subscription, please follow the cancellation process provided within the App or contact our customer support at Email admin@bmebharat.com or bmebharat@gmail.com or Phone Number +91 8310491223.
+            <p className="text-[12px]">Cancellation by the Subscriber:</p> Subscribers may cancel their subscription at any time. To cancel your subscription, please follow the cancellation process provided within the App or contact our customer support at Email admin@bmebharat.com or bmebharat@gmail.com or Phone Number +91 8310491223.
           </li>
           <li className="text-[12px]">
-            <strong className="text-[12px]">Cancellation by the App Provider:</strong> We reserve the right to cancel or suspend a subscription in case of violations of our Terms of Service or if there are reasonable grounds to believe that the subscription is being misused. In such cases, no refund will be provided.
+            <p className="text-[12px]">Cancellation by the App Provider:</p> We reserve the right to cancel or suspend a subscription in case of violations of our Terms of Service or if there are reasonable grounds to believe that the subscription is being misused. In such cases, no refund will be provided.
           </li>
         </ul>
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]  ">
           Refunds:
-        </strong>
+        </p>
         <br />
         <ul className="list-disc ml-5  text-[12px] leading-6">
           <li className="text-[12px]">
-            <strong className="text-[12px]">Refund Eligibility:</strong> Subscribers may be eligible for a refund if the following conditions are met:
+            <p className="text-[12px]">Refund Eligibility:</p> Subscribers may be eligible for a refund if the following conditions are met:
             <ul className="list-disc ml-5  text-[12px] leading-6">
               <li className="text-[12px]">You request a refund within 5 to 7 days of the subscription purchase.</li>
               <li className="text-[12px]">You have not violated our Terms of Service.</li>
@@ -48,30 +48,30 @@ const Cancellation = () => {
             </ul>
           </li>
           <li className="text-[12px]">
-            <strong className="text-[12px]">Refund Process:</strong> To request a refund, please contact our customer support at Email admin@bmebharat.com or bmebharat@gmail.com or Phone Number +91 8310491223. Provide the necessary details, including your subscription information and the reason for the refund request. Our support team will review your request and respond within a reasonable time.
+            <p className="text-[12px]">Refund Process:</p> To request a refund, please contact our customer support at Email admin@bmebharat.com or bmebharat@gmail.com or Phone Number +91 8310491223. Provide the necessary details, including your subscription information and the reason for the refund request. Our support team will review your request and respond within a reasonable time.
           </li>
           <li className="text-[12px]">
-            <strong className="text-[12px]">Refund Methods:</strong> Refunds will be issued using the same payment method that you used for the subscription purchase. The time it takes for the refund to appear in your account may vary depending on your financial institution.
+            <p className="text-[12px]">Refund Methods:</p> Refunds will be issued using the same payment method that you used for the subscription purchase. The time it takes for the refund to appear in your account may vary depending on your financial institution.
           </li>
         </ul>
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]  ">
           Subscription Changes and Upgrades:
-        </strong>
+        </p>
         <br />
         If you wish to change your subscription plan or upgrade to a different subscription level, you can do so at any time through the App. Any change in subscription fees will be prorated based on the remaining duration of your current subscription.
         <br />
         <br />
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]  ">
           Subscription Renewals:
-        </strong>
+        </p>
         <br />
         Your subscription will automatically renew at the end of the subscription period, unless you cancel it. You will be charged the subscription fee for the next billing cycle, which will be of the same duration as your initial subscription. To avoid automatic renewal, please cancel your subscription as described above.
         <br />
         <br />
 
-        <strong className=" text-[12px] font-bold">
+        <p className=" text-[12px]  ">
           Contact Us:
-        </strong>
+        </p>
         <br />
         If you have any questions or concerns about our Cancellation/Refunds Policy or need assistance with your subscription, please contact us at Email admin@bmebharat.com or bmebharat@gmail.com or Phone Number +91 8310491223.
         <br />

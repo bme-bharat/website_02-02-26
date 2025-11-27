@@ -179,7 +179,20 @@ const JobProfile = () => {
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
       
       {/* Profile Header */}
-      <div className="bg-gradient-to-r from-blue-100 to-blue-60 px-6 py-8 text-white">
+      <div className="bg-gradient-to-r from-blue-100 to-blue-60 px-6 py-8 text-white relative">
+        {/* Edit Button - Top Right */}
+        <div className="absolute top-4 right-4">
+          <button
+            onClick={() => handleEditJObProfile(profile)}
+            className="flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-gray font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Edit Job Profile
+          </button>
+        </div>
+        
         <div className="flex flex-col md:flex-row items-center gap-6">
           {/* Profile Image */}
           <div className="relative group">
@@ -215,28 +228,30 @@ const JobProfile = () => {
         </div>
       </div>
 
-      {/* Profile Details Grid */}
+      {/* Profile Details Grid - Now 2 cards with all 10 values */}
       <div className="p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           
-          {/* Contact Details Card */}
+          {/* Personal & Contact Details Card */}
           <div className="bg-gradient-to-br from-blue-30 to-cyan-20 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl p-6 border border-blue-100 dark:border-blue-800">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-blue-100 dark:bg-blue-800 rounded-lg">
                 <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Contact Details</h3>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Personal & Contact Details</h3>
             </div>
             <div className="space-y-3">
               <InfoCardRow label="Phone" value={profile.user_phone_number} />
               <InfoCardRow label="Email" value={profile.user_email_id} />
               <InfoCardRow label="Location" value={`${profile.city || 'Not specified'}, ${profile.state || 'Not specified'}`} />
+              <InfoCardRow label="Education" value={profile.education_qualifications} />
+              <InfoCardRow label="Languages" value={profile.languages} />
             </div>
           </div>
 
-          {/* Job Preferences Card */}
+          {/* Job & Professional Details Card */}
           <div className="bg-gradient-to-br from-green-30 to-emerald-20 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-6 border border-green-100 dark:border-green-800">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-green-100 dark:bg-green-800 rounded-lg">
@@ -244,44 +259,14 @@ const JobProfile = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2V6" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Job Preferences</h3>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Job & Professional Details</h3>
             </div>
             <div className="space-y-3">
               <InfoCardRow label="Preferred Cities" value={profile.preferred_cities} />
               <InfoCardRow label="Expected Salary" value={profile.expected_salary} />
               <InfoCardRow label="Domain Strength" value={profile.domain_strength} />
-            </div>
-          </div>
-
-          {/* Industry & Expertise Card */}
-          <div className="bg-gradient-to-br from-purple-30 to-violet-20 dark:from-purple-900/20 dark:to-violet-900/20 rounded-xl p-6 border border-purple-100 dark:border-purple-800">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-purple-100 dark:bg-purple-800 rounded-lg">
-                <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Industry & Expertise</h3>
-            </div>
-            <div className="space-y-3">
               <InfoCardRow label="Industry Type" value={profile.industry_type} />
               <InfoCardRow label="Skills" value={profile.expert_in} />
-              <InfoCardRow label="Education" value={profile.education_qualifications} />
-            </div>
-          </div>
-
-          {/* Languages Card */}
-          <div className="bg-gradient-to-br from-orange-30 to-amber-20 dark:from-orange-900/20 dark:to-amber-900/20 rounded-xl p-6 border border-orange-100 dark:border-orange-800">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-orange-100 dark:bg-orange-800 rounded-lg">
-                <svg className="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Languages Known</h3>
-            </div>
-            <div className="space-y-3">
-              <InfoCardRow label="Languages" value={profile.languages} />
             </div>
           </div>
 
@@ -300,16 +285,6 @@ const JobProfile = () => {
               View Resume
             </button>
           )}
-          
-          <button
-            onClick={() => handleEditJObProfile(profile)}
-            className="flex items-center gap-2 bg-white hover:bg-[#064a8f] text-black hover:text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            Edit Job Profile
-          </button>
           
           <button
             onClick={() => handleDelete()}
