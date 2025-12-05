@@ -1884,7 +1884,7 @@ const getMediaDimensions = (file) => {
                             {isCompressing ? "Compressing..." : isUploading ? "Uploading..." : isLoading ? "Updating..." : "Update Resource"}
                         </button>
 
-                        <button
+                        {/* <button
                             type="button"
                             onClick={() => handleResourceDeletion()}
                             disabled={isLoading}
@@ -1892,7 +1892,7 @@ const getMediaDimensions = (file) => {
                         >
                             <FaTrash className='fill-red-500' />
                             Delete post
-                        </button>
+                        </button> */}
 
                         <button
                             type="button"

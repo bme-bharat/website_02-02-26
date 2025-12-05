@@ -14,6 +14,7 @@ import MyResourceList from "@/app/components/Resource/MyResourceList";
 import MyUserForumList from "@/app/components/Forum/MyForumList";
 import MyServiceEnquiryList from "@/app/components/Service/MyServiceEnquiryList";
 import ImageZoomModal from "@/app/utils/ImageZoomModal"; // Import the modal component
+import MyJobsApplied from "../jobs/my-applied-jobs/my-applied-jobs";
 
 const UserProfileScreen = () => {
   const router = useRouter();
@@ -279,6 +280,19 @@ const UserProfileScreen = () => {
                         <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
                       )}
                     </button>
+                    <button
+                      onClick={() => setActiveSection('appliedJobs')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'appliedJobs' 
+                          ? 'text-green-700' 
+                          : 'text-gray-600 hover:text-green-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">Applied Jobs</span>
+                      {activeSection === 'appliedJobs' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
                   </div>
                 </div>
                 <hr className="border-b border-gray-150" />
@@ -300,6 +314,11 @@ const UserProfileScreen = () => {
                   {activeSection === 'myEnquiries' && (
                     <div className="w-full">
                       <MyServiceEnquiryList />
+                    </div>
+                  )}
+                  {activeSection === 'appliedJobs' && (
+                    <div className="w-full">
+                      <MyJobsApplied />
                     </div>
                   )}
                 </div>

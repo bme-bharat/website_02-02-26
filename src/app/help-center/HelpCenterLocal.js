@@ -219,7 +219,7 @@ const HelpCenterLocal = () => {
       facebook: 'https://www.facebook.com/bme.bharat/',
       instagram: 'https://www.instagram.com/b_m_e_bharat/',
       youtube: 'https://www.youtube.com/channel/UCxEPxTe3RhRXlBd3Er4653Q',
-      linkedin: 'https://in.linkedin.com/in/bme-bharat-6859b6201',
+      linkedin: 'https://www.linkedin.com/company/bme-bharat/',
       twitter: 'https://x.com/bme_india'
     },
     whatsapp: 'https://wa.me/918310491223',

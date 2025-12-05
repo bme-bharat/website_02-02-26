@@ -229,7 +229,7 @@ const MyJobsApplied = () => {
 
 
   return (
-    <div className="p-5 min-h-screen bg-bme_grey max-w-bme mx-auto">
+    <div className="p-5 min-h-screen bg-white max-w-bme mx-auto">
 
 
 

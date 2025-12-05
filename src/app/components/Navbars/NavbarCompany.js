@@ -551,13 +551,13 @@ useEffect(() => {
     >
       Latest jobs
     </Link>
-    <Link
+    {/* <Link
       href={`/company-dashboard/jobs/my-jobs/${user_id}`}
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
       onClick={handleItemClick}
     >
       My jobs
-    </Link>
+    </Link> */}
     <Link
       href="/company-dashboard/jobs/post"
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
@@ -597,13 +597,13 @@ useEffect(() => {
                 >
                   Products
                 </Link>
-                <Link
+                {/* <Link
                   href="/company-dashboard/product/my-product-list/${user_id}"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                   onClick={handleItemClick}
                 >
                   My product
-                </Link>
+                </Link> */}
                 <Link
                   href="/company-dashboard/product/post"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
@@ -635,20 +635,20 @@ useEffect(() => {
                 >
                   Services
                 </Link>
-                <Link
+                {/* <Link
                   href={`/company-dashboard/service/my-service-list/${user_id}`}
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                   onClick={handleItemClick}
                 >
                   My services
-                </Link>
-                <Link
+                </Link> */}
+                {/* <Link
                   href={`/company-dashboard/service/my-enquiry-list/${user_id}`}
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                    onClick={handleItemClick}
                 >
                   My enquiries
-                </Link>
+                </Link> */}
                 <Link
                   href="/company-dashboard/service/post"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
@@ -678,13 +678,13 @@ useEffect(() => {
                 >
                   Posts
                 </Link>
-                <Link
+                {/* <Link
                   href={`/company-dashboard/forums/my-forum-list/${user_id}`}
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                   onClick={handleItemClick}
                 >
                   My posts
-                </Link>
+                </Link> */}
                 <Link
                   href="/company-dashboard/forums/post"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
@@ -714,13 +714,13 @@ useEffect(() => {
                 >
                   Resources
                 </Link>
-                <Link
+                {/* <Link
                   href={`/company-dashboard/resources/my-resource-list/${user_id}`}
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
                   onClick={handleItemClick}
                 >
                   My posts
-                </Link>
+                </Link> */}
                 <Link
                   href="/company-dashboard/resources/post"
                   className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"

@@ -325,10 +325,10 @@ const ProductList = () => {
                     alt={product.title}
                     onContextMenu={(e) => e.preventDefault()}
                     onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'}
-                    className="w-full h-48 object-contain mb-4 p-2"
+                    className="w-full h-48 object-contain p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product?.company_id)}>
+                    <div className="flex flex-col justify-start -mt-4 mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product?.company_id)}>
                       <span className="font-bold text-sm">{product?.company_name?.slice(0, 25) || "N/A"} {product?.company_name?.length > 25 && ".."}</span>
                       <span className="text-xs text-text_grey -mt-1">{product?.company_category}</span>
                     </div>
@@ -348,12 +348,12 @@ const ProductList = () => {
                       <p className="text-red-500 font-semibold text-xl">{product.status}</p>
                     ) : null}
 
-                    <div className="flex justify-start space-x-3 mt-3">
+                    <div className="flex justify-start space-x-3 ">
                       <button
-                        className="custom-btn"
+                        className="custom-btn p-1 text-sm"
                         onClick={() => navigateToProductDetails(product.product_id)}
                       >
-                        View more
+                        View More
                       </button>
                       {product?.company_id === user_id ? (
                         <>

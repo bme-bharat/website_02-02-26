@@ -144,98 +144,86 @@ const ClientBannerDummy = ({ images, bannerData }) => {
 
   return (
     <div className="bg-bme_grey max-w-[1200px] mx-auto">
-      <div className="relative overflow-hidden bg-bme_grey mx-auto rounded-xl">
-        {/* Slides */}
+  <div className="relative overflow-hidden bg-bme_grey mx-auto rounded-xl
+                  h-[140px] sm:h-[250px] md:h-[260px] lg:h-[400px]">
+
+    {/* Slides */}
+    <div
+      className="flex transition-transform duration-700 bg-bme_grey h-full"
+      style={{
+        transform: `translateX(-${currentIndex * 100}%)`,
+        transition: isTransitioning ? "transform 0.7s ease-in-out" : "none",
+      }}
+    >
+      {extendedImages.map((url, index) => (
         <div
-          className="flex transition-transform duration-700 bg-bme_grey "
-          style={{
-            transform: `translateX(-${currentIndex * 100}%)`,
-            transition: isTransitioning ? "transform 0.7s ease-in-out" : "none",
-          }}
+          key={index}
+          className="min-w-full bg-bme_grey cursor-pointer overflow-hidden h-full"
+          onClick={handleBannerClick}
         >
-          {extendedImages.map((url, index) => (
-            <div
-              key={index}
-              className="min-w-full bg-bme_grey cursor-pointer flex items-center"
-              onClick={handleBannerClick}
+          {url?.toLowerCase().endsWith(".mp4") ? (
+            <video
+              ref={(el) => (videoRefs.current[index] = el)}
+              className="object-cover w-full h-full block"
+              muted
+              playsInline
+              webkit-playsinline="true"
             >
-              {url?.toLowerCase().endsWith(".mp4") ? (
-                <video
-                  ref={(el) => (videoRefs.current[index] = el)}
-                  className="object-contain w-full h-full"
-                  muted
-                  playsInline
-                  webkit-playsinline="true"
-                >
-                  <source src={url} type="video/mp4" />
-                </video>
-              ) : (
-                <img
-                  src={url}
-                  alt={`Slide ${index + 1}`}
-                  className="object-cover w-full"
-                />
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Indicators */}
-        {/* <div className="absolute z-30 hidden md:flex -translate-x-1/2 bottom-5 left-1/2 space-x-3">
-          {images.map((_, index) => (
-            <button
-              key={index}
-              disabled={isNavigating}
-              className={`w-3 h-3 rounded-full ${
-                index === (currentIndex - 1 + images.length) % images.length
-                  ? "bg-bme_white"
-                  : "bg-gray-400"
-              }`}
-              onClick={() => goToSlide(index)}
+              <source src={url} type="video/mp4" />
+            </video>
+          ) : (
+            <img
+              src={url}
+              alt={`Slide ${index + 1}`}
+              className="object-cover w-full h-full block"
             />
-          ))}
-        </div> */}
-
-        {/* Arrows */}
-        <button
-          type="button"
-          className="absolute top-0 left-0 z-10 h-full px-4 cursor-pointer group"
-          onClick={prevSlide}
-          disabled={isNavigating}
-        >
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-bme_white/30">
-            <svg className="w-4 h-4 text-white" viewBox="0 0 6 10" fill="none">
-              <path
-                d="M5 1 1 5l4 4"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="absolute top-0 right-0 z-10 h-full px-4 cursor-pointer group"
-          onClick={nextSlide}
-          disabled={isNavigating}
-        >
-          <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-bme_white/30">
-            <svg className="w-4 h-4 text-white" viewBox="0 0 6 10" fill="none">
-              <path
-                d="m1 9 4-4-4-4"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </button>
-      </div>
+          )}
+        </div>
+      ))}
     </div>
+
+    {/* Arrows */}
+    <button
+      type="button"
+      className="absolute top-0 left-0 z-10 h-full px-4 cursor-pointer group"
+      onClick={prevSlide}
+      disabled={isNavigating}
+    >
+      <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-bme_white/30">
+        <svg className="w-4 h-4 text-white" viewBox="0 0 6 10" fill="none">
+          <path
+            d="M5 1 1 5l4 4"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    </button>
+
+    <button
+      type="button"
+      className="absolute top-0 right-0 z-10 h-full px-4 cursor-pointer group"
+      onClick={nextSlide}
+      disabled={isNavigating}
+    >
+      <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-bme_white/30">
+        <svg className="w-4 h-4 text-white" viewBox="0 0 6 10" fill="none">
+          <path
+            d="m1 9 4-4-4-4"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    </button>
+
+  </div>
+</div>
+
   );
 };
 

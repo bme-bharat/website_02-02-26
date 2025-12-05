@@ -425,21 +425,10 @@ const secondNavClass = `
                 About
               </Link>
 
-              {/* Jobs Dropdown */}
-              <div className="relative group">
-                <button className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/jobs") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
-                  }`}>
-                  Jobs <IoIosArrowDown
-                    className={`ml-1  ${isActive("/user-dashboard/jobs")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
-                </button>
-                <div className="absolute hidden group-hover:block w-48 bg-bme_white  rounded shadow-lg z-50">
-                  <Link href="/user-dashboard/jobs?reset=true" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Latest jobs</Link>
-                  <Link href={`/user-dashboard/jobs/my-applied-jobs/${user_id}`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Applied jobs</Link>
-                </div>
-              </div>
+                <Link href="/user-dashboard/jobs"
+                 className={`px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/jobs") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
+                  }`}>Jobs</Link>
+              
 
 
 
@@ -568,13 +557,13 @@ const secondNavClass = `
                     >
                       Latest jobs
                     </Link>
-                    <Link
+                    {/* <Link
                       href={`/user-dashboard/jobs/my-applied-jobs/${user_id}`}
                       className="block px-4 py-2 text-center  hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
                       Applied jobs
-                    </Link>
+                    </Link> */}
                   </div>
                 )}
               </div>
@@ -649,13 +638,13 @@ const secondNavClass = `
                     >
                       Services
                     </Link>
-                    <Link
+                    {/* <Link
                       href={`/user-dashboard/service/my-enquiry-list/${user_id}`}
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
                       My enquiries
-                    </Link>
+                    </Link> */}
 
                   </div>
                 )}
@@ -679,13 +668,13 @@ const secondNavClass = `
                     >
                       Posts
                     </Link>
-                    <Link
+                    {/* <Link
                       href={`/user-dashboard/forums/my-forum-list/${user_id}`}
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
                       My posts
-                    </Link>
+                    </Link> */}
                     <Link
                       href="/user-dashboard/forums/post"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
@@ -717,13 +706,13 @@ const secondNavClass = `
                     >
                       Resources
                     </Link>
-                    <Link
+                    {/* <Link
                       href={`/user-dashboard/resources/my-resource-list/${user_id}`}
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"
                       onClick={handleItemClick}
                     >
                       My posts
-                    </Link>
+                    </Link> */}
                     <Link
                       href="/user-dashboard/resources/post"
                       className="block px-4 py-2 text-center hover:bg-gray-100 dark:hover:bg-black dark:text-white"

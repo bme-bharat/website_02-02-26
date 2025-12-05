@@ -275,10 +275,10 @@ const ServiceList = () => {
                     alt={service.title}
                     onContextMenu={(e) => e.preventDefault()}
                     onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
-                    className="w-full h-48 object-contain mb-2 p-2"
+                    className="w-full h-48 object-contain p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
+                    <div className="flex flex-col justify-start mb-2 -mt-4 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
                       <span className=" text-xl">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
                       <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
                     </div>
@@ -300,7 +300,7 @@ const ServiceList = () => {
 
                     <div className="flex justify-start space-x-3 mt-3">
                       <button
-                        className="custom-btn"
+                        className="custom-btn text-sm p-1"
                         onClick={(e) => {
                           e.stopPropagation()
                           navigateToServiceEnquiries(service.service_id)
@@ -312,7 +312,7 @@ const ServiceList = () => {
                       {service.company_id === user_id ? (
                         <>
                           <button
-                            className="custom-btn"
+                            className="custom-btn text-sm"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleEditPress(service.service_id);

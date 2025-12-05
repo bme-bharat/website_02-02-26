@@ -40,6 +40,12 @@ const ServiceDetails = () => {
 
   const [service, setService] = useState([]);
 
+  // Enquiry modal states
+  const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
+  const [enquiryDescription, setEnquiryDescription] = useState('');
+  const [enquiryFile, setEnquiryFile] = useState(null);
+  const [isSubmittingEnquiry, setIsSubmittingEnquiry] = useState(false);
+
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
       router.push('/');
@@ -49,6 +55,14 @@ const ServiceDetails = () => {
   if (!user || (Array.isArray(user) && user?.length === 0)) {
     return null;
   }
+
+  const enquireService = async (service) => {
+      if (!user) {
+        toast.error("Please log in to apply for the service.");
+        return;
+      }
+      setIsEnquiryModalOpen(true);
+    };
 
 
     useLayoutEffect(() => {
@@ -67,6 +81,75 @@ const ServiceDetails = () => {
         window.scrollTo(0, parseInt(scrollY || '0') * -1);
       }
     }, [isModalOpen]);
+
+    const submitEnquiry = async () => {
+        if (!enquiryDescription.trim()) {
+          toast.error("Please enter a description for your enquiry");
+          return;
+        }
+    
+        setIsSubmittingEnquiry(true);
+        let enquiryFileKey = ''
+    
+        if (enquiryFile) {
+          enquiryFileKey = await uploadFile(enquiryFile)
+        }
+    
+        try {
+          const payload = {
+            command: "enquireService",
+            company_id: service.company_id,
+            user_id: user_id,
+            service_id: service.service_id,
+            enquiry_fileKey: enquiryFileKey,
+            enquiry_description: enquiryDescription
+          }
+    
+    
+          const res = await apiClient.post("/enquireService", payload);
+    
+          if (res.data.status === "success") {
+            setAppliedServices((prev) => [...prev, service.service_id]);
+            toast.success(res.data.status_message);
+            setIsEnquiryModalOpen(false);
+            setEnquiryDescription('');
+            setEnquiryFile(null);
+          } else {
+            toast.error(res.data.errorMessage);
+          }
+        } catch (error) {
+          console.error("Error submitting enquiry:", error);
+          toast.error("Error submitting enquiry");
+        } finally {
+          setIsSubmittingEnquiry(false);
+        }
+      };
+
+      const handleRevoke = async (service) => {
+          const userConfirmed = window.confirm("Are you sure you want to revoke this service? ");
+          if (!userConfirmed) return;
+          try {
+            const response = await apiClient.post(
+              '/revokeEnquiry',
+              {
+                command: 'revokeEnquiry',
+                user_id: user_id,
+                service_id: service.service_id,
+              }
+            );
+            if (response.data.status === 'success') {
+              setAppliedServices((prevServices) =>
+                prevServices.filter((service_id) => service_id !== service.service_id)
+              );
+              toast.success('Enquiry Revoked. The enquiry has been successfully revoked!');
+            } else {
+              toast.error(`Failed to revoke service: ${response.data.status_message}`);
+            }
+          } catch (error) {
+            toast.error(`Error revoking service: ${error.message}`);
+          }
+        };
+
   const user_id = user?.user_id ? user?.user_id : user?.company_id;
   const user_type = user?.user_type;
   const [contactDetails, setContactDetails] = useState([]);
@@ -615,10 +698,125 @@ const ServiceDetails = () => {
                 Contact supplier
               </button>
             )}
+            {(user_id != service.company_id) && (
+              appliedServices?.includes(service.service_id) ? (
+                <button
+                  type="button"
+                  className="custom-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRevoke(service);
+                  }}
+                >
+                  Revoke enquiry
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="custom-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    enquireService(service);
+                  }}
+                >
+                  Enquire service
+                </button>
+              )
+            )}
           </div>
           <Disclaimer />
         </div>
       </div>
+
+      {isEnquiryModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-bme_white p-4 rounded-lg shadow-lg w-full max-w-md">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="custom-h1">Service Enquiry</h3>
+              <button
+                onClick={() => {
+                  setIsEnquiryModalOpen(false);
+                  setEnquiryDescription('');
+                  setEnquiryFile(null);
+                }}
+                className="text-text_grey hover:text-text_grey"
+              >
+                <ImCross />
+              </button>
+            </div>
+
+            <div className="mb-4">
+              <label htmlFor="enquiryDescription" className="block text-text_grey mb-1">
+                Description *
+              </label>
+              <textarea
+                id="enquiryDescription"
+                value={enquiryDescription}
+                onChange={(e) => setEnquiryDescription(e.target.value)}
+                className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                rows={4}
+                placeholder="Describe your enquiry in detail..."
+                required
+              />
+            </div>
+
+            <div className="mb-4">
+              <label htmlFor="enquiryFile" className="block text-text_grey mb-1">
+                Attachment
+              </label>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                id="enquiryFile"
+  onChange={(e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File size exceeds 5MB limit.");
+        e.target.value = ""; // clear input
+        setEnquiryFile(null);
+        return;
+      }
+      setEnquiryFile(file);
+    }
+  }}
+                className="w-full px-3 py-2 bme-input border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              {enquiryFile && (
+                <p className="mt-1 text-sm text-text_grey">
+                  Selected file: {enquiryFile.name}
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  setIsEnquiryModalOpen(false);
+                  setEnquiryDescription('');
+                  setEnquiryFile(null);
+                }}
+                className="px-4 py-2 custom-btn"
+                disabled={isSubmittingEnquiry}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={submitEnquiry}
+                className="px-4 py-2 custom-btn flex items-center justify-center"
+                disabled={isSubmittingEnquiry}
+              >
+                {isSubmittingEnquiry ? (
+                  <>
+                    <LoaderButton />
+                    Submitting...
+                  </>
+                ) : 'Submit Enquiry'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Related services */}
       <div className="bg-bme_white p-6 shadow rounded-lg">

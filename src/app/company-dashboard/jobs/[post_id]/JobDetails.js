@@ -38,7 +38,7 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
   const [modalImage, setModalImage] = useState('');
   const [zoomLevel, setZoomLevel] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
-  const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
   const [appliedJobs, setAppliedJobs] = useState([]);
   useLayoutEffect(() => {
@@ -110,58 +110,63 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
     setModalOpen(true);
   };
 
-const handleMouseDown = (e) => {
-  e.preventDefault();
-  setIsDragging(true);
-  setDragStart({
-    x: e.clientX - imagePosition.left,
-    y: e.clientY - imagePosition.top
-  });
-};
-
-const handleMouseMove = (e) => {
-  if (!isDragging) return;
-  
-  const newX = e.clientX - dragStart.x;
-  const newY = e.clientY - dragStart.y;
-  
-  // Calculate maximum drag limits based on zoom level
-  const maxDrag = (zoomLevel - 1) * 50; // Adjust this multiplier as needed
-  
-  setImagePosition({
-    left: Math.min(Math.max(newX, -maxDrag), maxDrag),
-    top: Math.min(Math.max(newY, -maxDrag), maxDrag)
-  });
-};
-
-const handleMouseUp = () => {
-  setIsDragging(false);
-};
-
 const handleZoom = (increment) => {
-  setZoomLevel(prevZoom => {
-    const newZoom = Math.min(Math.max(prevZoom + increment, 1), 3);
-    // Reset position when zooming to 1
-    if (newZoom === 1) {
-      setImagePosition({ top: 0, left: 0 });
-    }
-    return newZoom;
-  });
+    setZoomLevel(prevZoom => Math.min(Math.max(prevZoom + increment, 1), 3));
+  };
+
+  const handleMouseDown = (e) => {
+  if (zoomLevel === 1) return; // prevent dragging at default zoom
+  setIsDragging(true);
+  setDragStart({ x: e.clientX, y: e.clientY });
 };
 
-const resetbtn = () => {
-  setZoomLevel(1);
-  setImagePosition({ top: 0, left: 0 });
+
+  const handleMouseMove = (e) => {
+  if (!isDragging || zoomLevel === 1) return;
+
+  const deltaX = e.clientX - dragStart.x;
+  const deltaY = e.clientY - dragStart.y;
+
+  setImagePosition(prev => ({
+    top: prev.top + deltaY,
+    left: prev.left + deltaX
+  }));
+
+  // update start reference
+  setDragStart({ x: e.clientX, y: e.clientY });
+};
+
+
+  const handleMouseUp = () => {
   setIsDragging(false);
 };
+
+
+
+// const handleZoom = (increment) => {
+//   setZoomLevel(prevZoom => {
+//     const newZoom = Math.min(Math.max(prevZoom + increment, 1), 3);
+//     // Reset position when zooming to 1
+//     if (newZoom === 1) {
+//       setImagePosition({ top: 0, left: 0 });
+//     }
+//     return newZoom;
+//   });
+// };
 
 const closeModal = () => {
-  setModalOpen(false);
-  setModalImage('');
-  setZoomLevel(1);
-  setImagePosition({ top: 0, left: 0 });
-  setIsDragging(false);
-};
+    setModalOpen(false);
+    setModalImage('');
+    setZoomLevel(1);
+    setImagePosition({ top: 0, left: 0 });
+    setIsDragging(false);
+  };
+
+  const resetbtn = () => {
+    setZoomLevel(1);
+    setImagePosition({ top: 0, left: 0 });
+    setIsDragging(false);
+  };
 
   const applyForJob = async (job) => {
     if (!user) {
@@ -764,85 +769,68 @@ return (
   {/* Image Modal */}
   {isModalOpen && (
     <div
-      className="fixed inset-0 bg-black bg-opacity-90 flex flex-col items-center justify-center z-50 p-4"
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
+      className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
+      onClick={closeModal}
     >
-      {/* Image Container with fixed size */}
       <div 
-        className="relative"
-        style={{
-          width: '90vw',
-          height: '80vh',
-          maxWidth: '1200px',
-          maxHeight: '800px'
-        }}
+        className="relative max-w-7xl max-h-full"
+        onClick={(e) => e.stopPropagation()}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
       >
-        {/* Wrapper div for the image that will handle the panning */}
-        <div
-          className="w-full h-full overflow-hidden rounded-2xl"
+        <img
+          src={modalImage}
+          alt="Enlarged view"
+          onDragStart={(e) => e.preventDefault()}
+          onContextMenu={(e) => e.preventDefault()}
           style={{
-            cursor: isDragging ? 'grabbing' : 'grab',
+            transform: `scale(${zoomLevel})`,
+            transition: 'transform 0.3s',
+            maxWidth: '95vw',
+            maxHeight: '95vh',
+            objectFit: 'contain',
+            position: 'relative',
+            top: imagePosition.top,
+            left: imagePosition.left,
           }}
-        >
-          <img
-            src={modalImage}
-            alt="Enlarged company logo"
-            onMouseDown={handleMouseDown}
-            onDragStart={(e) => e.preventDefault()}
-            onContextMenu={(e) => e.preventDefault()}
-            style={{
-              transform: `scale(${zoomLevel}) translate(${imagePosition.left}px, ${imagePosition.top}px)`,
-              transition: isDragging ? 'none' : 'transform 0.3s',
-              width: '100%',
-              height: '100%',
-              objectFit: 'contain',
-              transformOrigin: 'center center',
-            }}
-          />
-        </div>
+          className={`rounded-lg ${zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'}`}
+          onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
+          onMouseMove={(e) => {
+            if (zoomLevel > 1 && isDragging) {
+              handleMouseMove(e);
+            }
+          }}
+        />
         
-        {/* Close button inside image container */}
-        <button 
-          className="absolute top-4 right-4 w-12 h-12 bg-gray-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-80 transition-all duration-200 z-10 shadow-lg hover:scale-110" 
+        {/* Modal Controls */}
+        <button
+          className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors z-10"
           onClick={closeModal}
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          &times;
         </button>
-      </div>
-      
-      {/* Controls outside the image container */}
-      <div className="mt-8 flex gap-4 flex-wrap justify-center">
-        <button 
-          onClick={() => handleZoom(0.2)} 
-          className="px-6 py-3 bg-white text-gray-800 rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-200 font-semibold hover:shadow-xl transform hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
-          Zoom In
-        </button>
-        <button 
-          onClick={() => handleZoom(-0.2)} 
-          className="px-6 py-3 bg-white text-gray-800 rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-200 font-semibold hover:shadow-xl transform hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 12H6" />
-          </svg>
-          Zoom Out
-        </button>
-        <button 
-          onClick={resetbtn} 
-          className="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 font-semibold hover:shadow-xl transform hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Reset
-        </button>
+        
+        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-3">
+          <button
+            onClick={() => handleZoom(0.2)}
+            className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
+          >
+            Zoom In +
+          </button>
+          <button
+            onClick={() => handleZoom(-0.2)}
+            className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
+          >
+            Zoom Out -
+          </button>
+          <button
+            onClick={resetbtn}
+            className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium flex items-center gap-2"
+          >
+            <GrPowerReset className="w-4 h-4" />
+            Reset
+          </button>
+        </div>
       </div>
     </div>
   )}
