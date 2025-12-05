@@ -14,6 +14,7 @@ import compressImage from '@/app/components/ImageCompressor';
 import { after_sales_service, applications, regulatory_and_compliance, certifications, operation_mode, power_supply, product_category, types } from '@/app/constants/Data';
 import { BiSolidVideos } from 'react-icons/bi';
 import { ImCross } from 'react-icons/im';
+import { v4 as uuidv4 } from 'uuid';
 
 // No component as here we need to add company-contact-number
 
@@ -178,7 +179,7 @@ const ProductPostScreen = () => {
     }
     setUploading(true);
     if (isVideo) {
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
 
       const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {

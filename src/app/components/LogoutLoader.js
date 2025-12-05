@@ -26,7 +26,7 @@ const LogoutLoader = () => {
 
           {/* Text with typing animation */}
           <div className="mt-3 text-center md:text-left">
-            <h2 className="text-2xl font-bold text-gray-800 mb-1">Logging Out</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-1">Signing Out</h2>
             <p className="text-gray-600 text-sm md:text-base max-w-md">
               Securely ending your session. You'll be redirected shortly...
             </p>

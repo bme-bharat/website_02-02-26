@@ -41,6 +41,8 @@ const ForumPostPublic = () => {
   const postsRef = useRef(posts);
   const lastEvaluatedKeyRef = useRef(lastEvaluatedKey);
   const hasMorePostsRef = useRef(hasMorePosts);
+  const isAuthenticated = !!user && !!(user?.user_id || user?.company_id);
+
 
   // Update refs when state changes
   useEffect(() => {
@@ -226,13 +228,14 @@ const ForumPostPublic = () => {
 
   // >>> SIMPLE AUTH CHECK <<<
   const requireLogin = (actionName = 'perform this action') => {
-    if (!user_id) {
-      toast.info(`Please login to ${actionName}`);
-      router.push('/login');
-      return false;
-    }
-    return true;
-  };
+  if (!isAuthenticated) {
+    toast.info(`Please login to ${actionName}`);
+    router.push('/login');
+    return false;
+  }
+  return true;
+};
+
 
   // >>> DUMMY FUNCTIONS FOR POST ACTIONS <<<
   const handleDelete = async (item) => {

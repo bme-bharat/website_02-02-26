@@ -360,46 +360,11 @@ useEffect(() => {
                   Profile
                 </Link>
                 <Link
-                  href={`/company-dashboard/jobs/my-jobs/${user_id}`}
-                  className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
-                  onClick={handleItemClick}
-                >
-                  My jobs
-                </Link>
-                <Link
                   href={`/company-dashboard/job-seekers?reset=true`}
                   className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
                   onClick={handleItemClick}
                 >
                   Job seekers
-                </Link>
-                <Link
-                  href={`/company-dashboard/forums/my-forum-list/${user_id}`}
-                  className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
-                  onClick={handleItemClick}
-                >
-                  My posts
-                </Link>
-                <Link
-                  href={`/company-dashboard/resources/my-resource-list/${user_id}`}
-                  className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
-                  onClick={handleItemClick}
-                >
-                  My resources
-                </Link>
-                <Link
-                  href={`/company-dashboard/service/my-service-list/${user_id}`}
-                  className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
-                  onClick={handleItemClick}
-                >
-                  My services
-                </Link>
-                <Link
-                  href={`/company-dashboard/service/my-enquiry-list/${user_id}`}
-                  className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
-                  onClick={handleItemClick}
-                >
-                  My enquiries
                 </Link>
                 <Link
                   href={`/company-dashboard/profile/blacklist/${user_id}`}
@@ -422,12 +387,13 @@ useEffect(() => {
                 >
                   My subscription
                 </Link>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left px-4 py-2 text-red-600 font-semibold hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
+                <Link
+                  href="/company-dashboard/settings"
+                  className="block px-4 py-2 text-text_grey hover:bg-gray-200 hover:dark:bg-[#2c2c2e]"
+                  onClick={handleItemClick}
                 >
-                  Sign out
-                </button>
+                  Settings& Policies
+                </Link>
               </div>
             )}
           </div>
@@ -437,8 +403,8 @@ useEffect(() => {
 
     {/* Second Row - Navigation Links */}
     <div className={secondNavClass}>
-      <div className="max-w-bme flex mx-auto justify-end md:justify-between">
-        <div className="hidden lg:flex justify-start">
+      <div className="mx-24 flex justify-between items-center">
+        <div className="hidden lg:flex justify-start gap-8">
           {/* Home */}
           <Link
             href="/company-dashboard"
@@ -462,7 +428,6 @@ useEffect(() => {
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
               <Link href="/company-dashboard/jobs?reset=true" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Latest jobs</Link>
-              <Link href={`/company-dashboard/jobs/my-jobs/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My jobs</Link>
               <Link href={`/company-dashboard/jobs/post`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Post a job</Link>
             </div>
           </div>
@@ -483,7 +448,6 @@ useEffect(() => {
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
               <Link href="/company-dashboard/product?reset=true" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Products</Link>
-              <Link href={`/company-dashboard/product/my-product-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My products</Link>
               <Link href="/company-dashboard/product/post" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Add product</Link>
             </div>
           </div>
@@ -495,7 +459,6 @@ useEffect(() => {
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
               <Link href="/company-dashboard/forums" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Posts</Link>
-              <Link href={`/company-dashboard/forums/my-forum-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My posts</Link>
               <Link href="/company-dashboard/forums/post" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Share a post</Link>
             </div>
           </div>
@@ -507,7 +470,6 @@ useEffect(() => {
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
               <Link href="/company-dashboard/resources" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Resources</Link>
-              <Link href={`/company-dashboard/resources/my-resource-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My resources</Link>
               <Link href="/company-dashboard/resources/post" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Post a resource</Link>
             </div>
           </div>
@@ -519,8 +481,6 @@ useEffect(() => {
             </button>
             <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
               <Link href="/company-dashboard/service?reset=true" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Services</Link>
-              <Link href={`/company-dashboard/service/my-service-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My services</Link>
-              <Link href={`/company-dashboard/service/my-enquiry-list/${user_id}`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>My enquiries</Link>
               <Link href={`/company-dashboard/service/post`} className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Add service</Link>
             </div>
           </div>
@@ -540,19 +500,6 @@ useEffect(() => {
           >
             FAQ
           </Link>
-
-          {/* Policies Dropdown */}
-          <div className="relative group">
-            <button className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${isActive("/company-dashboard/guidelines") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-white/20"}`}>
-              Policies <IoIosArrowDown className={`ml-1 ${isActive("/company-dashboard/guidelines") ? "fill-white dark:fill-bme_blue" : "fill-white"}`} />
-            </button>
-            <div className="absolute hidden group-hover:block w-48 bg-[#f2f4f7] dark:bg-black  border border-gray-200 rounded shadow-lg z-50">
-              <Link href="/company-dashboard/guidelines/privacypolicy" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Privacy policy</Link>
-              <Link href="/company-dashboard/guidelines/cancellation" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Cancellation Policy</Link>
-              <Link href="/company-dashboard/guidelines/legalpolicy" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Legal Policy</Link>
-              <Link href="/company-dashboard/guidelines/termsandconditions" className="block px-4 py-2 hover:bg-gray-200 hover:dark:bg-[#2c2c2e]" onClick={handleItemClick}>Terms & Conditions</Link>
-            </div>
-          </div>
         </div>
 
        

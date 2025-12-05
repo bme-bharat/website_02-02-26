@@ -974,64 +974,72 @@ return (
 
     {/* Enhanced Image Modal */}
     {isModalOpen && (
-      <div
-        className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+  <div
+    className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
+    onClick={closeModal}
+  >
+    <div 
+      className="relative max-w-7xl max-h-full"
+      onClick={(e) => e.stopPropagation()}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      <img
+        src={modalImage}
+        alt="Enlarged view"
+        onDragStart={(e) => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{
+          transform: `scale(${zoomLevel})`,
+          transition: 'transform 0.3s',
+          maxWidth: '95vw',
+          maxHeight: '95vh',
+          objectFit: 'contain',
+          position: 'relative',
+          top: imagePosition.top,
+          left: imagePosition.left,
+        }}
+        className={`rounded-lg ${zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'}`}
+        onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
+        onMouseMove={(e) => {
+          if (zoomLevel > 1 && isDragging) {
+            handleMouseMove(e);
+          }
+        }}
+      />
+      
+      {/* Modal Controls */}
+      <button
+        className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors z-10"
+        onClick={closeModal}
       >
-        <div className="relative max-w-7xl max-h-full">
-          <img
-            src={modalImage}
-            alt="Enlarged view"
-            onDragStart={(e) => e.preventDefault()}
-            onContextMenu={(e) => e.preventDefault()}
-            style={{
-              transform: `scale(${zoomLevel})`,
-              transition: 'transform 0.3s',
-              maxWidth: '95vw',
-              maxHeight: '95vh',
-              objectFit: 'contain',
-              position: 'relative',
-              top: imagePosition.top,
-              left: imagePosition.left,
-            }}
-            className="cursor-move rounded-lg"
-            onMouseDown={handleMouseDown}
-          />
-          
-          {/* Modal Controls */}
-          <button
-            className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
-            onClick={closeModal}
-          >
-            &times;
-          </button>
-          
-          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-3">
-            <button
-              onClick={() => handleZoom(0.2)}
-              className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium"
-            >
-              Zoom In +
-            </button>
-            <button
-              onClick={() => handleZoom(-0.2)}
-              className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium"
-            >
-              Zoom Out -
-            </button>
-            <button
-              onClick={resetbtn}
-              className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium flex items-center gap-2"
-            >
-              <GrPowerReset className="w-4 h-4" />
-              Reset
-            </button>
-          </div>
-        </div>
+        &times;
+      </button>
+      
+      <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-3">
+        <button
+          onClick={() => handleZoom(0.2)}
+          className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium"
+        >
+          Zoom In +
+        </button>
+        <button
+          onClick={() => handleZoom(-0.2)}
+          className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium"
+        >
+          Zoom Out -
+        </button>
+        <button
+          onClick={resetbtn}
+          className="px-4 py-2 bg-white text-gray-800 rounded-lg shadow-lg hover:bg-gray-100 transition-colors font-medium flex items-center gap-2"
+        >
+          <GrPowerReset className="w-4 h-4" />
+          Reset
+        </button>
       </div>
-    )}
+    </div>
+  </div>
+)}
 
     {/* Enhanced Contact Details Modal */}
     {openDiv && user_id != contactDetails.target_user_id && (

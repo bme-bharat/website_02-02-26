@@ -192,7 +192,7 @@ const ReactionIcon = ({ type, size = 'base', animate = false, showLabel = false,
             onMouseLeave={handleMouseLeave}
         >
          <button
-    onClick={() => handleReaction(reactions.userReaction || 'Like')}
+    onClick={() => handleReaction('Like')}
     disabled={isProcessing}
     className={`flex items-center gap-1 pr-2 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors ${
         isProcessing ? 'opacity-50 cursor-not-allowed' : ''
@@ -505,13 +505,13 @@ useEffect(() => {
                                         <div className="flex-1">
                                             <p
                                              onClick={() => {
-    console.log("User Type:", r.user_type); // Add this line
-    navigateToUserDetails(r.user_id, r.user_type);
-  }}
+                                                    console.log("User Type:", r.user_type); // Add this line
+                                                    navigateToUserDetails(r.user_id, r.user_type);
+                                                }}
                                                 className="font-medium hover:underline cursor-pointer"
                                             >
                                                 {r.author
-                                                    ? `${r.author.length > 20 ? r.author.slice(0, 20) + '..' : r.author}`
+                                                    ? `${r.author.length > 30 ? r.author.slice(0, 30) + '..' : r.author}`
                                                     : `User ${r.user_id}`
                                                 }
                                             </p>

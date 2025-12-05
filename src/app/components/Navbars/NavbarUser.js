@@ -369,31 +369,6 @@ const secondNavClass = `
                     >
                       My job profile
                     </Link>
-
-
-                    <Link
-                      href={`/user-dashboard/forums/my-forum-list/${user_id}`}
-                      className="block px-4 py-2 text-text_grey hover:bg-bme_grey"
-                      onClick={handleItemClick}
-                    >
-                      My posts
-                    </Link>
-
-                    <Link
-                      href={`/user-dashboard/resources/my-resource-list/${user_id}`}
-                      className="block px-4 py-2 text-text_grey hover:bg-bme_grey"
-                      onClick={handleItemClick}
-                    >
-                      My resources
-                    </Link>
-
-                    <Link
-                      href={`/user-dashboard/service/my-enquiry-list/${user_id}`}
-                      className="block px-4 py-2 text-text_grey hover:bg-bme_grey"
-                      onClick={handleItemClick}
-                    >
-                      My enquiries
-                    </Link>
                     <Link
                       href={`/user-dashboard/profile/blacklist/${user_id}`}
                       className="block px-4 py-2 text-text_grey hover:bg-bme_grey"
@@ -422,26 +397,16 @@ const secondNavClass = `
                     >
                       Settings& Policies
                     </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="block w-full text-left px-4 py-2 text-red-600 font-semibold hover:bg-bme_grey"
-                    >
-                      Sign out
-                    </button>
                   </div>
                 )}
               </div>
             </div>
           </div>
         </div>
-
-
-      
         {/* border border-gray-300 */}
       <div className={secondNavClass}>
-      <div className="max-w-bme flex mx-auto justify-end md:justify-between">
-      
-        <div className="hidden lg:flex justify-start">
+      <div className="mx-24 flex justify-between items-center">
+        <div className="hidden lg:flex justify-start gap-9">
 
               {/* Home */}
               <Link
@@ -517,8 +482,7 @@ const secondNavClass = `
                 </button>
             <div className="absolute hidden group-hover:block w-48 bg-bme_white  rounded shadow-lg z-50">
                   <Link href="/user-dashboard/forums" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Posts</Link>
-                  <Link href={`/user-dashboard/forums/my-forum-list/${user_id}`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>My posts</Link>
-                  <Link href="/user-dashboard/forums/post" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Share a post</Link>
+                    <Link href="/user-dashboard/forums/post" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Share a post</Link>
                 </div>
               </div>
 
@@ -535,27 +499,20 @@ const secondNavClass = `
                 </button>
                 <div className="absolute hidden group-hover:block w-48 bg-bme_white  rounded shadow-lg z-50">
                   <Link href="/user-dashboard/resources" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Resources</Link>
-                  <Link href={`/user-dashboard/resources/my-resource-list/${user_id}`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>My resources</Link>
                   <Link href="/user-dashboard/resources/post" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Post a resource</Link>
                 </div>
               </div>
 
 
               {/* Services Dropdown */}
-              <div className="relative group">
-                <button className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/service") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
-                  }`}>
-                  Services <IoIosArrowDown
-                    className={`ml-1  ${isActive("/user-dashboard/service")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
-                </button>
-                <div className="absolute hidden group-hover:block w-48 bg-bme_white  rounded shadow-lg z-50">
-                  <Link href="/user-dashboard/service" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Services</Link>
-                  <Link href={`/user-dashboard/service/my-enquiry-list/${user_id}`} className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>My enquiries</Link>
-                </div>
-              </div>
+              <Link
+                href="/user-dashboard/service"
+                className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${
+                  isActive("/user-dashboard/service") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
+                }`}
+              >
+                Services
+              </Link>
 
               {/* Events */}
               <Link
@@ -573,24 +530,6 @@ const secondNavClass = `
               >
                 FAQ
               </Link>
-
-              {/* Policies Dropdown */}
-              <div className="relative group">
-                <button className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/guidelines") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
-                  }`}>
-                  Policies <IoIosArrowDown
-                    className={`ml-1  ${isActive("/user-dashboard/guidelines")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
-                </button>
-                <div className="absolute hidden group-hover:block w-48 bg-bme_white  rounded shadow-lg z-50">
-                  <Link href="/user-dashboard/guidelines/privacypolicy" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Privacy policy</Link>
-                  <Link href="/user-dashboard/guidelines/cancellation" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Cancellation policy</Link>
-                  <Link href="/user-dashboard/guidelines/legalpolicy" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Legal policy</Link>
-                  <Link href="/user-dashboard/guidelines/termsandconditions" className="block px-4 py-2 hover:bg-bme_grey" onClick={handleItemClick}>Terms & Conditions</Link>
-                </div>
-              </div>
             </div>
 
 

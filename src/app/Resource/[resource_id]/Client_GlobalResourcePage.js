@@ -21,6 +21,7 @@ import { FaFileCsv, FaFilePowerpoint, FaFileVideo } from 'react-icons/fa6';
 import NavbarHome from '@/app/components/Navbars/NavbarHome';
 import DownloadModal from '@/app/components/Modals/DownloadModal';
 import FooterAdmin from '@/app/components/Footers/FooterHome';
+import { v4 as uuidv4 } from 'uuid';
 
 const Client_GlobalResourcePage = ({ resource, post, post_image_url, author_image_url, noPostsFound }) => {
   const router = useRouter();
@@ -377,7 +378,7 @@ const Client_GlobalResourcePage = ({ resource, post, post_image_url, author_imag
 
         if (isVideo) {
             setIsUploading(true);
-            const uuid = crypto.randomUUID();
+            const uuid = uuidv4();
 
             const videoFileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {
@@ -835,7 +836,7 @@ const getMediaDimensions = (file) => {
 
     if (isVideo) {
       setUploading(true);
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
 
       const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {

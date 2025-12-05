@@ -67,19 +67,19 @@ const UserSubscription = () => {
   const packages = [
     {
       name: 'Basic',
-      price: '59',
-      amount: 59,
+      price: '79',
+      amount: 79,
       validity: '30',
       features: [true, true, true, true, true, true, true, true, true],
     },
     {
       name: 'Premium',
-      price: '649',
-      amount: 649,
+      price: '869',
+      amount: 869,
       validity: '365',
       features: [true, true, true, true, true, true, true, true, true],
-      originalPrice: '708',
-      savings: '59',
+      originalPrice: '948',
+      savings: '79',
       offerText: 'Get 1 Month FREE!'
     }
   ];
@@ -225,7 +225,7 @@ const UserSubscription = () => {
 
     <div className="px-6 py-4 border-b border-blue-200">
       <div className="text-center mt-4 md:mt-0">
-        <span className="text-[42px] text-bme_blue font-[Calibri]">₹ 59</span>
+        <span className="text-[42px] text-bme_blue font-[Calibri]">₹ 79</span>
       </div>
     </div>
 
@@ -292,10 +292,10 @@ const UserSubscription = () => {
 
             <div className="bg-blue-50 rounded-xl p-4 my-4 w-full text-center">
               <p className="text-gray-500 line-through">
-                ₹59 x 12 = ₹708
+                ₹79 x 12 = ₹948
               </p>
               <p className="text-xl font-bold text-green-700 mt-1">
-                ₹649 <span className="text-sm font-medium text-green-600">(Save ₹59)</span>
+                ₹869 <span className="text-sm font-medium text-green-600">(Save ₹79)</span>
               </p>
             </div>
 
@@ -311,7 +311,7 @@ const UserSubscription = () => {
                 onClick={proceedWithYearly}
                 className="bg-bme_blue text-white font-semibold py-3 px-4 rounded-lg"
               >
-                Get Yearly Plan (₹649)
+                Get Yearly Plan (₹869)
               </button>
               <button
                 onClick={proceedWithMonthly}

@@ -45,20 +45,8 @@ const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
   };
 
 
-  // if (!posts) {
-  //   return (
-  //     <div className="flex flex-col items-center justify-center mt-10 gap-2">
-  //       <p className='m-0 text-[16px]'>Job seeker details not available.</p>
-  //       <button onClick={() => router.push('/company-dashboard/job-seekers')} className='custom-btn'>All job seekers</button>
-  //     </div>
-  //   );
-  // }
-
   const [contactDetails, setContactDetails] = useState([])
   const [openDiv, setOpenDiv] = useState(false)
-
-  // getContactDetails
-
 
   const getContactDetails = async (company_id) => {
     if (!user_id) {
@@ -129,7 +117,6 @@ const InfoField = ({ label, value, highlight = false }) => (
   </div>
 );
 const extractSalaryRange = (salaryText) => {
-  // Extract numbers from text like "3 to 6 LPA", "3-6 LPA", "3-6", etc.
   const numbers = salaryText.match(/\d+/g);
   if (numbers && numbers.length >= 2) {
     return `${numbers[0]}-${numbers[1]}`;
@@ -139,212 +126,308 @@ const extractSalaryRange = (salaryText) => {
   return 'NA';
 };
 const [showImageModal, setShowImageModal] = useState(false);
+
   return (
-<div className="min-h-screen bg-bme-gray-50 dark:bg-gray-900 py-8 transition-colors duration-300">
-  <div className="container mx-auto px-4 max-w-6xl">
+<div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-6 transition-colors duration-300">
+  <div className="container mx-auto px-4 max-w-7xl">
     
-    {/* Header Card */}
-<div className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 transition-colors duration-300">
-  <div className="flex items-center justify-between">
-    {/* Left side - Back button */}
-    <button 
-      className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center gap-2"
-      onClick={() => router.back()}
-    >
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-      </svg>
-      Back
-    </button>
-
-    {/* Center - Title and subtitle */}
-    <div className="text-center flex-1">
-      <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Candidate Profile</h1>
-      <p className="text-gray-600 dark:text-gray-400">Complete details of the job seeker</p>
-    </div>
-
-    {/* Right side - Empty div for balance */}
-    <div className="w-20"></div>
-  </div>
-</div>
-
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    {/* Single Card Container */}
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 transition-colors duration-300 overflow-hidden">
+      <div className='pl-3 pt-3'>
+        <button 
+          className="flex items-center gap-2 text-gray-600 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-1.5 rounded-md transition-all duration-200 group"
+          onClick={() => router.back()}
+        >
+          <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span className="font-medium">Back</span>
+        </button>
+      </div>
       
-      {/* Left Column - Profile Card */}
-      <div className="lg:col-span-1 space-y-6">
+      <div className="flex flex-col lg:flex-row">
         
-        {/* Profile Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-          <div className="text-center">
-            {/* Clickable Profile Image */}
-            <div 
-              className="cursor-pointer mx-auto w-fit"
-              onClick={() => setShowImageModal(true)}
-            >
-              <UserProfileImage
-                name={posts.first_name}
-                imageUrl={imageUrl}
-                fileKey={posts?.fileKey}
-                size={120}
-                fontSize={45}
-                className="border-4 border-white dark:border-gray-800 shadow-lg hover:shadow-xl transition-shadow duration-200"
-              />
+        {/* Left Section - 30% (Profile & Personal Info) */}
+        <div className="lg:w-[30%] border-r border-gray-200 dark:border-gray-700">
+          <div className="p-6">
+            {/* Profile Header */}
+            <div className="flex flex-col items-center mb-8">
+              {/* Profile Image */}
+              <div 
+                className="cursor-pointer transform hover:scale-105 transition-transform duration-200 mb-4"
+                onClick={() => setShowImageModal(true)}
+              >
+                <UserProfileImage
+                  name={posts.first_name}
+                  imageUrl={imageUrl}
+                  fileKey={posts?.fileKey}
+                  size={120}
+                  fontSize={45}
+                  className="border-4 border-white dark:border-gray-800 shadow-lg"
+                />
+              </div>
+              
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">
+                {posts.first_name} {posts.last_name}
+              </h2>
+              <p className="text-blue-600 dark:text-blue-400 font-medium -mb-2">{posts?.user_category}</p>
             </div>
             
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mt-4">
-              {posts.first_name} {posts.last_name}
-            </h2>
-            <p className="text-blue-600 dark:text-blue-400 font-medium mb-4">{posts?.user_category}</p>
+            {/* Divider */}
+            <div className="border-t border-gray-200 dark:border-gray-700 my-6"></div>
             
-            {/* Quick Stats */}
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-lg transition-colors duration-300">
-                <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{posts.work_experience?.split(' ')[0] || '0'}</p>
-                <p className="text-xs text-blue-600 dark:text-blue-300">Years Exp</p>
-              </div>
-              <div className="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg transition-colors duration-300">
-                <p className="text-2xl font-bold text-gray-700 dark:text-gray-300">
-                  {posts.expected_salary ? extractSalaryRange(posts.expected_salary) : 'NA'}
-                </p>
-                <p className="text-xs text-gray-600 dark:text-gray-400">LPA Expected</p>
+            {/* Personal Information */}
+            <div className="mb-6">
+              <div className="space-y-4">
+                {/* Gender - Format: Gender: Male */}
+                <div>
+                  <div className="flex items-baseline">
+                    <span className="font-medium text-gray-900 dark:text-white mr-2">Gender:</span>
+                    <span className="text-medium text-gray-700 dark:text-white">
+                      {posts.gender || 'Not specified'}
+                    </span>
+                  </div>
+                </div>
+                
+                {/* Location - Format: Location: City, State */}
+                <div>
+                  <div className="flex items-baseline">
+                    <span className="font-medium text-gray-900 dark:text-white mr-2">Location:</span>
+                    <span className="text-medium text-gray-700 dark:text-white">
+                      {posts.city && posts.state ? `${posts.city}, ${posts.state}` : 'Not specified'}
+                    </span>
+                  </div>
+                </div>
+                
+                {/* Contact Status - Format: Contact Status: Available/Hidden */}
+                <div>
+                  <div className="flex items-baseline">
+                    <span className="font-medium text-gray-900 dark:text-white mr-2">Contact Status:</span>
+                    <span className={`text-medium ${contactDetails.length > 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-700 dark:text-white'}`}>
+                      {contactDetails.length > 0 ? 'Contact details available' : 'Contact details hidden'}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-
-            <button 
-              className="w-full bg-white dark:bg-gray-800 border border-blue-500/50 dark:border-blue-400/50 text-[#075cab] dark:text-blue-400 hover:bg-[#075cab] dark:hover:bg-blue-600 hover:text-white dark:hover:text-white py-2 rounded-lg font-medium transition-colors duration-200 mb-3"
-              onClick={() => getContactDetails(posts.user_id)}
-            >
-              View Resume & Contact
-            </button>
-          
+            
+            {/* Action Buttons */}
+            <div className="space-y-3">
+              <button 
+                className="w-full bg-white dark:bg-gray-700 border border-blue-600 dark:border-blue-500 text-black hover:bg-blue-50 dark:hover:bg-blue-900/20 py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                onClick={() => getContactDetails(posts.user_id)}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                View Contact Details
+              </button>
+              
+              <button 
+                className="w-full bg-white dark:bg-gray-700 border border-blue-600 dark:border-blue-500 text-black hover:bg-blue-50 dark:hover:bg-blue-900/20 py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                onClick={() => {
+                  if (posts.resume_key) {
+                    handleResume(posts.resume_key);
+                  } else if (contactDetails.target_user_resume_key) {
+                    handleResume(contactDetails.target_user_resume_key);
+                  }
+                }}
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                View Resume
+              </button>
+            </div>
           </div>
         </div>
-
-        {/* Skills Card */}
-        {posts.expert_in && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-            <h3 className="font-bold text-gray-900 dark:text-white mb-4 text-lg">Expertise & Skills</h3>
-            <div className="flex flex-wrap gap-2">
-              {posts.expert_in.split(',').map((skill, index) => (
-                <span key={index} className="bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 px-3 py-1 rounded-full text-sm transition-colors duration-300">
-                  {skill.trim()}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Languages Card */}
-        {posts.languages && (
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-            <h3 className="font-bold text-gray-900 dark:text-white mb-4 text-lg">Languages Known</h3>
-            <div className="flex flex-wrap gap-2">
-              {posts.languages.split(',').map((lang, index) => (
-                <span key={index} className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300 px-3 py-1 rounded-full text-sm transition-colors duration-300">
-                  {lang.trim()}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Right Column - Details Cards */}
-      <div className="lg:col-span-2 space-y-6">
         
-        {/* Personal Information Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-          <h3 className="font-bold text-gray-900 dark:text-white mb-4 text-lg flex items-center gap-2">
-            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            Personal Information
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InfoField label="Gender" value={posts.gender} />
-            <InfoField label="City" value={posts.city} />
-            <InfoField label="State" value={posts.state} />
-            <InfoField label="Preferred Cities" value={posts.preferred_cities} />
+        {/* Right Section - 70% (Details) */}
+        <div className="lg:w-[70%]">
+  <div className="p-6">
+    {/* Preferred Cities */}
+    <div className="mb-4">
+      <div className="bg-gray-50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">Preferred Cities</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
           </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.preferred_cities || 'Not specified'}
+          </span>
         </div>
-
-        {/* Education Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-          <h3 className="font-bold text-gray-900 dark:text-white mb-4 text-lg flex items-center gap-2">
-            <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-            </svg>
-            Education & Qualifications
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InfoField label="College" value={posts.college} />
-            <InfoField label="Qualification" value={posts.education_qualifications} />
-          </div>
-        </div>
-
-        {/* Career Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-          <h3 className="font-bold text-gray-900 dark:text-white mb-4 text-lg flex items-center gap-2">
-            <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            Career Information
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InfoField label="Work Experience" value={posts.work_experience} highlight />
-            <InfoField label="Domain Strength" value={posts.domain_strength} />
-            <InfoField label="Industry Type" value={posts.industry_type} />
-            <InfoField label="Expected Salary" value={posts.expected_salary} highlight />
-          </div>
-        </div>
-
-        {/* Action Buttons Card */}
-  
       </div>
     </div>
-  </div>
-
-{/* Image Preview Modal */}
-{showImageModal && (
-  <div className="fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center p-4 z-50">
-    <div className="relative max-w-4xl max-h-full">
-      {/* Close Icon - Top Right */}
-  <button 
-  onClick={() => setShowImageModal(false)}
-  className="absolute -top-4 -right-4 text-black dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200 p-3 bg-white dark:bg-gray-800 bg-opacity-100 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 z-10 shadow-lg"
->
-  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-  </svg>
-</button>
-      
-      {/* Rest of the content remains same */}
-      {imageUrl ? (
-        <img 
-          src={imageUrl} 
-          alt={`${posts.first_name} ${posts.last_name}`}
-          className="max-w-full max-h-[90vh] object-contain rounded-lg"
-        />
-      ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center transition-colors duration-300">
-          <div className="w-32 h-32 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl font-bold text-gray-500 dark:text-gray-400">
-              {posts.first_name?.charAt(0)}{posts.last_name?.charAt(0)}
+    
+    {/* College/University */}
+    <div className="mb-4">
+      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">College/University</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
+          </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.college || 'Not specified'}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    {/* Qualification */}
+    <div className="mb-4">
+      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">Qualification</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
+          </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.education_qualifications || 'Not specified'}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    {/* Work Experience */}
+    <div className="mb-4">
+      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">Work Experience</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
+          </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.work_experience || 'Not specified'}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    {/* Domain Strength */}
+    <div className="mb-4">
+      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">Domain Strength</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
+          </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.domain_strength || 'Not specified'}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    {/* Industry Type */}
+    <div className="mb-4">
+      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">Industry Type</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
+          </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.industry_type || 'Not specified'}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    {/* Expected Salary */}
+    <div className="mb-4">
+      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+        <div className="grid grid-cols-12 gap-2 items-baseline">
+          <div className="col-span-3 flex justify-between items-baseline">
+            <span className="font-medium text-gray-900 dark:text-white">Expected Salary</span>
+            <span className="font-medium text-gray-900 dark:text-white">:</span>
+          </div>
+          <span className="text-medium text-gray-500 dark:text-white col-span-8">
+            {posts.expected_salary || 'Not specified'}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    {/* Skills Section */}
+    {posts.expert_in && (
+      <div className="mb-4">
+        <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+          <div className="grid grid-cols-12 gap-2 items-baseline">
+            <div className="col-span-3 flex justify-between items-baseline">
+              <span className="font-medium text-gray-900 dark:text-white">Expertise & Skills</span>
+              <span className="font-medium text-gray-900 dark:text-white">:</span>
+            </div>
+            <span className="text-medium text-gray-500 dark:text-white col-span-8">
+              {posts.expert_in || 'Not specified'}
             </span>
           </div>
-          <p className="text-gray-600 dark:text-gray-400">No image available</p>
         </div>
-      )}
-      
-      <div className="text-center mt-4">
-        <p className="text-white text-lg font-semibold">
-          {posts.first_name} {posts.last_name}
-        </p>
-        <p className="text-gray-300">{posts?.user_category}</p>
+      </div>
+    )}
+    
+    {/* Languages Section */}
+    {posts.languages && (
+      <div className="mb-4">
+        <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+          <div className="grid grid-cols-12 gap-2 items-baseline">
+            <div className="col-span-3 flex justify-between items-baseline">
+              <span className="font-medium text-gray-900 dark:text-white">Languages Known</span>
+              <span className="font-medium text-gray-900 dark:text-white">:</span>
+            </div>
+            <span className="text-medium text-gray-500 dark:text-white col-span-8">
+              {posts.languages || 'Not specified'}
+            </span>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
       </div>
     </div>
   </div>
-)}
+
+  {/* Image Preview Modal */}
+  {showImageModal && (
+    <div className="fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center p-4 z-50">
+      <div className="relative max-w-4xl max-h-full">
+        <button 
+          onClick={() => setShowImageModal(false)}
+          className="absolute -top-4 -right-4 text-black dark:text-white hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200 p-3 bg-white dark:bg-gray-800 bg-opacity-100 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 z-10 shadow-lg"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        
+        {imageUrl ? (
+          <img 
+            src={imageUrl} 
+            alt={`${posts.first_name} ${posts.last_name}`}
+            className="max-w-full max-h-[90vh] object-contain rounded-lg"
+          />
+        ) : (
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-8 text-center transition-colors duration-300">
+            <div className="w-32 h-32 bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-4xl font-bold text-gray-500 dark:text-gray-400">
+                {posts.first_name?.charAt(0)}{posts.last_name?.charAt(0)}
+              </span>
+            </div>
+            <p className="text-gray-600 dark:text-gray-400">No image available</p>
+          </div>
+        )}
+        
+        <div className="text-center mt-4">
+          <p className="text-white text-lg font-semibold">
+            {posts.first_name} {posts.last_name}
+          </p>
+          <p className="text-gray-300">{posts?.user_category}</p>
+        </div>
+      </div>
+    </div>
+  )}
 
   {/* Contact Modal */}
   {openDiv && (

@@ -53,90 +53,90 @@ const JobList = () => {
 
   const navigateToDetails = (post_id) => {
 
-        if (user_type) {
-            if (user_type === 'users') {
-                return router.push(`/user-dashboard/jobs/${post_id}`)
-            } else if (user_type === 'company') {
-                return router.push(`/company-dashboard/jobs/${post_id}`)
-            } else {
-                return router.push(`/admin-dashboard/jobs/${post_id}`)
-            }
-        }
-        return router.push('/login');
-    };
+    if (user_type) {
+      if (user_type === 'users') {
+        return router.push(`/user-dashboard/jobs/${post_id}`)
+      } else if (user_type === 'company') {
+        return router.push(`/company-dashboard/jobs/${post_id}`)
+      } else {
+        return router.push(`/admin-dashboard/jobs/${post_id}`)
+      }
+    }
+    return router.push('/login');
+  };
 
 
 
 
-      const navigateToCompanyDetails = (company_id) => {
-         sessionStorage.setItem("jobList", JSON.stringify(jobs));
+  const navigateToCompanyDetails = (company_id) => {
+    sessionStorage.setItem("jobList", JSON.stringify(jobs));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("jobListScroll", window.scrollY);
     sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
 
-        if (user_type) {
-            if (user_type === 'users') {
-                return router.push(`/user-dashboard/company/${company_id}`)
-            } else if (user_type === 'company') {
-                return router.push(`/company-dashboard/company/${company_id}`)
-            } else {
-                return router.push(`/admin-dashboard/company/${company_id}`)
-            }
-        }
-        return router.push('/login');
-    };
-
-
-const fetchJobs = async (reset = false, query = "") => {
-  if (!reset && !lastEvaluatedKey) return;
-
-  reset ? setLoading(true) : setIsFetchingMore(true);
-  
-  try {
-    const trimmedQuery = query.trim();
-    const isSearch = trimmedQuery.length > 0;
-    let params = {};
-    let endpoint = "";
-
-    if (isSearch) {
-      params = { searchQuery: trimmedQuery, command: "searchJobPosts" };
-      endpoint = "/searchJobPosts";
-    } else {
-      params = {
-        command: "getAllJobPosts",
-        limit: 20,
-        lastEvaluatedKey: reset ? null : lastEvaluatedKey,
-      };
-      endpoint = "/getAllJobPosts";
+    if (user_type) {
+      if (user_type === 'users') {
+        return router.push(`/user-dashboard/company/${company_id}`)
+      } else if (user_type === 'company') {
+        return router.push(`/company-dashboard/company/${company_id}`)
+      } else {
+        return router.push(`/admin-dashboard/company/${company_id}`)
+      }
     }
+    return router.push('/login');
+  };
 
-    if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
 
-    const response = await apiClient.post(endpoint, params);
+  const fetchJobs = async (reset = false, query = "") => {
+    if (!reset && !lastEvaluatedKey) return;
 
-    if (response.data.status === "success") {
-      const fetchedJobs = response.data.response || [];
-      const nextKey = response.data.lastEvaluatedKey || null;
-      const updatedJobs = reset ? fetchedJobs : [...jobs, ...fetchedJobs];
+    reset ? setLoading(true) : setIsFetchingMore(true);
 
-      setJobs(updatedJobs);
-      setLastEvaluatedKey(nextKey);
-      setIsFetchingMoreContext(!!nextKey); // only true if more data exists
+    try {
+      const trimmedQuery = query.trim();
+      const isSearch = trimmedQuery.length > 0;
+      let params = {};
+      let endpoint = "";
 
-      if (reset) setResultCount(response.data.count || fetchedJobs.length);
-      fetchJobImages(updatedJobs);
-    } else if (response.data.status === "error" && reset) {
-      setJobs([]);
-      setResultCount(0);
-      setIsFetchingMoreContext(false); // no data, hide footer
+      if (isSearch) {
+        params = { searchQuery: trimmedQuery, command: "searchJobPosts" };
+        endpoint = "/searchJobPosts";
+      } else {
+        params = {
+          command: "getAllJobPosts",
+          limit: 20,
+          lastEvaluatedKey: reset ? null : lastEvaluatedKey,
+        };
+        endpoint = "/getAllJobPosts";
+      }
+
+      if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
+
+      const response = await apiClient.post(endpoint, params);
+
+      if (response.data.status === "success") {
+        const fetchedJobs = response.data.response || [];
+        const nextKey = response.data.lastEvaluatedKey || null;
+        const updatedJobs = reset ? fetchedJobs : [...jobs, ...fetchedJobs];
+
+        setJobs(updatedJobs);
+        setLastEvaluatedKey(nextKey);
+        setIsFetchingMoreContext(!!nextKey); // only true if more data exists
+
+        if (reset) setResultCount(response.data.count || fetchedJobs.length);
+        fetchJobImages(updatedJobs);
+      } else if (response.data.status === "error" && reset) {
+        setJobs([]);
+        setResultCount(0);
+        setIsFetchingMoreContext(false); // no data, hide footer
+      }
+    } catch (error) {
+      console.error("Error fetching jobs:", error);
+    } finally {
+      reset ? setLoading(false) : setIsFetchingMore(false);
+      // Do NOT reset context here! Otherwise footer disappears
     }
-  } catch (error) {
-    console.error("Error fetching jobs:", error);
-  } finally {
-    reset ? setLoading(false) : setIsFetchingMore(false);
-    // Do NOT reset context here! Otherwise footer disappears
-  }
-};
+  };
 
   // Fetch job images
   const fetchJobImages = async (jobsList) => {
@@ -220,39 +220,43 @@ const fetchJobs = async (reset = false, query = "") => {
     }
   };
 
-const navigateToContact = () => {
+  const navigateToContact = () => {
     router.push('/company-dashboard/content/contact');
   }
 
-useEffect(() => {
-  const handleFocus = () => {
-    sessionStorage.removeItem("jobList"); // clear cached list
-    fetchJobs(true); // fetch fresh jobs from API
-  };
+  useEffect(() => {
+    const handleFocus = () => {
+      sessionStorage.removeItem("jobList"); // clear cached list
+      fetchJobs(true); // fetch fresh jobs from API
+    };
 
-  window.addEventListener("focus", handleFocus);
-  return () => window.removeEventListener("focus", handleFocus);
-}, []);
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, []);
 
-    const handleEditPress = (post) => {
-         sessionStorage.setItem("jobList", JSON.stringify(jobs));
+  const handleEditPress = (post) => {
+    sessionStorage.setItem("jobList", JSON.stringify(jobs));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("jobListScroll", window.scrollY);
     sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
 
-        if (user_type) {
-            if (user_type === 'company') {
-                return router.push(`/company-dashboard/jobs/edit/?post=${encodeURIComponent(JSON.stringify(post))}`);
-            } else if (user_type === 'BME_ADMIN') {
-                return router.push(`/admin-dashboard/jobs/edit/?post=${encodeURIComponent(JSON.stringify(post))}`);
-            }
-        }
-        return router.push(`/`);
+    if (user_type) {
+      if (user_type === 'company') {
+        return router.push(`/company-dashboard/jobs/edit/?post=${encodeURIComponent(JSON.stringify(post))}`);
+      } else if (user_type === 'BME_ADMIN') {
+        return router.push(`/admin-dashboard/jobs/edit/?post=${encodeURIComponent(JSON.stringify(post))}`);
+      }
+    }
+    return router.push(`/`);
 
-    };
+  };
   useEffect(() => {
     fetchAppliedJobs();
   }, [jobs]);
+
+  const navigateToCreateProfile = () => {
+    router.push('/user-dashboard/profile/job-profile/create');
+  };
 
   const applyForJob = async (job) => {
     if (!user) return toast.error("Please log in to apply for the job.");
@@ -268,7 +272,17 @@ useEffect(() => {
         setAppliedJobs((prev) => [...prev, job.post_id]);
         toast.success("Job application successful");
       } else {
-        toast.error(res.data.errorMessage || "Failed to apply for job");
+        toast.error(
+          <div className="flex items-start justify-start flex-col space-y-3">
+            <span>{res.data.errorMessage}</span>
+            <button
+              onClick={navigateToCreateProfile}
+              className="custom-btn"
+            >
+              Create Job Profile
+            </button>
+          </div>
+        );
       }
     } catch (error) {
       toast.error("An error occurred while applying for the job.");
@@ -389,16 +403,16 @@ useEffect(() => {
 
       {loading && <Loader />}
 
-        {user_type !== "BME_ADMIN" && searchQuery && !loading && (
+      {user_type !== "BME_ADMIN" && searchQuery && !loading && (
         <p className="mb-4 text-text_grey">
           {resultCount > 0 ? `${resultCount} jobs found` : "No jobs found"}
         </p>
       )}
-      
 
 
-           {user_type === "BME_ADMIN" && !loading && (
-     <p className="mb-4 text-text_grey">
+
+      {user_type === "BME_ADMIN" && !loading && (
+        <p className="mb-4 text-text_grey">
           {resultCount > 0 ? `${resultCount} jobs found` : "No jobs found"}
         </p>
       )}
@@ -409,7 +423,7 @@ useEffect(() => {
             <div
               key={job.post_id}
               className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] min-h-[400px] cursor-pointer"
-         onClick={() => navigateToJobDetails(job.post_id)}
+              onClick={() => navigateToJobDetails(job.post_id)}
             >
               <div className="flex justify-center items-center">
                 <UserProfileImage
@@ -470,23 +484,23 @@ useEffect(() => {
 
                 {user_type === "BME_ADMIN" && (
                   <div className="flex justify-start space-x-3 mt-3">
-              <button
-  onClick={(e) => {
-    e.stopPropagation();
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
 
-    // Save current state
-    sessionStorage.setItem("jobList", JSON.stringify(jobs));
-    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-    sessionStorage.setItem("jobListScroll", window.scrollY);
-    sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
+                        // Save current state
+                        sessionStorage.setItem("jobList", JSON.stringify(jobs));
+                        sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+                        sessionStorage.setItem("jobListScroll", window.scrollY);
+                        sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
 
-    // Navigate to the applications page
-    router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
-  }}
-  className="custom-btn"
->
-  All applications
-</button>
+                        // Navigate to the applications page
+                        router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
+                      }}
+                      className="custom-btn"
+                    >
+                      All applications
+                    </button>
 
                     <button
                       className="custom-btn"
@@ -514,7 +528,7 @@ useEffect(() => {
 
                 {user_type !== "BME_ADMIN" && (
                   <div className="flex justify-start space-x-3 mt-3">
-                    <button className="custom-btn"      onClick={()=>{navigateToJobDetails(job.post_id)}}>
+                    <button className="custom-btn" onClick={() => { navigateToJobDetails(job.post_id) }}>
                       View More
                     </button>
 
@@ -563,27 +577,27 @@ useEffect(() => {
         </div>
       ) : (
 
-                !loading && !searchQuery && <p className="text-text_grey">No jobs found</p>
+        !loading && !searchQuery && <p className="text-text_grey">No jobs found</p>
       )}
 
 
 
 
 
-      
-{showScrollTop && (
-  <button
-    onClick={handleScrollButton}
-    className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
+
+      {showScrollTop && (
+        <button
+          onClick={handleScrollButton}
+          className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
                bottom-16 right-4 md:bottom-6 md:right-4"
-    title="Scroll to Top"
-  >
-    <FaArrowUp />
-  </button>
-)}
+          title="Scroll to Top"
+        >
+          <FaArrowUp />
+        </button>
+      )}
 
 
-    
+
 
       <CustomToastContainer />
     </div>

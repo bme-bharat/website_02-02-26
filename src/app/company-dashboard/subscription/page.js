@@ -58,19 +58,19 @@ const CompanySubscription = () => {
   const packages = [
     {
       name: 'Basic',
-      price: 'Rs. 499',
-      amount: 499,
+      price: 'Rs. 699',
+      amount: 699,
       validity: '30',
       features: [true, true, true, true, true, true, true, true, true],
     },
     {
       name: 'Premium',
-      price: '5489',
-      amount: 5489,
+      price: '7689',
+      amount: 7689,
       validity: '365',
       features: [true, true, true, true, true, true, true, true, true],
-      originalPrice: '49988',
-      savings: '499',
+      originalPrice: '8388',
+      savings: '699',
       offerText: 'Get 1 Month FREE!'
     }
   ];
@@ -260,10 +260,10 @@ const CompanySubscription = () => {
 
             <div className="bg-blue-50 rounded-xl p-4 my-4 w-full text-center">
               <p className="text-gray-500 line-through">
-                ₹499 x 12 = ₹5988
+                ₹699 x 12 = ₹8388
               </p>
               <p className="text-xl font-bold text-green-700 mt-1">
-                ₹5489 <span className="text-sm font-medium text-green-600">(Save ₹499)</span>
+                ₹7689 <span className="text-sm font-medium text-green-600">(Save ₹699)</span>
               </p>
             </div>
 
@@ -279,7 +279,7 @@ const CompanySubscription = () => {
                 onClick={proceedWithYearly}
                 className="bg-bme_blue text-wh text-white font-semibold py-3 px-4 rounded-lg"
               >
-                Get Yearly Plan (₹5489)
+                Get Yearly Plan (₹7689)
               </button>
               <button
                 onClick={proceedWithMonthly}
@@ -304,7 +304,7 @@ const CompanySubscription = () => {
 
     <div className="px-6 py-4 border-b border-blue-200">
       <div className="text-center mt-4 md:mt-0">
-        <span className="text-[42px] text-bme_blue font-[Calibri]">₹ 59</span>
+        <span className="text-[42px] text-bme_blue font-[Calibri]">₹ 699</span>
       </div>
     </div>
 

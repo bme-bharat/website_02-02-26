@@ -12,6 +12,7 @@ import { FetchMoreContext } from "@/app/context/FetchMoreContext";
 import LoaderButton from "@/app/components/LoaderButton";
 import SearchComponent from "@/app/utils/searchComponent";
 import { RenderPostItem } from "@/app/components/Forum/RenderPostItems";
+import { v4 as uuidv4 } from 'uuid';
 
 
 import axios from 'axios';
@@ -419,7 +420,7 @@ const fetchPosts = useCallback(async (initialLoad = false) => {
 
         if (isVideo) {
             setUploading(true);
-            const uuid = crypto.randomUUID();
+            const uuid = uuidv4();
 
             const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {
@@ -1102,7 +1103,8 @@ const handleEditForum = async (item) => {
     const mediaProperties = await getMediaProperties(uploadFile);
     if (isVideo) {
       setIsUploading(true);
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
+      console.log("UUID",uuid)
 
       const videoFileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {
@@ -1123,6 +1125,7 @@ const handleEditForum = async (item) => {
           // uploading video to s3 (video uploaded)
           const putResponse = await axios.put(videoUrl, uploadFile, {
             headers: { "Content-Type": uploadFileType },
+            timeout: 300000,
           });
 
           if (putResponse.status === 200) {
@@ -1159,6 +1162,7 @@ const handleEditForum = async (item) => {
           toast.error(res.data.errorMessage);
         }
       } catch (error) {
+        console.error("Video S3 Upload Failure Details:", error);
         toast.error("An error occurred during file upload.");
       } finally {
         setIsUploading(false);
@@ -1375,17 +1379,7 @@ const handleEditSubmission = async (event) => {
               onClick={() => setChoice('latest')}
               className={`flex w-full items-center justify-center custom-btn text-center ${choice === "latest" ? "bg-bme_blue text-white hover:bg-bme_blue font-bold hover:text-white" : "bg-bme_white"}`}
             >
-              Posts
-            </button>
-          </div>
-
-
-          <div className="w-full">
-            <button
-              onClick={() => setChoice('mypost')}
-              className={`flex w-full items-center justify-center custom-btn text-center ${choice === "mypost" ? "bg-bme_blue text-white font-bold hover:bg-bme_blue hover:text-white" : "bg-bme_white"}`}
-            >
-              My posts
+              All posts
             </button>
           </div>
 

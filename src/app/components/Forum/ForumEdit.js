@@ -13,6 +13,7 @@ import { FaCloudUploadAlt, FaTimes, FaTrash } from 'react-icons/fa';
 import { FiImage, FiVideo } from 'react-icons/fi';
 import RichTextEditor from '@/app/components/textEditor/RichTextEditor';
 import Loader from '@/app/components/Loader';
+import { v4 as uuidv4 } from 'uuid';
 
 const ForumEdit = () => {
   
@@ -311,7 +312,7 @@ const ForumEdit = () => {
     const mediaDimensions = await getMediaDimensions(uploadFile);
     if (isVideo) {
       setUploading(true);
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
 
       const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {

@@ -90,6 +90,45 @@ const handleClear = () => {
     </div>
   );
 };
+
+// --- ADD THIS COMPONENT BEFORE PromotionalSlider ---
+
+const MediaRenderer = ({ url, title, onError, onLoad }) => {
+    if (!url) return null;
+
+    // Simple check for common video extensions
+    const isVideo = /\.(mp4|webm|ogg)$/i.test(url.split('?')[0]); 
+
+    if (isVideo) {
+        // Render video tag for video files
+        return (
+            <video
+                src={url}
+                alt={title}
+                className="w-full h-full object-cover" 
+                autoPlay
+                loop
+                muted
+                playsInline
+                onError={onError}
+            />
+        );
+    }
+
+    // Default to image tag for all other files (including images)
+    return (
+        <img
+            src={url}
+            alt={title}
+            className="w-full h-full object-cover" 
+            onError={onError}
+            onLoad={onLoad}
+        />
+    );
+};
+
+// --- END OF NEW COMPONENT ---
+
 const PromotionalSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -255,13 +294,12 @@ const PromotionalSlider = () => {
           >
             {/* Background Image */}
             <div className="absolute inset-0">
-              <img
-                src={getImageUrl(banner)}
-                alt={banner.title}
-                className="w-full h-full object-cover"
-                onError={() => handleImageError(banner.id)}
-                onLoad={() => handleImageLoad(banner.id)}
-              />
+            <MediaRenderer 
+            src={getImageUrl(banner)}
+            alt={banner.title}
+            onError={() => handleImageError(banner.id)} 
+            onLoad={() => handleImageLoad(banner.id)} 
+            />
             </div>
             
             {/* Text Content - Hidden on mobile, shown on desktop */}

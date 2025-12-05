@@ -125,7 +125,7 @@ const ProfileType = () => {
           </button>
         </div>
         <p className="mt-4 mb-2 justify-center text-center">
-          Already have an account?<a href="/login" className='text-blue-500 no-underline'> Login </a>
+          Already have an account?<a href="/login" className='text-blue-500 no-underline'> Sign-in </a>
         </p>
       </div>
       <CustomToastContainer />

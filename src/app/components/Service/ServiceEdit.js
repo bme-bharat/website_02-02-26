@@ -13,6 +13,7 @@ import compressImage from '@/app/components/ImageCompressor';
 import { product_category } from '@/app/constants/Data';
 import { BiSolidVideos } from 'react-icons/bi';
 import { ImCross } from 'react-icons/im';
+import { v4 as uuidv4 } from 'uuid';
 
 const ServiceEdit = () => {
     const { user } = useContext(AuthContext);
@@ -266,7 +267,7 @@ const ServiceEdit = () => {
         }
         setUploading(true);
         if (isVideo) {
-            const uuid = crypto.randomUUID();
+            const uuid = uuidv4();
 
             const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {

@@ -102,10 +102,10 @@ const CompanyMyPostedJobs = () => {
   };
 
   if (posts?.length === 0) {
-    return <div className="flex min-h-screen flex-col items-center py-5 bg-bme_white">
+    return <div className="flex min-h-screen flex-col items-center py-8 bg-bme_white">
 
       {loading && (<Loader />)}
-      <p className="text-center text-h1 mt-32 mb-2">No job has been posted yet.</p>
+      <p className="text-center text-h1 mt-48 mb-2">No job has been posted yet.</p>
       <button
         onClick={navigateTojobpost}
         className="custom-btn bg-bme_white"

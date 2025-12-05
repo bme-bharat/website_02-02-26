@@ -393,10 +393,11 @@ const Banners = () => {
         let finalFileType = fileType;
 
         try {
-            if (file) {
-                finalFile = await compressFile(file, fileType);
-                if (!finalFile) return;
+            if (file && fileType.startsWith("image/")) {
+                // finalFile = await compressFile(file, fileType);
+                // if (!finalFile) return;
                 finalFileType = finalFile.type;
+                finalFile = file;
             }
 
             const uploadedFileKey = await handleUploadFile(finalFile, finalFileType);
@@ -489,8 +490,11 @@ const Banners = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {Object.keys(bannerImages).map((fileKey) => {
                                 const banner = bannerImages[fileKey];
-                                const isImage = banner.url.endsWith('.webp') || banner.url.endsWith('.jpg') ||
-                                    banner.url.endsWith('.png') || banner.url.endsWith('.jpeg');
+                                const isVideo = banner.fileKey.toLowerCase().endsWith('.mp4') || 
+                                                banner.fileKey.toLowerCase().endsWith('.mov') ||
+                                                banner.fileKey.toLowerCase().endsWith('.webm'); 
+
+                                const isImage = !isVideo;
                                 return (
                                     <div key={fileKey} className="relative group rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
                                         {/* Media Display */}
@@ -515,13 +519,13 @@ const Banners = () => {
                                             {/* Admin Actions */}
                                             {user.user_type === 'BME_ADMIN' && (
                                                 <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex space-x-2">
-                                                    <button
+                                                    {/* <button
                                                         onClick={() => handleEditBanner(fileKey)}
                                                         className="p-2 bg-blue-500 rounded-full text-white shadow-md hover:bg-blue-600 transition-colors"
                                                         title="Edit banner"
                                                     >
                                                         <RiEdit2Line className="w-5 h-5" />
-                                                    </button>
+                                                    </button> */}
                                                     <button
                                                         onClick={() => deleteBannerImage(fileKey)}
                                                         className="p-2 bg-red-500 rounded-full text-white shadow-md hover:bg-red-600 transition-colors"

@@ -119,6 +119,7 @@ const PromotionalSlider = () => {
             const transformedBanners = await Promise.all(
               bannerData.files.map(async (file, index) => {
                 try {
+                  const isVideo = /\.(mp4|webm|ogg)$/i.test(file.fileKey); // Check for common video extensions
                   const signedUrlResponse = await apiClient.post(
                     process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
                     {
@@ -136,7 +137,8 @@ const PromotionalSlider = () => {
                     fallbackImage: "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
                     cta: file.category || "Learn More",
                     targetUrl: file.redirect?.target_url || "#",
-                    fileKey: file.fileKey
+                    fileKey: file.fileKey,
+                    mediaType: isVideo ? 'video' : 'image'
                   };
                 } catch (error) {
                   console.error('Error getting signed URL for banner:', error);
@@ -148,7 +150,8 @@ const PromotionalSlider = () => {
                     fallbackImage: "https://placehold.co/800x400/3B82F6/FFFFFF?text=Banner+Image",
                     cta: file.category || "Learn More",
                     targetUrl: file.redirect?.target_url || "#",
-                    fileKey: file.fileKey
+                    fileKey: file.fileKey,
+                    mediaType: isVideo ? 'video' : 'image'
                   };
                 }
               })
@@ -256,19 +259,32 @@ const PromotionalSlider = () => {
           >
             {/* Background Image */}
             <div className="absolute inset-0">
-              <img
-                src={getImageUrl(banner)}
-                alt={banner.title}
-                className="w-full h-full object-cover"
-                onError={() => handleImageError(banner.id)}
-                onLoad={() => handleImageLoad(banner.id)}
-              />
+              {banner.mediaType === 'video' ? (
+                <video
+                  src={getImageUrl(banner)}
+                  alt={banner.title}
+                  className="w-full h-full object-cover"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  onError={() => handleImageError(banner.id)}
+                />
+              ) : (
+                <img
+                  src={getImageUrl(banner)}
+                  alt={banner.title}
+                  className="w-full h-full object-cover"
+                  onError={() => handleImageError(banner.id)}
+                  onLoad={() => handleImageLoad(banner.id)}
+                />
+              )}
             </div>
             
             {/* Text Content - Hidden on mobile, shown on desktop */}
             <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12">
               {/* Show text content only on medium screens and above */}
-              <div 
+              {/* <div 
                 className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 md:p-6 max-w-lg z-10 cursor-pointer hidden md:block"
                 onClick={() => handleBannerClick(banner)}
               >
@@ -281,10 +297,10 @@ const PromotionalSlider = () => {
                 <button className="bg-white text-gray-800 px-4 md:px-6 lg:px-8 py-2 md:py-3 rounded-xl font-bold text-sm md:text-base lg:text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
                   {banner.cta} →
                 </button>
-              </div>
+              </div> */}
               
               {/* Mobile overlay with minimal info */}
-              <div 
+              {/* <div 
                 className="md:hidden absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl p-4 z-10 cursor-pointer"
                 onClick={() => handleBannerClick(banner)}
               >
@@ -294,7 +310,7 @@ const PromotionalSlider = () => {
                 <button className="bg-white text-gray-800 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-gray-100 transition-colors w-full">
                   {banner.cta}
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
         ))}
@@ -320,7 +336,7 @@ const PromotionalSlider = () => {
       </button>
 
       {/* Indicators - Smaller on mobile */}
-      <div className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 md:space-x-3 z-20">
+      {/* <div className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 md:space-x-3 z-20">
         {banners.map((_, index) => (
           <button
             key={index}
@@ -332,15 +348,15 @@ const PromotionalSlider = () => {
             }`}
           />
         ))}
-      </div>
+      </div> */}
 
       {/* Progress Bar */}
-      <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
+      {/* <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
         <div 
           className="h-full bg-white transition-all duration-100 ease-linear"
           style={{ width: `${progress}%` }}
         />
-      </div>
+      </div> */}
     </div>
   );
 };
@@ -760,7 +776,8 @@ return (
               {filteredServices.map((service) => ( 
                 <div
                   key={service.service_id} 
-                  className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] flex flex-col"
+                  onClick={() => navigateToServiceDetails(service.service_id)}
+                  className="p-4 bg-bme_white bme-card-border rounded-lg cursor-pointer shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] flex flex-col"
                 >
                   {/* Image */}
                   <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-white-100 rounded">
@@ -770,7 +787,8 @@ return (
                       <img
                         src={serviceImageUrls[service.service_id]} 
                         alt={service.title}
-                        className="w-full h-48 object-contain"
+                        className="w-full h-48
+                         object-contain"
                       />
                     ) : (
                       <span className="text-white-400"></span>

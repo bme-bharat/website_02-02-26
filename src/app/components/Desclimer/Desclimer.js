@@ -3,7 +3,7 @@ import React from "react";
 const Disclaimer = () => {
     return (
         <div className="max-w-3xl mx-auto p-5 border   rounded-md my-6">
-            <h3 className=" font-semibold text-yellow-800 mb-3 flex items-center gap-2">
+            <h6 className=" font-semibold text-yellow-800 mb-3 flex items-center gap-2">
                 <svg
                     className="h-4 w-4 text-yellow-600"
                     xmlns="http://www.w3.org/2000/svg"
@@ -17,14 +17,14 @@ const Disclaimer = () => {
                     />
                 </svg>
                 Disclaimer
-            </h3>
+            </h6>
             <ul className="text- space-y-2 list-disc pl-5">
-                <li className="text-sm text-text_grey">All transactions, negotiations, and communications between buyers and sellers are conducted independently without BME Bharat's involvement.</li>
-                <li className="text-sm text-text_grey">BME Bharat does not guarantee the quality, performance, authenticity, or availability of any products or services listed on the platform.</li>
-                <li className="text-sm text-text_grey">The platform is not responsible for any disputes related to product guarantee, warranty, delivery, returns, or servicing.</li>
-                <li className="text-sm text-text_grey">Users are advised to verify all company details, certifications, and product claims before making any purchase or entering into agreements.</li>
-                <li className="text-sm text-text_grey">BME Bharat does not endorse or certify any of the listed companies or their offerings unless explicitly stated.</li>
-                <li className="text-sm text-text_grey">By using the platform, users agree that BME Bharat shall be held harmless in case of any disagreements, misunderstandings, or damages arising from user interactions.</li>
+                <li className="text-xs text-text_grey">All transactions, negotiations, and communications between buyers and sellers are conducted independently without BME Bharat's involvement.</li>
+                <li className="text-xs text-text_grey">BME Bharat does not guarantee the quality, performance, authenticity, or availability of any products or services listed on the platform.</li>
+                <li className="text-xs text-text_grey">The platform is not responsible for any disputes related to product guarantee, warranty, delivery, returns, or servicing.</li>
+                <li className="text-xs text-text_grey">Users are advised to verify all company details, certifications, and product claims before making any purchase or entering into agreements.</li>
+                <li className="text-xs text-text_grey">BME Bharat does not endorse or certify any of the listed companies or their offerings unless explicitly stated.</li>
+                <li className="text-xs text-text_grey">By using the platform, users agree that BME Bharat shall be held harmless in case of any disagreements, misunderstandings, or damages arising from user interactions.</li>
             </ul>
 
         </div>

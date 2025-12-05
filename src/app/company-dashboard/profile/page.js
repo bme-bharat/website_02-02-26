@@ -1,23 +1,20 @@
 'use client'
-import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
-import { IoIosLogOut } from "react-icons/io";
+import React, { useContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { MdOutlineDelete } from "react-icons/md";
-import { GrPowerReset } from "react-icons/gr";
 import apiClient from "@/app/utils/apiClient";
 import Loader from "@/app/components/Loader";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/app/context/AuthContext";
 import { RiVerifiedBadgeFill } from "react-icons/ri";
-import ToggleThemeButton from "@/app/utils/ToggleThemeButton";
 import UserProfileImage from "@/app/components/UI/UserProfileImage";
-import { IoBriefcase, IoChatbubbles, IoPerson } from "react-icons/io5";
-import { HiShoppingBag } from "react-icons/hi2";
 import CompanyMyPostedJobs from "../jobs/my-jobs/[company_id]/CompanyMyPostedJobLists";
 import MyUserForumList from "@/app/components/Forum/MyForumList";
 import MyResourceList from "@/app/components/Resource/MyResourceList";
 import ServiceList from "../service/my-service-list/[company_id]/my_service_list";
+import MyproductList from "../product/my-product-list/[company_id]/my_product_list";
+import MyServiceEnquiryList from "../service/my-enquiry-list/[company_id]/my_enquiry_list";
+import ImageZoomModal from "@/app/utils/ImageZoomModal"; // Import the modal component
 
 const CompanyProfile = () => {
   const router = useRouter();
@@ -29,32 +26,11 @@ const CompanyProfile = () => {
   const [myProducts, setMyProducts] = useState([]);
   const [myServices, setMyServices] = useState([]);
   const companyId = user ? user.company_id : null;
-  const [selectedService, setSelectedService] = useState(null);
-  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState('');
-  const [zoomLevel, setZoomLevel] = useState(1);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
-  const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
-  const [activeSection, setActiveSection] = useState('dashboard');
-  useLayoutEffect(() => {
-    if (isModalOpen) {
-      // Save the current scroll position
-      const scrollY = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
-    } else {
-      // Restore the scroll position
-      const scrollY = document.body.style.top;
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      window.scrollTo(0, parseInt(scrollY || '0') * -1);
-    }
-  }, [isModalOpen]);
+  const [activeSection, setActiveSection] = useState('jobs');
+
   useEffect(() => {
     if (!user) {
       logout()
@@ -70,8 +46,6 @@ const CompanyProfile = () => {
     }
   }, [companyId]);
   
-
-
 
   const fetchProfile = async (companyId) => {
     setLoading(true);
@@ -154,7 +128,6 @@ const CompanyProfile = () => {
         command: "getProductsByCompanyId",
         company_id: company_id,
         limit: 40
-
       });
 
       const productData = res.data.response || [];
@@ -176,7 +149,6 @@ const CompanyProfile = () => {
         command: "getServicesByCompanyId",
         company_id: company_id,
         limit: 40
-
       });
 
       const serviceData = res.data.response || [];
@@ -193,7 +165,6 @@ const CompanyProfile = () => {
 
   const handleBrochure = async (brochureKey) => {
     setLoading(true)
-
     try {
       const response = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
         command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
@@ -209,79 +180,31 @@ const CompanyProfile = () => {
     }
   };
 
-  const confirmLogout = () => {
-    handleLogoutUserSession()
-    logout()
-  };
-
   const handleLogout = () => {
     const confirmLogout = window.confirm('Are you sure you want to logout?');
-
     if (confirmLogout) {
       logout()
     }
   };
 
-  const cancelLogout = () => {
-    setShowLogoutModal(false);
-  };
-
   const handleDelete = async () => {
     router.push('/company-dashboard/profile/delete_account')
-   
   };
 
-  // preview zoom in out starts here ✅
-
+  // Open modal function
   const openModal = (imageUrl, fileKey) => {
     if (!imageUrl || !fileKey) {
-      return
+      return;
     }
     setModalImage(imageUrl || '/assets/images/company-defaultImage.jpg');
     setModalOpen(true);
   };
 
+  // Close modal function
   const closeModal = () => {
     setModalOpen(false);
     setModalImage('');
-    setZoomLevel(1);
-    setImagePosition({ top: 0, left: 0 });
-    setIsDragging(false);
   };
-
-  const resetbtn = () => {
-    setZoomLevel(1);
-    setImagePosition({ top: 0, left: 0 });
-    setIsDragging(false)
-  }
-
-  const handleZoom = (increment) => {
-    setZoomLevel(prevZoom => Math.min(Math.max(prevZoom + increment, 1), 3));
-  };
-
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    setStartCoords({ x: e.clientX, y: e.clientY });
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging) {
-      const deltaX = e.clientX - startCoords.x;
-      const deltaY = e.clientY - startCoords.y;
-      setImagePosition(prevPosition => ({
-        top: prevPosition.top + deltaY,
-        left: prevPosition.left + deltaX,
-      }));
-      setStartCoords({ x: e.clientX, y: e.clientY });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  // preview zoom in out ends here ✅
-
 
   //handling default images
   const setDefaultImage = (fileKey) => {
@@ -292,12 +215,10 @@ const CompanyProfile = () => {
   };
 
   const navigateToProductDetails = (product_id) => {
-
     router.push(`/company-dashboard/product/${product_id}`);
   }
 
   const navigateToServiceDetails = (service_id) => {
-
     router.push(`/company-dashboard/service/${service_id}`);
   }
 
@@ -311,226 +232,256 @@ const CompanyProfile = () => {
   }
 
   if (loading) {
-    <Loader />
+    return <Loader />
   }
 
   return (
-<div className="flex justify-center bg-bme_white min-h-screen">
-  <div className="w-full bg-bme_white shadow-xl relative">
-    {loading && <Loader />}
+    <div className="flex justify-center bg-bme_white min-h-screen">
+      <div className="w-full bg-bme_white shadow-xl relative">
+        {loading && <Loader />}
 
-    {/* Theme Toggle */}
-    {/* <div className="absolute top-4 right-4">
-      <ToggleThemeButton />
-    </div> */}
-
-    {/* Main Container with Two Columns Split by Line */}
-    <div className="bg-bme_white">
-      <div className="flex flex-col md:flex-row">
-        {/* Left Column - 30% - Profile & Company Info */}
-        <div className="w-full md:w-[30%] p-5 border-r-0 md:border-r border-gray-300">
-          {/* Profile Header with Edit Button */}
-          <div className="flex items-start justify-between mb-6">
-            <div className="flex flex-col items-center flex-1" style={{position:"relative",left:"20px"}}>
-              <div
-              className="flex justify-center items-center pt-2 cursor-pointer mb-2"
-              onClick={() => openModal(imageUrl)}
-            >
-              <UserProfileImage
-                fileKey={companyData?.fileKey}
-                imageUrl={imageUrl}
-                name={companyData?.company_name}
-                size={120}
-                fontSize={40}
-              />
-            </div>
-              {companyData && (
-                <div className="text-center mt-3">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-text_grey">
-                    {companyData.company_name}
-                  </h2>
-                  <p className="text-sm text-text_grey mt-1">
-                    ({companyData.category || "Not Specified"})
-                  </p>
-                </div>
-              )}
-            </div>
-            
-            {/* Edit Profile Button - Top Right */}
-            <button 
-              onClick={handleEditCompanyProfile}
-              className="custom-btn text-xs " style={{position:"relative", bottom:"12px",fontSize:"14px"}}
-            >
-              Edit
-            </button>
-          </div>
-
-          {/* Company Info */}
-          {companyData && (
-            <div className="space-y-4">
-              <div className="space-y-3">
-                {[
-                  ["Email ID", companyData.company_email_id, companyData.is_email_verified],
-                  ["Company description", companyData.company_description],
-                  ["CIN / Business registration number", companyData.business_registration_number],
-                  ["Business phone no.", companyData.company_contact_number, true],
-                  ["Company address", `${companyData.company_located_city || "Not Specified"}, ${companyData.company_located_state || "Not Specified"}`]
-                ].map(([label, value, verified], idx) => (
-                  <div key={idx} className="flex flex-wrap items-start gap-2">
-                    <span className="font-semibold w-44 sm:w-48 shrink-0 text-sm">{label}</span>
-                    <span>:</span>
-                    <span className="flex-1 break-words flex items-center gap-1 text-sm">
-                      {value || "Not Specified"}
-                      {verified && <RiVerifiedBadgeFill className="text-green-500" />}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Brochure Button */}
-              {companyData?.brochureKey && (
-                <div className="flex justify-center mt-4">
-                  <button
-                    className="custom-btn px-5 py-2 text-sm hover:bg-bme_blue hover:text-white w-full"
-                    onClick={() => handleBrochure(companyData?.brochureKey)}
+        {/* Main Container with Two Columns Split by Line */}
+        <div className="bg-bme_white">
+          <div className="flex flex-col md:flex-row">
+            {/* Left Column - 30% - Profile & Company Info */}
+            <div className="w-full mb md:w-[30%] p-5 border-r-0 md:border-r border-gray-300">
+              {/* Profile Header with Edit Button */}
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex flex-col items-center flex-1" style={{position:"relative",left:"20px"}}>
+                  <div
+                    className="flex justify-center items-center pt-2 cursor-pointer mb-2"
+                    onClick={() => openModal(imageUrl,companyData?.fileKey)}
                   >
-                    View Catalogue
-                  </button>
+                    <UserProfileImage
+                      fileKey={companyData?.fileKey}
+                      imageUrl={imageUrl}
+                      name={companyData?.company_name}
+                      size={120}
+                      fontSize={40}
+                    />
+                  </div>
+                  {companyData && (
+                    <div className="text-center mt-3">
+                      <h2 className="text-xl sm:text-2xl font-semibold text-text_grey">
+                        {companyData.company_name}
+                      </h2>
+                      <p className="text-sm text-text_grey mt-1">
+                        ({companyData.category || "Not Specified"})
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {/* Delete Account and Sign Out Buttons */}
-              <div className="flex flex-col gap-3 mt-6 pt-4 border-t border-gray-300">
-                <button onClick={handleDelete} className="flex items-center justify-center custom-btn text-red-600 px-5 py-2 text-sm">
-                  <MdOutlineDelete className="mr-2" /> Delete account
-                </button>
-                <button onClick={handleLogout} className="flex items-center justify-center custom-btn text-red-600 px-5 py-2 text-sm">
-                  <IoIosLogOut className="mr-2" /> Sign Out
+                
+                {/* Edit Profile Button - Top Right */}
+                <button 
+                  onClick={handleEditCompanyProfile}
+                  className="custom-btn text-xs " style={{position:"relative", bottom:"12px",fontSize:"14px"}}
+                >
+                  Edit
                 </button>
               </div>
+
+              {/* Company Info */}
+              {companyData && (
+                <div className="space-y-4">
+                  <div className="space-y-3">
+                    {[
+                      ["Email ID", companyData.company_email_id, companyData.is_email_verified],
+                      ["Company description", companyData.company_description],
+                      ["CIN / Business registration number", companyData.business_registration_number],
+                      ["Business phone no.", companyData.company_contact_number, true],
+                      ["Company address", `${companyData.company_located_city || "Not Specified"}, ${companyData.company_located_state || "Not Specified"}`]
+                    ].map(([label, value, verified], idx) => (
+                      <div key={idx} className="flex flex-wrap items-start gap-2">
+                        <span className="font-semibold w-44 sm:w-48 shrink-0 text-sm">{label}</span>
+                        <span>:</span>
+                        <span className="flex-1 break-words flex items-center gap-1 text-sm">
+                          {value || "Not Specified"}
+                          {verified && <RiVerifiedBadgeFill className="text-green-500" />}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Brochure Button */}
+                  {companyData?.brochureKey && (
+                    <div className="flex justify-center mt-4">
+                      <button
+                        className="custom-btn px-5 py-2 text-sm hover:bg-bme_blue hover:text-white w-full"
+                        onClick={() => handleBrochure(companyData?.brochureKey)}
+                      >
+                        View Catalogue
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-          )}
+
+            {/* Right Column - 70% - Content Area with Bottom Navigation */}
+            <div className="w-full md:w-[70%]  flex flex-col">
+              <div className="bg-white flex-1">
+                {/* Compact Navigation Bar */}
+                <div className="px-6 ">
+                  <div className="flex flex-wrap items-center gap-8">
+                    <button
+                      onClick={() => setActiveSection('jobs')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'jobs' 
+                          ? 'text-blue-700' 
+                          : 'text-gray-600 hover:text-blue-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">My Jobs</span>
+                      {activeSection === 'jobs' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveSection('posts')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'posts' 
+                          ? 'text-green-700' 
+                          : 'text-gray-600 hover:text-green-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">My Posts</span>
+                      {activeSection === 'posts' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveSection('products')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'products' 
+                          ? 'text-purple-700' 
+                          : 'text-gray-600 hover:text-purple-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">My Products</span>
+                      {activeSection === 'products' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveSection('resources')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'resources' 
+                          ? 'text-purple-700' 
+                          : 'text-gray-600 hover:text-purple-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">My Resources</span>
+                      {activeSection === 'resources' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveSection('services')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'services' 
+                          ? 'text-orange-700' 
+                          : 'text-gray-600 hover:text-orange-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">My Services</span>
+                      {activeSection === 'services' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => setActiveSection('enquiries')}
+                      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
+                        activeSection === 'enquiries' 
+                          ? 'text-indigo-700' 
+                          : 'text-gray-600 hover:text-indigo-600'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">My Enquiries</span>
+                      {activeSection === 'enquiries' && (
+                        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-bme_blue rounded-full"></div>
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <hr className="border-b border-gray-150 " />
+
+                {/* Dynamic Content Area */}
+                <div className="min-h-[600px] ">
+                  {activeSection === 'dashboard' && (
+                    <div className="flex items-center justify-center min-h-96">
+                      <p className="text-text_grey text-lg">Welcome to Company Dashboard</p>
+                    </div>
+                  )}
+
+                  {activeSection === 'jobs' && (
+                    <div className="w-full">
+                      <CompanyMyPostedJobs />
+                    </div>
+                  )}
+
+                  {activeSection === 'posts' && (
+                    <div className="w-full">
+                      <MyUserForumList />
+                    </div>
+                  )}
+
+                  {activeSection === 'products' && (
+                    <div className="w-full">
+                      <MyproductList />
+                    </div>
+                  )}
+
+                  {activeSection === 'resources' && (
+                    <div className="w-full">
+                      <MyResourceList/>
+                    </div>
+                  )}
+
+                  {activeSection === 'services' && (
+                    <div className="w-full">
+                      <ServiceList />
+                    </div>
+                  )}
+
+                  {activeSection === 'enquiries' && (
+                    <div className="w-full">
+                      <MyServiceEnquiryList />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Back Button and Version */}
+              <div className="flex flex-col items-center gap-4 py-6">
+                <button onClick={() => router.back()} className="custom-btn px-5 py-2">Back</button>
+                <p
+                  onClick={() => router.push('/release-note')}
+                  className="text-sm text-bme_blue hover:underline cursor-pointer"
+                >
+                  version {process.env.NEXT_PUBLIC_VERSION}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-
-        {/* Right Column - 70% - Blank Space for Future Content */}
-        <div className="w-full md:w-[70%]">
-  <div className="bg-white">
-    {/* Compact Navigation Bar */}
-    <div className="px-6 ">
-  <div className="flex flex-wrap items-center gap-8">
-    <button
-      onClick={() => setActiveSection('jobs')}
-      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
-        activeSection === 'jobs' 
-          ? 'text-blue-700' 
-          : 'text-gray-600 hover:text-blue-600'
-      }`}
-    >
-      <span className="font-medium text-sm">My Jobs</span>
-      {activeSection === 'jobs' && (
-        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-full"></div>
-      )}
-    </button>
-
-    <button
-      onClick={() => setActiveSection('posts')}
-      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
-        activeSection === 'posts' 
-          ? 'text-green-700' 
-          : 'text-gray-600 hover:text-green-600'
-      }`}
-    >
-      <span className="font-medium text-sm">My Posts</span>
-      {activeSection === 'posts' && (
-        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-green-600 rounded-full"></div>
-      )}
-    </button>
-
-    <button
-      onClick={() => setActiveSection('resources')}
-      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
-        activeSection === 'resources' 
-          ? 'text-purple-700' 
-          : 'text-gray-600 hover:text-purple-600'
-      }`}
-    >
-      <span className="font-medium text-sm">My Resources</span>
-      {activeSection === 'resources' && (
-        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-purple-600 rounded-full"></div>
-      )}
-    </button>
-
-    <button
-      onClick={() => setActiveSection('services')}
-      className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${
-        activeSection === 'services' 
-          ? 'text-orange-700' 
-          : 'text-gray-600 hover:text-orange-600'
-      }`}
-    >
-      <span className="font-medium text-sm">My Services</span>
-      {activeSection === 'services' && (
-        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-orange-600 rounded-full"></div>
-      )}
-    </button>
-  </div>
-</div>
-    <hr className="border-b border-gray-150 " />
-
-
-    {/* Dynamic Content Area */}
-    <div className="min-h-[600px] ">
-      {activeSection === 'dashboard' && (
-        <div className="flex items-center justify-center min-h-96">
-          <p className="text-text_grey text-lg">Welcome to Company Dashboard</p>
-        </div>
-      )}
-
-      {activeSection === 'jobs' && (
-        <div className="w-full">
-          <CompanyMyPostedJobs />
-        </div>
-      )}
-
-      {activeSection === 'posts' && (
-        <div className="w-full">
-          <MyUserForumList />
-        </div>
-      )}
-
-      {activeSection === 'resources' && (
-        <div className="w-full">
-          <MyResourceList/>
-        </div>
-      )}
-
-      {activeSection === 'services' && (
-        <div className="w-full">
-          <ServiceList />
-        </div>
-      )}
-    </div>
-  </div>
-</div>
       </div>
+      
+      {/* Image Zoom Modal */}
+      <ImageZoomModal
+        imageUrl={modalImage}
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        defaultImage="/assets/images/company-defaultImage.jpg"
+      />
+      
+      <CustomToastContainer />
     </div>
-
-    {/* Back Button and Version */}
-    <div className="flex flex-col items-center gap-4 mt-8">
-      <button onClick={() => router.back()} className="custom-btn px-5 py-2">Back</button>
-      <p
-        onClick={() => router.push('/release-note')}
-        className="text-sm text-bme_blue hover:underline cursor-pointer"
-      >
-        version {process.env.NEXT_PUBLIC_VERSION}
-      </p>
-    </div>
-  </div>
-  <CustomToastContainer />
-</div>
-
-
-
   );
 };
 

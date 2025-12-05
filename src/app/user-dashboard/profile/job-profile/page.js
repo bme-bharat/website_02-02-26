@@ -8,6 +8,7 @@ import apiClient from '@/app/utils/apiClient';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import ImageZoomModal from '@/app/utils/ImageZoomModal'; // Import the modal component
 
 const JobProfile = () => {
   const [profile, setProfile] = useState(null);
@@ -19,6 +20,10 @@ const JobProfile = () => {
   const [imgurl, setImgUrl] = useState()
   const [fileKey, setfileKey] = useState()
   const [loading, setLoading] = useState(true);
+  
+  // Modal state
+  const [isModalOpen, setModalOpen] = useState(false);
+  const [modalImage, setModalImage] = useState('');
 
   useEffect(() => {
     if (typeof imgurl == "string") {
@@ -144,6 +149,27 @@ const JobProfile = () => {
     }
   };
 
+  // Open modal function
+  const openModal = (imageUrl, fileKey) => {
+    if (!imageUrl && !fileKey) {
+      // If no imageUrl or fileKey, use default image
+      const defaultImage = setDefaultImage(user_type, gender, fileKey);
+      setModalImage(defaultImage);
+      setModalOpen(true);
+      return;
+    }
+    
+    // Use provided imageUrl or fallback to default
+    setModalImage(imageUrl || setDefaultImage(user_type, gender, fileKey));
+    setModalOpen(true);
+  };
+
+  // Close modal function
+  const closeModal = () => {
+    setModalOpen(false);
+    setModalImage('');
+  };
+
   if (loading) {
     return <Loader />
   }
@@ -194,9 +220,12 @@ const JobProfile = () => {
         </div>
         
         <div className="flex flex-col md:flex-row items-center gap-6">
-          {/* Profile Image */}
+          {/* Profile Image - Now clickable */}
           <div className="relative group">
-            <div className="relative cursor-pointer transform transition-transform duration-300 group-hover:scale-105">
+            <div 
+              className="relative cursor-pointer transform transition-transform duration-300 group-hover:scale-105"
+              onClick={() => openModal(imgurl, profile.fileKey)}
+            >
               <UserProfileImage
                 fileKey={profile.fileKey}
                 imageUrl={imgurl}
@@ -299,6 +328,14 @@ const JobProfile = () => {
       </div>
     </div>
   </div>
+
+  {/* Image Zoom Modal */}
+  <ImageZoomModal
+    imageUrl={modalImage}
+    isOpen={isModalOpen}
+    onClose={closeModal}
+    defaultImage={setDefaultImage(user_type, gender, profile?.fileKey)}
+  />
 
   <CustomToastContainer />
 </div>

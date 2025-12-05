@@ -136,6 +136,8 @@ function Client_UserHomeLoginPage() {
               ref={videoRef}
               src="/assets/videos/introVideo01.mp4"
               autoPlay
+              playsInline
+              webkit-playsinline="true"
               loop
               muted
               onContextMenu={e => e.preventDefault()}

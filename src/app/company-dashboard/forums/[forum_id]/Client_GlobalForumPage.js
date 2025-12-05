@@ -16,6 +16,7 @@ import { FiImage, FiVideo } from 'react-icons/fi';
 import LoaderButton from '@/app/components/LoaderButton';
 import compressImage from '@/app/components/ImageCompressor';
 import axios from 'axios';
+import { v4 as uuidv4 } from 'uuid';
 
 const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_url, thumbnail_image_url }) => {
   const router = useRouter();
@@ -406,8 +407,7 @@ const [isLoading, setIsLoading] = useState(false);
 
         if (isVideo) {
             setUploading(true);
-            const uuid = crypto.randomUUID();
-
+            const uuid = uuidv4();
             const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {
                 // Step 1: Getting preSigned url for video
@@ -889,7 +889,7 @@ const handleEditForum = async (item) => {
     const mediaProperties = await getMediaProperties(uploadFile);
     if (isVideo) {
       setIsUploading(true);
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
 
       const videoFileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {

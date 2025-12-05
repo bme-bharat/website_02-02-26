@@ -130,12 +130,11 @@ function Client_UserHomeForumSection() {
             <span className="text-sm text-text_grey -mt-1">{item?.author_category}</span>
           </div>
 
-                <RichTextDisplay
-                content={
-                  item.forum_body
-                }
-                limit={25}
-              />
+                
+                <p className="text-sm text-text_grey line-clamp-1">
+                  {item.forum_body?.replace(/<[^>]+>/g, '') || ''}
+                </p>
+
           <div className="flex justify-start mb-4">
             <span className="font-bold w-20 shrink-0 text-sm text-text_grey">Posted on</span>
             <span className="text-sm text-text_grey">: {formattedPostedTime || "N/A"}</span>

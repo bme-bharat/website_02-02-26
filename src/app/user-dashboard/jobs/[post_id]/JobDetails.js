@@ -722,7 +722,7 @@ return (
     >
       {/* Image Container with fixed size */}
       <div 
-        className="relative border-2 border-gray-400 rounded-2xl shadow-2xl"
+        className="relative border-gray-400 rounded-2xl shadow-2xl"
         style={{
           width: '90vw',
           height: '80vh',
@@ -756,7 +756,7 @@ return (
         
         {/* Close button inside image container */}
         <button 
-          className="absolute top-4 right-4 w-12 h-12 bg-black bg-opacity-60 text-white rounded-full flex items-center justify-center hover:bg-opacity-80 transition-all duration-200 z-10 shadow-lg hover:scale-110" 
+          className="absolute top-4 right-4 w-12 h-12 bg-white rounded-full flex items-center justify-center hover:bg-opacity-80 transition-all duration-200 z-10 shadow-lg hover:scale-110" 
           onClick={closeModal}
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

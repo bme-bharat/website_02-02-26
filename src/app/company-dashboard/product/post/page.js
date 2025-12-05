@@ -13,6 +13,7 @@ import compressImage from '@/app/components/ImageCompressor';
 import { BiSolidVideos } from "react-icons/bi";
 import { after_sales_service, applications, certifications, operation_mode, power_supply, product_category, types } from '@/app/constants/Data';
 import { ImCross } from 'react-icons/im';
+import { v4 as uuidv4 } from 'uuid';
 
 const ProductPostScreen = () => {
   const { user } = useContext(AuthContext);
@@ -203,7 +204,7 @@ const ProductPostScreen = () => {
     }
     setUploading(true);
     if (isVideo) {
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
 
       const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {

@@ -9,6 +9,7 @@ import { IoIosLogOut, IoIosWarning } from 'react-icons/io';
 import { TrialContext } from '@/app/context/TrialContext';
 import { formatDate } from '@/app/utils/formatDate';
 
+
 const CompanyDashboardHelper = () => {
   const { trialVisible, setTrialVisible } = useContext(TrialContext);
   const router = useRouter();
@@ -29,17 +30,17 @@ const CompanyDashboardHelper = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   useEffect(() => {
-  if (sessionExpired) {
-    const timer = setTimeout(() => {
-      logout(); // Auto logout after 5 seconds
-    }, 5000);
+    if (sessionExpired) {
+      const timer = setTimeout(() => {
+        logout(); // Auto logout after 5 seconds
+      }, 5000);
 
-    return () => clearTimeout(timer); // cleanup
-  }
-}, [sessionExpired, logout]);
+      return () => clearTimeout(timer); // cleanup
+    }
+  }, [sessionExpired, logout]);
 
 
-  useEffect(() => {
+
     const getUserDetails = async () => {
       try {
         const response = await apiClient.post("/getUserDetails", {
@@ -64,16 +65,15 @@ const CompanyDashboardHelper = () => {
 
       }
     };
-
-
-
     const checkUserSession = async () => {
-      const session_id = localStorage.getItem("session_id")
+      const session_id =  localStorage.getItem("session_id")
       try {
+        
         const response = await apiClient.post("/checkUserSession", {
           command: "checkUserSession",
           session_id: session_id
         })
+        console.log('response',response)
         if (response?.data?.data?.isActive === false) {
           setTimeout(() => {
             setSessionExpired(true)
@@ -85,15 +85,18 @@ const CompanyDashboardHelper = () => {
       }
     }
 
-    checkUserSession()
-    getUserDetails();
-    const intervalId = setInterval(() => {
-      checkUserSession();
-      getUserDetails();
-    }, 5000);
+const timerRef = React.useRef(null);
 
-    return () => clearInterval(intervalId);
-  }, [])
+  useEffect(() => {
+    timerRef.current = setInterval(() => {  
+      getUserDetails();
+      checkUserSession();
+    }, 5000); // 60000 ms = 1 minute
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }}
+  }, []);
 
   const handleSubscribe = () => {
     router.push('/user-subscription');

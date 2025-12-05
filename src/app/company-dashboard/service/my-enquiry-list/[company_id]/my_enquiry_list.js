@@ -289,7 +289,7 @@ const MyServiceEnquiryList = () => {
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-bme_grey max-w-bme mx-auto relative">
+    <div className="flex flex-col md:flex-row min-h-screen bg-white max-w-bme mx-auto relative">
 
 
       {/* Right Section (Service Listings) */}

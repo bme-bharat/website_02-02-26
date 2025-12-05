@@ -156,7 +156,7 @@ const MyJobProfileCreate = () => {
       return;
     }
     if (!postData.education_qualifications) {
-      toast.error("Education qualifications are required.");
+      toast.error("Educational qualifications are required.");
       return;
     }
     if (postData.expert_in.length === 0) {
@@ -340,12 +340,12 @@ const MyJobProfileCreate = () => {
         <div>
           <div className="mb-4">
             <label htmlFor="education_qualifications" className="block mb-2 font-medium text-text_grey">
-              Education qualifications *
+              Educational qualifications *
             </label>
             <input
               type="text"
                 autoComplete="off"
-              placeholder="Enter your education qualifications"
+              placeholder="Enter your educational qualifications"
               className=" border border-gray-300 text-text_grey rounded-lg focus:ring-bme_blue focus:border-blue-500 block w-full p-2.5 bme-input"
               value={postData.education_qualifications}
               onChange={(e) => handleInputChange("education_qualifications", e.target.value)}

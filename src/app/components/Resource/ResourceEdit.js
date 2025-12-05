@@ -12,7 +12,7 @@ import compressImage from '@/app/components/ImageCompressor';
 import { FaCloudUploadAlt, FaFileAlt, FaTimes } from 'react-icons/fa';
 import RichTextEditor from '@/app/components/textEditor/RichTextEditor';
 import Loader from '@/app/components/Loader';
-
+import { v4 as uuidv4 } from 'uuid';
 const ResourceEdit = () => {
     const { user } = useContext(AuthContext);
     const router = useRouter();
@@ -326,7 +326,7 @@ const getMediaDimensions = (file) => {
 
         if (isVideo) {
             setUploading(true);
-            const uuid = crypto.randomUUID();
+            const uuid = uuidv4();
 
             const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {

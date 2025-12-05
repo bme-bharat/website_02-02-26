@@ -88,6 +88,41 @@ const handleClear = () => {
     </div>
   );
 };
+
+// Place this component near the top of your file (e.g., above PromotionalSlider)
+
+const MediaRenderer = ({ fileKey, url, title, onError, onLoad }) => {
+    // Determine if the fileKey indicates a video file
+    const isVideo = fileKey.toLowerCase().endsWith('.mp4') || 
+                    fileKey.toLowerCase().endsWith('.mov') ||
+                    fileKey.toLowerCase().endsWith('.webm');
+
+    if (isVideo) {
+        // Render Video Element
+        return (
+            <video
+                src={url}
+                alt={title}
+                className="w-full h-full object-cover"
+                autoPlay // Start playing when visible
+                loop     // Loop the video
+                muted    // Critical for autoplay to work in browsers
+                playsInline // Recommended for mobile
+            />
+        );
+    }
+
+    // Render Image Element (Default for all other file types)
+    return (
+        <img
+            src={url}
+            alt={title}
+            className="w-full h-full object-cover"
+            onError={onError}
+            onLoad={onLoad}
+        />
+    );
+};
 const PromotionalSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -239,7 +274,7 @@ const PromotionalSlider = () => {
   }
 
   return (
-    <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl group bg-gray-200">
+    <div className="relative max-w-[1200px] mx-auto h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl group bg-gray-200">
       {/* Slides */}
       <div className="relative w-full h-full">
         {banners.map((banner, index) => (
@@ -253,19 +288,21 @@ const PromotionalSlider = () => {
           >
             {/* Background Image */}
             <div className="absolute inset-0">
-              <img
-                src={getImageUrl(banner)}
-                alt={banner.title}
-                className="w-full h-full object-cover"
-                onError={() => handleImageError(banner.id)}
-                onLoad={() => handleImageLoad(banner.id)}
+              {banner.fileKey && (
+              <MediaRenderer 
+              fileKey={banner.fileKey} 
+              url={getImageUrl(banner)} // your function that handles fallback
+              title={banner.title}
+              onError={() => handleImageError(banner.id)}
+              onLoad={() => handleImageLoad(banner.id)}
               />
+              )}
             </div>
             
             {/* Text Content - Hidden on mobile, shown on desktop */}
-            <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12">
+            {/* <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12"> */}
               {/* Show text content only on medium screens and above */}
-              <div 
+              {/* <div 
                 className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 md:p-6 max-w-lg z-10 cursor-pointer hidden md:block"
                 onClick={() => handleBannerClick(banner)}
               >
@@ -278,10 +315,10 @@ const PromotionalSlider = () => {
                 <button className="bg-white text-gray-800 px-4 md:px-6 lg:px-8 py-2 md:py-3 rounded-xl font-bold text-sm md:text-base lg:text-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg">
                   {banner.cta} →
                 </button>
-              </div>
+              </div> */}
               
               {/* Mobile overlay with minimal info */}
-              <div 
+              {/* <div 
                 className="md:hidden absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl p-4 z-10 cursor-pointer"
                 onClick={() => handleBannerClick(banner)}
               >
@@ -291,8 +328,8 @@ const PromotionalSlider = () => {
                 <button className="bg-white text-gray-800 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-gray-100 transition-colors w-full">
                   {banner.cta}
                 </button>
-              </div>
-            </div>
+              </div> */}
+            {/* </div> */}
           </div>
         ))}
       </div>
@@ -317,7 +354,7 @@ const PromotionalSlider = () => {
       </button>
 
       {/* Indicators - Smaller on mobile */}
-      <div className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 md:space-x-3 z-20">
+      {/* <div className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 md:space-x-3 z-20">
         {banners.map((_, index) => (
           <button
             key={index}
@@ -329,15 +366,15 @@ const PromotionalSlider = () => {
             }`}
           />
         ))}
-      </div>
+      </div> */}
 
       {/* Progress Bar */}
-      <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
+      {/* <div className="absolute bottom-0 left-0 w-full h-1 bg-white/20 z-20">
         <div 
           className="h-full bg-white transition-all duration-100 ease-linear"
           style={{ width: `${progress}%` }}
         />
-      </div>
+      </div> */}
     </div>
   );
 };
@@ -559,11 +596,6 @@ const fetchProducts = async (reset = false, query = "", categories = selectedCat
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isFetchingMore, lastEvaluatedKey, filteredProducts, searchQuery]);
 
-
-
-
-
-
   const product_category_data = Object.keys(product_category);
 const handleSearchResults = async (query, categories = selectedCategories) => {
   setSearchQuery(query);
@@ -766,7 +798,9 @@ return (
           {filteredProducts.map((product) => (
             <div
               key={product.product_id}
-              className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col group"
+              onClick={() => navigateToProductDetails(product.product_id)}
+              className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
+              border border-gray-100 flex flex-col group cursor-pointer"
             >
               {/* Image */}
               <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-gray-50 rounded-lg overflow-hidden">
@@ -776,7 +810,7 @@ return (
                   <img
                     src={productImageUrls[product.product_id]}
                     alt={product.title}
-                    className="w-full h-48 object-contain group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-48 object-contain cursor-pointer group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
                   <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 rounded">
@@ -811,8 +845,8 @@ return (
                   {product?.status === "Available" ? (
                     <div className="flex gap-2 items-end h-[17px]">
                       {product?.price ? (
-                        <span className="flex font-semibold items-center justify-center leading-none text-lg text-blue-600">
-                          <FaRupeeSign /> {product.price}
+                        <span className="flex font-medium items-center justify-center leading-none text-black text-base">
+                           <span className="text-medium mr-1">₹ </span> {product.price}
                         </span>
                       ) : (
                         <button

@@ -156,15 +156,16 @@ const ClientBannerDummy = ({ images, bannerData }) => {
           {extendedImages.map((url, index) => (
             <div
               key={index}
-              className="min-w-full bg-bme_grey cursor-pointer h-[400px] flex items-center justify-center"
+              className="min-w-full bg-bme_grey cursor-pointer flex items-center"
               onClick={handleBannerClick}
             >
               {url?.toLowerCase().endsWith(".mp4") ? (
                 <video
                   ref={(el) => (videoRefs.current[index] = el)}
-                  className="object-cover w-full"
+                  className="object-contain w-full h-full"
                   muted
                   playsInline
+                  webkit-playsinline="true"
                 >
                   <source src={url} type="video/mp4" />
                 </video>
@@ -180,7 +181,7 @@ const ClientBannerDummy = ({ images, bannerData }) => {
         </div>
 
         {/* Indicators */}
-        <div className="absolute z-30 hidden md:flex -translate-x-1/2 bottom-5 left-1/2 space-x-3">
+        {/* <div className="absolute z-30 hidden md:flex -translate-x-1/2 bottom-5 left-1/2 space-x-3">
           {images.map((_, index) => (
             <button
               key={index}
@@ -193,7 +194,7 @@ const ClientBannerDummy = ({ images, bannerData }) => {
               onClick={() => goToSlide(index)}
             />
           ))}
-        </div>
+        </div> */}
 
         {/* Arrows */}
         <button

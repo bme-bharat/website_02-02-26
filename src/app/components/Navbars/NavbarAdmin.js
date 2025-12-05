@@ -171,7 +171,7 @@ const NavbarAdmin = () => {
   }, [lastScrollY]);
 
   const secondNavClass = `
-  bg-bme_blue w-full md:max-w-[1155px] md:w-full fixed top-[98px] md:top-[60px] z-40 rounded-none md:rounded-md p-0
+  bg-bme_blue w-full  fixed top-[98px] md:top-[60px] z-40 p-0
   left-1/2 transform -translate-x-1/2 
   transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
   ${!scrolled
@@ -478,7 +478,7 @@ const NavbarAdmin = () => {
 
         {/* Second Row - Navigation Links */}
         <div className={secondNavClass}>
-          <div className="max-w-bme flex mx-auto justify-end md:justify-between">
+          <div className="mx-12 flex justify-between items-center">
             <div className="hidden lg:flex justify-start ">
 
               {/* Home */}

@@ -12,6 +12,7 @@ import { FaCloudUploadAlt, FaFileAlt, FaTimes } from 'react-icons/fa';
 import compressImage from '@/app/components/ImageCompressor';
 import { FiImage, FiVideo } from 'react-icons/fi';
 import RichTextEditor from '@/app/components/textEditor/RichTextEditor';
+import { v4 as uuidv4 } from 'uuid';
 
 const ModalForumPost = () => {
     const { user } = useContext(AuthContext);
@@ -212,7 +213,7 @@ const ModalForumPost = () => {
 
         if (isVideo) {
             setUploading(true);
-            const uuid = crypto.randomUUID();
+            const uuid = uuidv4();
 
             const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {

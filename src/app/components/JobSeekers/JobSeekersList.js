@@ -680,74 +680,80 @@ const JobSeekersList = () => {
       {/* Candidate list */}
       {candidates.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {candidates.map((candidate) => {
-            const candidateKey = candidate.user_id || candidate.profile_created_on;
-            return (
-              <div
-                key={candidateKey}
-                className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform transform hover:scale-[1.015] min-h-[400px]"
-              >
-                <div className="flex justify-center mb-4">
-                  <UserProfileImage
-                    name={(candidate.first_name || "") + " " + (candidate.last_name || "")}
-                    imageUrl={imageUrls[candidateKey]}
-                    fileKey={candidate.fileKey}
-                    size={150}
-                    fontSize={50}
-                  />
-                </div>
-
-                <div className="flex flex-col text-left">
-              <div className="mb-2">
-  <span className="font-bold text-lg block">
-    <Highlighter text={candidate.first_name || ""} query={searchQuery} />{" "}
-    <Highlighter text={candidate.last_name || ""} query={searchQuery} />
-  </span>
-  <span className="text-sm text-text_grey">
-    <Highlighter text={candidate.user_category || ""} query={searchQuery} />
-  </span>
-</div>
-
-
-      <div className="flex justify-start mb-2">
-  <span className="font-bold w-28 shrink-0">Expert in</span>
-  <span>:</span>
-  <span className="truncate max-w-[150px] block">
-    <Highlighter text={candidate.expert_in || ""} query={searchQuery} />
-  </span>
-</div>
-
-                  <div className="flex justify-start mb-2">
-                    <span className="font-bold w-28 shrink-0">Experience</span>
-                    <span>:</span>
-                    <span>{candidate.work_experience || "N/A"}</span>
-                  </div>
-
-                  <div className="flex justify-start mb-2">
-                    <span className="font-bold w-28 shrink-0">City</span>
-                    <span>:</span>
-                    <span>{candidate.city || "N/A"}</span>
-                  </div>
-
-                  <div className="flex space-x-2 mt-4">
-                    <button
-                      className="custom-btn"
-                onClick={()=>{navigateToDetails(candidate)}}
-                    >
-                      View More
-                    </button>
-                    <button
-                      className="custom-btn"
-                      onClick={() => getContactDetails(candidateKey)}
-                    >
-                      Contact
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+  {candidates.map((candidate) => {
+    const candidateKey = candidate.user_id || candidate.profile_created_on;
+    return (
+      <div
+        key={candidateKey}
+        onClick={() => navigateToDetails(candidate)}
+        className="p-4 cursor-pointer bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform transform hover:scale-[1.015] min-h-[400px]"
+      >
+        <div className="flex justify-center mb-4">
+          <UserProfileImage
+            name={(candidate.first_name || "") + " " + (candidate.last_name || "")}
+            imageUrl={imageUrls[candidateKey]}
+            fileKey={candidate.fileKey}
+            size={150}
+            fontSize={50}
+          />
         </div>
+
+        <div className="flex flex-col text-left">
+          <div className="mb-2">
+            <span className="font-bold text-lg block">
+              <Highlighter text={candidate.first_name || ""} query={searchQuery} />{" "}
+              <Highlighter text={candidate.last_name || ""} query={searchQuery} />
+            </span>
+            <span className="text-sm text-text_grey">
+              <Highlighter text={candidate.user_category || ""} query={searchQuery} />
+            </span>
+          </div>
+
+          <div className="flex justify-start mb-2">
+            <span className="font-bold w-28 shrink-0">Expert in</span>
+            <span>:</span>
+            <span className="truncate max-w-[150px] block">
+              <Highlighter text={candidate.expert_in || ""} query={searchQuery} />
+            </span>
+          </div>
+
+          <div className="flex justify-start mb-2">
+            <span className="font-bold w-28 shrink-0">Experience</span>
+            <span>:</span>
+            <span>{candidate.work_experience || "N/A"}</span>
+          </div>
+
+          <div className="flex justify-start mb-2">
+            <span className="font-bold w-28 shrink-0">City</span>
+            <span>:</span>
+            <span>{candidate.city || "N/A"}</span>
+          </div>
+
+          <div className="flex space-x-2 mt-4">
+            <button
+              className="custom-btn"
+              onClick={(e) => {
+                e.stopPropagation(); // Stop event bubbling
+                navigateToDetails(candidate);
+              }}
+            >
+              View More
+            </button>
+            <button
+              className="custom-btn"
+              onClick={(e) => {
+                e.stopPropagation(); // Stop event bubbling
+                getContactDetails(candidateKey);
+              }}
+            >
+              Contact
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+</div>
       ) : (
        !loading && !searchQuery && <p className="text-text_grey">No candidates found</p>
       )}

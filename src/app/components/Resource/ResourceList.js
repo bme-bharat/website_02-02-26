@@ -18,7 +18,7 @@ import RichTextEditor from "../textEditor/RichTextEditor";
 import compressImage from '@/app/components/ImageCompressor';
 import axios from "axios";
 import AdvertisementsComp from "../Advertisement/AdvertisementsComp";
-
+import { v4 as uuidv4 } from 'uuid';
 const POSTS_PER_PAGE = 10;
 
 const ResourceList = () => {
@@ -350,7 +350,7 @@ const ResourceList = () => {
 
         if (isVideo) {
             setIsUploading(true);
-            const uuid = crypto.randomUUID();
+            const uuid = uuidv4();
 
             const videoFileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
             try {
@@ -808,7 +808,7 @@ const getMediaDimensions = (file) => {
 
     if (isVideo) {
       setUploading(true);
-      const uuid = crypto.randomUUID();
+      const uuid = uuidv4();
 
       const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
       try {

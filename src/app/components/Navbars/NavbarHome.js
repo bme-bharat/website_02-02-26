@@ -65,16 +65,15 @@ const NavbarHome = () => {
   }, [lastScrollY]);
 
   const secondNavClass = `
-            bg-bme_blue w-full md:max-w-[1155px] md:w-full fixed top-[98px] md:top-[60px] z-40 rounded-none md:rounded-md p-0
-            left-1/2 transform -translate-x-1/2 
-            transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
-            ${!scrolled
+  bg-bme_blue w-full fixed top-[98px] md:top-[60px] z-40 p-0
+  transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
+  ${!scrolled
+    ? "translate-y-0 opacity-100 pointer-events-auto"
+    : showSecondaryNav
       ? "translate-y-0 opacity-100 pointer-events-auto"
-      : showSecondaryNav
-        ? "translate-y-0 opacity-100 pointer-events-auto"
-        : "-translate-y-[100%] opacity-0 pointer-events-none"
-    }
-          `;
+      : "-translate-y-[100%] opacity-0 pointer-events-none"
+  }
+`;
 useEffect(() => {
   if (isOpen) {
     // Prevent background scroll
@@ -248,7 +247,7 @@ useEffect(() => {
         {/* Second Row - Navigation Links */}
         <div className={secondNavClass}>
           <div className="max-w-bme flex mx-auto justify-end md:justify-between">
-            <div className="hidden lg:flex justify-start">
+            <div className="hidden lg:flex justify-start gap-3">
 
               {/* Home */}
               <Link

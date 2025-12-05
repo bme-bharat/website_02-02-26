@@ -328,7 +328,7 @@ const MyResourceList = () => {
 
                 {!loading && filteredPosts?.length === 0 ? (
                     <div className="flex min-h-screen flex-col items-center py-5 bg-bme_white">
-                        <p className="text-center text-h1 mt-32 mb-2">No resource has been posted yet.</p>
+                        <p className="text-center text-h1 mt-48 mb-2">No resource found</p>
                         <button
                             onClick={navigateToResourcePost}
                             className="custom-btn bg-bme_white"
