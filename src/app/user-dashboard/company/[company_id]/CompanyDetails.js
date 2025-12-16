@@ -1126,6 +1126,13 @@ const CompanyDetails = ({ company_id }) => {
               }}
             />
 
+              <ImageZoomModal
+                imageUrl={modalImage}
+                isOpen={isModalOpen}
+                onClose={closeModal}
+                defaultImage="/assets/images/company-defaultImage.jpg"
+              />
+
             {/* Modal Controls */}
             <button
               className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors z-10"

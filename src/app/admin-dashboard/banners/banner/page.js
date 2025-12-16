@@ -14,8 +14,8 @@ import ImageZoomModal from '@/app/utils/ImageZoomModal';
 const bannerOptions = [
     { id: 'home-banner', label: 'Home banner Website', banner_id: '00000' },
     { id: 'ads-banner', label: 'Down banner Website', banner_id: '12345' },
-    { id: 'productAd01', label: 'productAd', banner_id: 'productAd01' },
-    { id: 'serviceAd01', label: 'ServiceAd', banner_id: 'serviceAd01' },
+    { id: 'productAd01', label: 'productAd App', banner_id: 'productAd01' },
+    { id: 'serviceAd01', label: 'ServiceAd App', banner_id: 'serviceAd01' },
     { id: 'banner01', label: 'Home banner App', banner_id: 'ban01' },
     { id: 'adbanner01', label: 'Middle banner App', banner_id: 'adban01' },
     { id: 'adbanner02', label: 'Down banner App', banner_id: 'adban02' },

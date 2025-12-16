@@ -143,23 +143,23 @@
 //     };
 
 
-    // const navigateToDetails = (candidate) => {
-    //     const user_id = candidate.user_id
+// const navigateToDetails = (candidate) => {
+//     const user_id = candidate.user_id
 
-    //     if (user_type) {
-    //         if (user_type === 'company') {
-    //             router.push(`/company-dashboard/job-seekers/${user_id}`);
-    //             return;
-    //         } else if (user_type === 'users') {
-    //             router.push(`/user-dashboard/job-seekers/${user_id}`);
-    //             return;
-    //         } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-    //             router.push(`/admin-dashboard/job-seekers/${user_id}`);
-    //             return;
-    //         }
-    //     }
-    //     return null
-    // }
+//     if (user_type) {
+//         if (user_type === 'company') {
+//             router.push(`/company-dashboard/job-seekers/${user_id}`);
+//             return;
+//         } else if (user_type === 'users') {
+//             router.push(`/user-dashboard/job-seekers/${user_id}`);
+//             return;
+//         } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
+//             router.push(`/admin-dashboard/job-seekers/${user_id}`);
+//             return;
+//         }
+//     }
+//     return null
+// }
 
 
 //     const getContactDetails = async (company_id) => {
@@ -186,7 +186,7 @@
 //         }
 //     }
 
- 
+
 
 //     const handleSearchResults = async (results) => {
 //         setFilteredPost([])
@@ -411,7 +411,7 @@ const JobSeekersList = () => {
     if (!reset && !lastEvaluatedKey) return [];
 
     reset ? setLoading(true) : setIsFetchingMore(true);
-  
+
 
     try {
       const trimmedQuery = query.trim();
@@ -450,50 +450,50 @@ const JobSeekersList = () => {
 
         setCandidates(updatedCandidates);
         setLastEvaluatedKey(nextKey);
- setIsFetchingMoreContext(!!nextKey);
+        setIsFetchingMoreContext(!!nextKey);
         if (reset) setResultCount(response.data.count || newCandidates.length);
 
-         fetchImages(newCandidates);
+        fetchImages(newCandidates);
 
       } else if (response?.data?.status === "error" && reset) {
         console.log("[FetchCandidates] API returned error");
         setCandidates([]);
         setResultCount(0);
-           setIsFetchingMoreContext(false);
+        setIsFetchingMoreContext(false);
       }
     } catch (error) {
       console.error("[FetchCandidates] Error fetching candidates:", error);
       return { candidates: [], nextKey: null, count: 0 };
     } finally {
       reset ? setLoading(false) : setIsFetchingMore(false);
-    
+
     }
   };
 
 
 
-      const navigateToDetails = (candidate) => {
+  const navigateToDetails = (candidate) => {
 
-              sessionStorage.setItem("candidateList", JSON.stringify(candidates));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("candidateListScroll", window.scrollY);
-      sessionStorage.setItem("candidateImageUrls", JSON.stringify(imageUrls));
-        const user_id = candidate.user_id
+    sessionStorage.setItem("candidateList", JSON.stringify(candidates));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("candidateListScroll", window.scrollY);
+    sessionStorage.setItem("candidateImageUrls", JSON.stringify(imageUrls));
+    const user_id = candidate.user_id
 
-        if (user_type) {
-            if (user_type === 'company') {
-                router.push(`/company-dashboard/job-seekers/${user_id}`);
-                return;
-            } else if (user_type === 'users') {
-                router.push(`/user-dashboard/job-seekers/${user_id}`);
-                return;
-            } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-                router.push(`/admin-dashboard/job-seekers/${user_id}`);
-                return;
-            }
-        }
-        return null
+    if (user_type) {
+      if (user_type === 'company') {
+        router.push(`/company-dashboard/job-seekers/${user_id}`);
+        return;
+      } else if (user_type === 'users') {
+        router.push(`/user-dashboard/job-seekers/${user_id}`);
+        return;
+      } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
+        router.push(`/admin-dashboard/job-seekers/${user_id}`);
+        return;
+      }
     }
+    return null
+  }
   // ------------------------
   // Fetch profile images
   // ------------------------
@@ -665,7 +665,7 @@ const JobSeekersList = () => {
 
       {loading && <LoaderButton />}
 
-        {user_type !== "BME_ADMIN" && searchQuery && !loading && (
+      {user_type !== "BME_ADMIN" && searchQuery && !loading && (
         <p className="mb-4 text-text_grey">
           {resultCount > 0 ? `${resultCount} candidates found` : "No candidates found"}
         </p>
@@ -673,89 +673,89 @@ const JobSeekersList = () => {
 
 
       {user_type === "BME_ADMIN" && !loading && (
-     <p className="mb-4 text-text_grey">
-            {resultCount > 0 ? `${resultCount} candidates found` : "No candidates found"}
+        <p className="mb-4 text-text_grey">
+          {resultCount > 0 ? `${resultCount} candidates found` : "No candidates found"}
         </p>
       )}
       {/* Candidate list */}
       {candidates.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-  {candidates.map((candidate) => {
-    const candidateKey = candidate.user_id || candidate.profile_created_on;
-    return (
-      <div
-        key={candidateKey}
-        onClick={() => navigateToDetails(candidate)}
-        className="p-4 cursor-pointer bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform transform hover:scale-[1.015] min-h-[400px]"
-      >
-        <div className="flex justify-center mb-4">
-          <UserProfileImage
-            name={(candidate.first_name || "") + " " + (candidate.last_name || "")}
-            imageUrl={imageUrls[candidateKey]}
-            fileKey={candidate.fileKey}
-            size={150}
-            fontSize={50}
-          />
+          {candidates.map((candidate) => {
+            const candidateKey = candidate.user_id || candidate.profile_created_on;
+            return (
+              <div
+                key={candidateKey}
+                onClick={() => navigateToDetails(candidate)}
+                className="p-4 cursor-pointer bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform transform hover:scale-[1.015] min-h-[400px]"
+              >
+                <div className="flex justify-center mb-4">
+                  <UserProfileImage
+                    name={(candidate.first_name || "") + " " + (candidate.last_name || "")}
+                    imageUrl={imageUrls[candidateKey]}
+                    fileKey={candidate.fileKey}
+                    size={150}
+                    fontSize={50}
+                  />
+                </div>
+
+                <div className="flex flex-col text-left">
+                  <div className="mb-2">
+                    <span className="font-bold text-lg block">
+                      <Highlighter text={candidate.first_name || ""} query={searchQuery} />{" "}
+                      <Highlighter text={candidate.last_name || ""} query={searchQuery} />
+                    </span>
+                    <span className="text-sm text-text_grey">
+                      <Highlighter text={candidate.user_category || ""} query={searchQuery} />
+                    </span>
+                  </div>
+
+                  <div className="flex justify-start mb-2">
+                    <span className="font-bold w-28 shrink-0">Expert in</span>
+                    <span>:</span>
+                    <span className="truncate max-w-[150px] block">
+                      <Highlighter text={candidate.expert_in || ""} query={searchQuery} />
+                    </span>
+                  </div>
+
+                  <div className="flex justify-start mb-2">
+                    <span className="font-bold w-28 shrink-0">Experience</span>
+                    <span>:</span>
+                    <span>{candidate.work_experience || "N/A"}</span>
+                  </div>
+
+                  <div className="flex justify-start mb-2">
+                    <span className="font-bold w-28 shrink-0">City</span>
+                    <span>:</span>
+                    <span>{candidate.city || "N/A"}</span>
+                  </div>
+
+                  <div className="flex space-x-2 mt-4">
+                    <button
+                      className="custom-btn"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Stop event bubbling
+                        navigateToDetails(candidate);
+                      }}
+                    >
+                      View More
+                    </button>
+                    <button
+                      className="custom-btn"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Stop event bubbling
+                        getContactDetails(candidateKey);
+                      }}
+                    >
+                      Contact
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
-
-        <div className="flex flex-col text-left">
-          <div className="mb-2">
-            <span className="font-bold text-lg block">
-              <Highlighter text={candidate.first_name || ""} query={searchQuery} />{" "}
-              <Highlighter text={candidate.last_name || ""} query={searchQuery} />
-            </span>
-            <span className="text-sm text-text_grey">
-              <Highlighter text={candidate.user_category || ""} query={searchQuery} />
-            </span>
-          </div>
-
-          <div className="flex justify-start mb-2">
-            <span className="font-bold w-28 shrink-0">Expert in</span>
-            <span>:</span>
-            <span className="truncate max-w-[150px] block">
-              <Highlighter text={candidate.expert_in || ""} query={searchQuery} />
-            </span>
-          </div>
-
-          <div className="flex justify-start mb-2">
-            <span className="font-bold w-28 shrink-0">Experience</span>
-            <span>:</span>
-            <span>{candidate.work_experience || "N/A"}</span>
-          </div>
-
-          <div className="flex justify-start mb-2">
-            <span className="font-bold w-28 shrink-0">City</span>
-            <span>:</span>
-            <span>{candidate.city || "N/A"}</span>
-          </div>
-
-          <div className="flex space-x-2 mt-4">
-            <button
-              className="custom-btn"
-              onClick={(e) => {
-                e.stopPropagation(); // Stop event bubbling
-                navigateToDetails(candidate);
-              }}
-            >
-              View More
-            </button>
-            <button
-              className="custom-btn"
-              onClick={(e) => {
-                e.stopPropagation(); // Stop event bubbling
-                getContactDetails(candidateKey);
-              }}
-            >
-              Contact
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  })}
-</div>
       ) : (
-       !loading && !searchQuery && <p className="text-text_grey">No candidates found</p>
+        !loading && !searchQuery && <p className="text-text_grey">No candidates found</p>
       )}
 
       {/* {lastEvaluatedKey && isFetchingMore && (
@@ -764,18 +764,18 @@ const JobSeekersList = () => {
           <p className="text-text_grey">Loading more candidates...</p>
         </div>
       )} */}
-{showScrollTop && (
-  <button
-    onClick={handleScrollButton}
-    className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
+      {showScrollTop && (
+        <button
+          onClick={handleScrollButton}
+          className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
                bottom-16 right-4 md:bottom-6 md:right-4"
-    title="Scroll to Top"
-  >
-    <FaArrowUp />
-  </button>
-)}
+          title="Scroll to Top"
+        >
+          <FaArrowUp />
+        </button>
+      )}
 
-      
+
       {/* Contact Modal */}
       {openDiv && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">

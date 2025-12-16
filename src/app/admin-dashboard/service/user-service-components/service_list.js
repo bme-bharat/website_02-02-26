@@ -109,7 +109,7 @@ const PromotionalSlider = () => {
         // Call your getBannerImages API for the main banner
         const response = await apiClient.post('getBannerImages', {
           command: 'getBannerImages',
-          banners_id: 'serviceAd01'
+          banners_id: 'webServiceAd01'
         });
 
         if (response.data.status === 'success' && response.data.response.length > 0) {

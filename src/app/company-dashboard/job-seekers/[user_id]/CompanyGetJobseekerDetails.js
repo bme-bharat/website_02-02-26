@@ -64,7 +64,9 @@ const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
 
       if (res.data.status === "success") {
         const contactDetails = res.data.response || [];
+        console.log(res.data.response)
         setContactDetails(contactDetails)
+        console.log(contactDetails)
         setOpenDiv(true)
       } else {
         setContactDetails([])
@@ -232,9 +234,8 @@ const [showImageModal, setShowImageModal] = useState(false);
               <button 
                 className="w-full bg-white dark:bg-gray-700 border border-blue-600 dark:border-blue-500 text-black hover:bg-blue-50 dark:hover:bg-blue-900/20 py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2"
                 onClick={() => {
-                  if (posts.resume_key) {
-                    handleResume(posts.resume_key);
-                  } else if (contactDetails.target_user_resume_key) {
+                  getContactDetails(posts.user_id)
+                  if (contactDetails.target_user_resume_key) {
                     handleResume(contactDetails.target_user_resume_key);
                   }
                 }}
