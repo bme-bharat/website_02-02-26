@@ -79,8 +79,7 @@ const UsersList = ({
   // Fetch users - always gets live data from AWS
   const fetchCandidates = useCallback(async (reset = false, query = "") => {
     if (!reset && !lastEvaluatedKey) return;
-    
-    console.log('🔄 Fetching LIVE data from AWS...');
+    console.log("query received",query)
     
     reset ? setLoading(true) : setIsFetchingMore(true);
     setIsFetchingMoreContext(!reset);
@@ -111,26 +110,32 @@ const UsersList = ({
         };
         endpoint = "/adminGetAllUsers";
       }
-
+      console.log("PARAMS",params)
       if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
 
       const response = await client.post(endpoint, params);
+      console.log("Responseee",response.data)
 
       if (response?.data?.status === "success") {
         const newCandidates = response.data.response || [];
         const nextKey = response.data.lastEvaluatedKey || null;
         
-        console.log('📥 AWS Response:', { 
-          users: newCandidates.length, 
-          totalCount: response.data.count,
-          hasMore: !!nextKey
-        });
+        // console.log('📥 AWS Response:', { 
+        //   users: newCandidates.length, 
+        //   totalCount: response.data.count,
+        //   hasMore: !!nextKey
+        // });
 
         if (reset) {
-          setCandidates(newCandidates);
-          // Use the actual count from AWS
-          setResultCount(response.data.count || newCandidates.length);
-        } else {
+        setCandidates(newCandidates);
+        setResultCount(response.data.count || newCandidates.length);
+
+        // 🔥 FIX: If no results, clear UI properly
+        if (newCandidates.length === 0) {
+          setCandidates([]);
+        }
+      }
+      else {
           setCandidates(prev => [...prev, ...newCandidates]);
         }
         
@@ -138,7 +143,7 @@ const UsersList = ({
         await fetchImages(newCandidates);
 
       } else if (response?.data?.status === "error") {
-        console.error('AWS API Error:', response.data.status_message);
+        console.error('AWS API Error:', response.data);
         toast.error("Failed to fetch users data");
       }
     } catch (error) {
@@ -152,7 +157,6 @@ const UsersList = ({
 
   // Refresh function - gets fresh data from AWS
   const handleRefresh = useCallback(async () => {
-    console.log('🔄 Manual refresh - fetching fresh AWS data');
     setLoading(true);
     
     try {
@@ -168,14 +172,16 @@ const UsersList = ({
   // Search handling
   const handleSearch = useCallback((query) => {
     setSearchQuery(query);
+    console.log("handle search is called",query)
+
     
     if (scrollTimer.current) {
       clearTimeout(scrollTimer.current);
     }
     
-    scrollTimer.current = setTimeout(() => {
-      fetchCandidates(true, query);
-    }, 300);
+ 
+   fetchCandidates(true, query);
+
   }, [fetchCandidates]);
 
   // Handle user navigation
@@ -282,14 +288,14 @@ const UsersList = ({
           </div>
         </div>
         
-        <button
+        {/* <button
           onClick={handleRefresh}
           disabled={loading}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center gap-2"
         >
           <FaSync className={loading ? "animate-spin" : ""} />
           {loading ? "Refreshing..." : "Refresh"}
-        </button>
+        </button> */}
       </div>
 
       {/* Search */}
@@ -306,11 +312,12 @@ const UsersList = ({
 
       {loading && <Loader />}
 
-      {user_type === "BME_ADMIN" && !loading && (
+      {user_type === "BME_ADMIN" && searchQuery && !loading && (
         <p className="mb-4 text-text_grey">
-          {resultCount > 0 ? `Showing ${candidates.length} of ${resultCount} users` : "No users found"}
+          {resultCount > 0 ? `${resultCount} users found` : "No users found"}
         </p>
       )}
+
 
       {/* Users list */}
       {candidates.length > 0 ? (
@@ -399,9 +406,52 @@ const UsersList = ({
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="fixed z-50 p-3 rounded-full bg-blue-500 text-white shadow-lg hover:bg-blue-600 bottom-20 right-4"
+          className="fixed z-[100]  rounded-full bg-gray-100 shadow-lg hover:scale-105 transition cursor-pointer 
+           bottom-16 right-4 md:bottom-6 md:right-4"
+          title="Scroll to Top"
         >
-          <FaArrowUp className="w-5 h-5" />
+          <div className="relative w-12 h-12 flex items-center justify-center">
+            {/* Outer circular progress ring */}
+            <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+              <path
+                d="M18 2 
+           a 16 16 0 1 1 0 32 
+           a 16 16 0 1 1 0 -32"
+                fill="none"
+                stroke="#1f1f27"
+                strokeWidth="2"
+              />
+              <path
+                d="M18 2 
+           a 16 16 0 1 1 0 32"
+                fill="none"
+                stroke="#1f1f27"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeDasharray="80"
+                strokeDashoffset="20"
+              />
+            </svg>
+
+            {/* Up Arrow */}
+            <svg width="26" height="26" viewBox="0 0 24 24">
+              <path
+                d="M6 14 L12 8 L18 14"
+                fill="none"
+                stroke="#075cab"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <defs>
+                <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="100%" stopColor="#1e40af" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+
+          </div>
         </button>
       )}
     </div>

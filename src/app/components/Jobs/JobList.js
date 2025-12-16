@@ -14,6 +14,8 @@ import { toast } from "react-toastify";
 import { FiEdit } from "react-icons/fi";
 import { MdDeleteOutline } from "react-icons/md";
 import Loader from "../Loader";
+import { FaMoneyBillWave, FaBriefcase, FaMapMarkerAlt } from 'react-icons/fa';
+
 
 const JobList = () => {
   const { user } = useContext(AuthContext);
@@ -22,7 +24,6 @@ const JobList = () => {
   const { setIsFetchingMoreContext } = useContext(FetchMoreContext);
   const router = useRouter();
   const searchParams = useSearchParams();
-
   const [jobs, setJobs] = useState([]);
   const [jobImageUrls, setJobImageUrls] = useState({});
   const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
@@ -51,6 +52,43 @@ const JobList = () => {
     }
   };
 
+  const getTimeAgo = (timestamp) => {
+    if (!timestamp) return "Not Specified";
+
+    const postedMs = timestamp * 1000;  // seconds → milliseconds
+    const postedDate = new Date(postedMs);
+    const now = new Date();
+
+    const diffMs = now - postedDate;
+    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    const diffHours = Math.floor(diffMinutes / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    const diffMonths = Math.floor(diffDays / 30);
+    const diffYears = Math.floor(diffDays / 365);
+
+    // Seconds
+    if (diffSeconds < 60) return "Just now";
+
+    // Minutes
+    if (diffMinutes < 60) return `${diffMinutes} min${diffMinutes > 1 ? "s" : ""} ago`;
+
+    // Hours
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
+
+    // Days
+    if (diffDays < 30) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
+
+    // Months
+    if (diffMonths < 12)
+      return `${diffMonths} month${diffMonths > 1 ? "s" : ""} ago`;
+
+    // Years
+    return `${diffYears} year${diffYears > 1 ? "s" : ""} ago`;
+  };
+
+
+
   const navigateToDetails = (post_id) => {
 
     if (user_type) {
@@ -64,7 +102,6 @@ const JobList = () => {
     }
     return router.push('/login');
   };
-
 
 
 
@@ -141,10 +178,13 @@ const JobList = () => {
   // Fetch job images
   const fetchJobImages = async (jobsList) => {
     const newUrls = { ...jobImageUrls };
+
     await Promise.all(
       jobsList.map(async (job) => {
         if (job?.fileKey && !newUrls[job.post_id]) {
           try {
+            console.log("👉 FILE KEY:", job.fileKey);
+
             const res = await apiClient.post(
               process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
               {
@@ -152,15 +192,32 @@ const JobList = () => {
                 key: job.fileKey,
               }
             );
-            if (res.data) newUrls[job.post_id] = res.data;
-          } catch (error) {
-            console.error("Error fetching job image URL:", error);
+
+            console.log("👉 SIGNED URL API RESPONSE:", res.data);
+
+            const signedUrl =
+              typeof res.data === "string"
+                ? res.data
+                : res.data?.url || res.data?.signedUrl;
+
+            console.log("✅ FINAL SIGNED URL:", signedUrl);
+
+            if (signedUrl) {
+              newUrls[job.post_id] = signedUrl;
+            }
+          } catch (err) {
+            console.error("❌ IMAGE FETCH ERROR:", err);
           }
         }
       })
     );
+
+    console.log("🖼️ FINAL jobImageUrls OBJECT:", newUrls);
     setJobImageUrls(newUrls);
   };
+
+
+
 
   // Restore session storage
   useEffect(() => {
@@ -384,159 +441,189 @@ const JobList = () => {
   };
 
   return (
-    <div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
-      {/* Search */}
-      <div className="relative mb-4 w-full md:w-80">
-        <input
-          type="text"
-          placeholder="Search jobs..."
-          value={searchQuery}
-          onChange={(e) => handleSearchResults(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") handleSearchResults(searchQuery);
-            if (e.key === "Escape") handleSearchResults("");
-          }}
-          className="p-2 pl-10 border rounded w-full"
-        />
-        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+    <div className="w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+      {/* Top Search Bar Section */}
+      <div className="mb-6">
+        <div className="relative w-72 max-w-md mx-auto lg:mx-0">
+          <input
+            type="text"
+            placeholder="Search jobs..."
+            value={searchQuery}
+            onChange={(e) => handleSearchResults(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSearchResults(searchQuery);
+              if (e.key === "Escape") handleSearchResults("");
+            }}
+            className="
+          p-2 pl-10 w-full 
+          border border-gray-300 rounded 
+          focus:outline-none 
+          focus:ring-0 
+          focus:border-gray-400
+        "
+          />
+          <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        </div>
+
+        {/* Search results info */}
+        <div className="mt-4">
+          {loading && <Loader />}
+
+          {user_type !== "BME_ADMIN" && searchQuery && !loading && (
+            <p className="text-text_grey">
+              {resultCount > 0 ? `${resultCount} jobs found` : "No jobs found"}
+            </p>
+          )}
+          {user_type === "BME_ADMIN" && !loading && (
+            <p className="text-text_grey">
+              {resultCount > 0 ? `${resultCount} jobs found` : "No jobs found"}
+            </p>
+          )}
+
+          {/* Desktop-only message for empty state */}
+          {jobs?.length === 0 && !loading && !searchQuery && (
+            <p className="text-text_grey lg:block hidden">No jobs found</p>
+          )}
+        </div>
       </div>
 
-      {loading && <Loader />}
-
-      {user_type !== "BME_ADMIN" && searchQuery && !loading && (
-        <p className="mb-4 text-text_grey">
-          {resultCount > 0 ? `${resultCount} jobs found` : "No jobs found"}
-        </p>
-      )}
-
-
-
-      {user_type === "BME_ADMIN" && !loading && (
-        <p className="mb-4 text-text_grey">
-          {resultCount > 0 ? `${resultCount} jobs found` : "No jobs found"}
-        </p>
-      )}
-      {/* Job list */}
-      {jobs?.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          {jobs.map((job) => (
-            <div
-              key={job.post_id}
-              className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] min-h-[400px] cursor-pointer"
-              onClick={() => navigateToJobDetails(job.post_id)}
-            >
-              <div className="flex justify-center items-center">
-                <UserProfileImage
-                  fileKey={job.fileKey}
-                  imageUrl={jobImageUrls[job.post_id]}
-                  list={true}
-                  name={job.company_name}
-                  size={150}
-                  fontSize={70}
-                  className="rounded-none"
-                />
-              </div>
-
-              <div className="flex flex-col mt-4">
-                <h2 className="text-h1 font-semibold text-text_grey mb-2">
-                  <Highlighter text={job.job_title} query={searchQuery} maxLength={25} />
-                </h2>
-
-                <div
-                  className="inline-flex w-fit flex-col justify-start mb-2 cursor-pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigateToCompanyDetails(job.company_id);
-                  }}
-                >
-                  <span className="font-bold text-h1">
-                    <Highlighter text={job.company_name} query={searchQuery} maxLength={25} />
-                  </span>
-                  <span className="text-sm text-text_grey -mt-1">
-                    <Highlighter text={job.category} query={searchQuery} />
-                  </span>
-                </div>
-
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-28 shrink-0">Package</span>
-                  <span className="mr-1">:</span>
-                  <span>
-                    {job.Package?.slice(0, 14) || "N/A"} {job.Package?.length > 14 && ".."}
-                  </span>
-                </div>
-
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-28 shrink-0">Location</span>
-                  <span className="mr-1">:</span>
-                  <span>
-                    <Highlighter text={job.company_located_city} query={searchQuery} />
-                  </span>
-                </div>
-
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-28 shrink-0">Industry type</span>
-                  <span className="mr-1">:</span>
-                  <span>
-                    {job.industry_type?.slice(0, 14) || "N/A"}{" "}
-                    {job.industry_type?.length > 14 && ".."}
-                  </span>
-                </div>
-
-                {user_type === "BME_ADMIN" && (
-                  <div className="flex justify-start space-x-3 mt-3">
-                    <button
+      {/* Job Cards Section */}
+      <div className="w-full ">
+        {jobs?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            {jobs.map((job) => (
+              <div
+                key={job.post_id}
+                className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md  p-2 pt-0 pb-1
+                 transition-shadow duration-300 cursor-pointer group hover:scale-[1.016] hover:z-5
+                 flex flex-col justify-between overflow-hidden h-[200px]"
+                onClick={() => navigateToJobDetails(job.post_id)}
+              >
+                <div className=" flex flex-col h-full">
+                  {/* Company name and time ago */}
+                  <div className="flex justify-between items-start mb-3">
+                    <div
+                      className="cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-
-                        // Save current state
-                        sessionStorage.setItem("jobList", JSON.stringify(jobs));
-                        sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-                        sessionStorage.setItem("jobListScroll", window.scrollY);
-                        sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
-
-                        // Navigate to the applications page
-                        router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
-                      }}
-                      className="custom-btn"
-                    >
-                      All applications
-                    </button>
-
-                    <button
-                      className="custom-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEditPress(job);
+                        navigateToCompanyDetails(job.company_id);
                       }}
                     >
-                      <FiEdit />
-                    </button>
-
-                    <button
-                      className="custom-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(job);
-                      }}
-                    >
-                      <MdDeleteOutline />
-                    </button>
+                      <div className="text-gray-700">
+                        <Highlighter
+                          text={job.company_name}
+                          query={searchQuery}
+                          className="text-sm "
+                          nonHighlightClass="text-sm "
+                        />
+                      </div>
+                    </div>
+                    <span className="text-gray-500" style={{ fontSize: "0.75rem", marginTop: "4px" }}>
+                      {getTimeAgo(job.job_post_created_on)}
+                    </span>
                   </div>
-                )}
+
+                  {/* Job title */}
+                  <span className="text-2xl font-medium text-text_grey mb-2" style={{ position: "relative", bottom: "0.65rem" }}>
+                    <Highlighter
+                      text={job.job_title}
+                      query={searchQuery}
+                      className="text-2xl"
+                      nonHighlightClass="text-2xl"
+                      maxLength={35}
+                    />
+                  </span>
+
+                  {/* Job details row with logo on right side */}
+                  <div className="flex items-center justify-between -mt-2 mb-1 ">
+                    {/* Left side: Job details */}
+                    <div className="space-y-1">
+                      {/* Job type with briefcase icon */}
+                      <div className="flex items-center">
+                        <svg className="w-5 h-5 text-gray-500 mr-2  brightness-50 opacity-60" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd" />
+                          <path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z" />
+                        </svg>
+                        <span className="text-gray-600">Full-time</span>
+                      </div>
+
+                      {/* Location with location pin icon */}
+                      <div className="flex items-center">
+                        <svg className="w-5 h-5 text-gray-500 mr-2 brightness-50 opacity-60" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-gray-600">
+                          <Highlighter className="text-gray-600" nonHighlightClass="text-gray-600" text={job.company_located_city} query={searchQuery} />
+                        </span>
+                      </div>
+
+                      {/* Salary with credit card icon */}
+                      <div className="flex items-center">
+                        <svg className="w-5 h-5 text-green-600 mr-2 brightness-50 opacity-60" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                          <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-gray-600">{job.Package || "N/A"}</span>
+                      </div>
+                    </div>
+
+                    {/* Right side: Company Logo */}
+                    <div
+                      className="flex-shrink-0 mr-4"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigateToCompanyDetails(job.company_id);
+                      }}
+                    >
+                      {jobImageUrls[job.post_id] ? (
+                        <img
+                          src={jobImageUrls[job.post_id]}
+                          alt={job.company_name}
+                          className="w-20 h-20 rounded-lg object-contain border"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-lg bg-gray-100 border flex items-center justify-center">
+                          <span className="text-gray-500 text-lg font-bold">
+                            {job.company_name?.charAt(0) || "C"}
+                          </span>
+                        </div>
+                      )}
+                    </div>
 
 
+                  </div>
 
-                {user_type !== "BME_ADMIN" && (
-                  <div className="flex justify-start space-x-3 mt-3">
-                    <button className="custom-btn" onClick={() => { navigateToJobDetails(job.post_id) }}>
-                      View More
-                    </button>
+                  {/* Job description */}
+                  <p className="text-gray-600 line-clamp-3 flex-grow">
+                    {job.job_description?.length > 50
+                      ? `${job.job_description.substring(0, 50)}...`
+                      : job.job_description || "No description available"}
+                  </p>
 
-                    {user_type === "users" &&
-                      (appliedJobs?.includes(job.post_id) ? (
+                  {/* Action buttons row */}
+                  <div className="mt-auto flex justify-between items-center">
+                    {/* Left side - Apply/Edit buttons */}
+                    <div className="flex items-center space-x-3">
+                      {user_type === "users" && !appliedJobs?.includes(job.post_id) ? (
                         <button
                           type="button"
-                          className="custom-btn"
+                          disabled={isApplying}
+                          className={`px-6 py-1 border border-black text-black font-semibold rounded-lg 
+                          hover:bg-blue-50 hover:text-blue-700 hover:border-blue-500 transition-colors
+                          ${isApplying ? "opacity-50 cursor-not-allowed" : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (isApplying) return;
+                            setIsApplying(true);
+                            applyForJob(job).finally(() => setIsApplying(false));
+                          }}
+                        >
+                          {isApplying ? "Apply Job" : "Apply Job"}
+                        </button>
+                      ) : user_type === "users" && appliedJobs?.includes(job.post_id) ? (
+                        <button
+                          type="button"
+                          className="px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleRevoke(job);
@@ -544,61 +631,131 @@ const JobList = () => {
                         >
                           Revoke
                         </button>
+                      ) : user_type === "company" && job.company_id === user_id ? (
+                        <button
+                          className="px-6 py-1 border border-blue-600 text-black font-semibold rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditPress(job);
+                          }}
+                        >
+                          Edit
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {/* Right side - Admin buttons or View More */}
+                    <div className="flex items-center space-x-3">
+                      {user_type === "BME_ADMIN" ? (
+                        <>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sessionStorage.setItem("jobList", JSON.stringify(jobs));
+                              sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+                              sessionStorage.setItem("jobListScroll", window.scrollY);
+                              sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
+                              router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
+                            }}
+                            className="px-4 py-2 border border-black text-black font-semibold rounded-lg hover:text-blue-500 hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                          >
+                            All applications
+                          </button>
+
+                          <button
+                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditPress(job);
+                            }}
+                          >
+                            <FiEdit className="text-gray-600" />
+                          </button>
+
+                          <button
+                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDelete(job);
+                            }}
+                          >
+                            <MdDeleteOutline className="text-red-600" />
+                          </button>
+                        </>
                       ) : (
                         <button
                           type="button"
-                          className="custom-btn"
+                          className="text-blue-600 hover:text-blue-800 font-medium text-md mt-4 transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
-                            applyForJob(job);
                           }}
                         >
-                          Apply Job
+                          view more...
                         </button>
-                      ))}
-
-                    {user_type === "company" && job.company_id === user_id && (
-                      <button
-                        className="custom-btn"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditPress(job);
-                        }}
-                      >
-                        Edit
-                      </button>
-                    )}
+                      )}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
+            ))}
+          </div>
+        ) : (
+          !loading && !searchQuery && (
+            <div className="text-center py-12">
+              <p className="text-text_grey text-lg">No jobs found</p>
             </div>
-          ))}
-        </div>
-      ) : (
+          )
+        )}
 
-        !loading && !searchQuery && <p className="text-text_grey">No jobs found</p>
-      )}
+        {showScrollTop && (
+          <button
+            onClick={handleScrollButton}
+            className="fixed z-[100] rounded-full bg-gray-100 shadow-lg hover:scale-105 transition cursor-pointer 
+         bottom-16 right-4 md:bottom-6 md:right-4"
+            title="Scroll to Top"
+          >
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+                <path
+                  d="M18 2 
+         a 16 16 0 1 1 0 32 
+         a 16 16 0 1 1 0 -32"
+                  fill="none"
+                  stroke="#1f1f27"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M18 2 
+         a 16 16 0 1 1 0 32"
+                  fill="none"
+                  stroke="#1f1f27"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeDasharray="80"
+                  strokeDashoffset="20"
+                />
+              </svg>
 
-
-
-
-
-
-      {showScrollTop && (
-        <button
-          onClick={handleScrollButton}
-          className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
-               bottom-16 right-4 md:bottom-6 md:right-4"
-          title="Scroll to Top"
-        >
-          <FaArrowUp />
-        </button>
-      )}
-
-
-
-
+              <svg width="26" height="26" viewBox="0 0 24 24">
+                <path
+                  d="M6 14 L12 8 L18 14"
+                  fill="none"
+                  stroke="#075cab"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <defs>
+                  <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="100%" stopColor="#1e40af" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </button>
+        )}
+      </div>
       <CustomToastContainer />
     </div>
   );

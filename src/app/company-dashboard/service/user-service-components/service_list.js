@@ -14,12 +14,12 @@ import { TiInfo } from "react-icons/ti";
 import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 import { product_category } from "@/app/constants/Data";
 import { ChevronDown, ChevronUp } from "lucide-react";
-
+import { FaBuilding } from "react-icons/fa";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
 
 
-const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear ,handleSearchResults}) => {
+const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear, handleSearchResults }) => {
   const [isOpen, setIsOpen] = useState(false);
   const handleCheckboxChange = (category) => {
     const updatedCategories = selectedCategories.includes(category)
@@ -33,11 +33,11 @@ const CategoryFilter = ({ product_category_data, selectedCategories, setSelected
     }
   };
 
-const handleClear = () => {
-  const clearedCategories = [];
-  setSelectedCategories(clearedCategories);
-  if (onClear) onClear(clearedCategories); // trigger parent refresh with empty array
-};
+  const handleClear = () => {
+    const clearedCategories = [];
+    setSelectedCategories(clearedCategories);
+    if (onClear) onClear(clearedCategories); // trigger parent refresh with empty array
+  };
 
 
   return (
@@ -66,7 +66,7 @@ const handleClear = () => {
 
       {/* Large screen header */}
       <div className="hidden md:flex justify-between items-center">
-  <h4 className="font-semibold mb-2">Select categories</h4>
+        <h4 className="font-semibold mb-2">Select categories</h4>
         <button onClick={handleClear} className="px-3 py-1 custom-btn">
           Clear
         </button>
@@ -99,13 +99,13 @@ const PromotionalSlider = () => {
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   // Fetch banners from AWS API
   useEffect(() => {
     const fetchBanners = async () => {
       try {
         setLoading(true);
-        
+
         // Call your getBannerImages API for the main banner
         const response = await apiClient.post('getBannerImages', {
           command: 'getBannerImages',
@@ -114,7 +114,7 @@ const PromotionalSlider = () => {
 
         if (response.data.status === 'success' && response.data.response.length > 0) {
           const bannerData = response.data.response[0];
-          
+
           if (bannerData.files && bannerData.files.length > 0) {
             const transformedBanners = await Promise.all(
               bannerData.files.map(async (file, index) => {
@@ -192,7 +192,7 @@ const PromotionalSlider = () => {
     if (banners.length === 0) return;
 
     setProgress(0);
-    
+
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % banners.length);
     }, 5000);
@@ -233,8 +233,8 @@ const PromotionalSlider = () => {
     <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl bg-whitesmoke">
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-center text-gray-500">
-       
-        
+
+
         </div>
       </div>
     </div>
@@ -245,17 +245,16 @@ const PromotionalSlider = () => {
   }
 
   return (
-    <div className="relative w-[calc(100vw-2rem)] md:w-[1200px] h-72 md:h-96 rounded-2xl mx-auto overflow-hidden shadow-2xl group bg-gray-200">
+    <div className="relative mt-2 mx-auto aspect-[5/1] rounded-2xl overflow-hidden group bg-gray-200">
       {/* Slides */}
       <div className="relative w-full h-full">
         {banners.map((banner, index) => (
           <div
             key={banner.id}
-            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-              index === currentSlide 
-                ? 'opacity-100 transform translate-x-0' 
+            className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentSlide
+                ? 'opacity-100 transform translate-x-0'
                 : 'opacity-0 transform translate-x-4'
-            }`}
+              }`}
           >
             {/* Background Image */}
             <div className="absolute inset-0">
@@ -280,7 +279,7 @@ const PromotionalSlider = () => {
                 />
               )}
             </div>
-            
+
             {/* Text Content - Hidden on mobile, shown on desktop */}
             <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12">
               {/* Show text content only on medium screens and above */}
@@ -298,7 +297,7 @@ const PromotionalSlider = () => {
                   {banner.cta} →
                 </button>
               </div> */}
-              
+
               {/* Mobile overlay with minimal info */}
               {/* <div 
                 className="md:hidden absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl p-4 z-10 cursor-pointer"
@@ -325,7 +324,7 @@ const PromotionalSlider = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
       </button>
-      
+
       <button
         onClick={nextSlide}
         className="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full transition-all duration-300 opacity-0 md:group-hover:opacity-100 backdrop-blur-sm border border-white/30 z-20 hidden md:block"
@@ -372,27 +371,27 @@ const ServiceList = () => {
   const [contactDetails, setContactDetails] = useState([]);
   const [openDiv, setOpenDiv] = useState(false);
 
-  const [serviceImageUrls, setServiceImageUrls] = useState({}); 
+  const [serviceImageUrls, setServiceImageUrls] = useState({});
   const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [resultCount, setResultCount] = useState(0); 
+  const [resultCount, setResultCount] = useState(0);
   const isMounted = useRef(false);
   const [userId, setUserId] = useState("");
 
   useEffect(() => {
     if (user) setUserId(user.company_id || user.user_id);
-    setFilteredServices([]); 
+    setFilteredServices([]);
   }, [user]);
 
   const navigateToServiceDetails = (service_id) => {
-    
-      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
+
+    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("serviceListScroll", window.scrollY);
+    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
     if (user_type === 'company') {
       router.push(`/company-dashboard/service/${service_id}`);
     } else if (user_type === 'users') {
@@ -422,66 +421,66 @@ const ServiceList = () => {
       console.error("Error fetching contact details:", error);
     }
   };
- const [filteredServices, setFilteredServices] = useState([]);
-const fetchServices = async (reset = false, query = "", categories = selectedCategories) => {
-  if (!reset && !lastEvaluatedKey) return;
+  const [filteredServices, setFilteredServices] = useState([]);
+  const fetchServices = async (reset = false, query = "", categories = selectedCategories) => {
+    if (!reset && !lastEvaluatedKey) return;
 
-  reset ? setLoading(true) : setIsFetchingMore(true);
-  
+    reset ? setLoading(true) : setIsFetchingMore(true);
 
-  try {
-    const trimmedQuery = query.trim();
-    const isSearch = trimmedQuery.length > 0;
 
-    let params = {};
-    let endpoint = "";
+    try {
+      const trimmedQuery = query.trim();
+      const isSearch = trimmedQuery.length > 0;
 
-    if (isSearch || categories.length > 0) {
-      params = { 
-        searchQuery: trimmedQuery,
-        command: "searchServices",
-        categories:categories,  
-      };
-      endpoint = "/searchServices";
-    } else {
-      params = {
-        command: "getAllServices",
-        limit: 20,
-        lastEvaluatedKey: reset ? null : lastEvaluatedKey,
-      };
-      endpoint = "/getAllServices";
+      let params = {};
+      let endpoint = "";
+
+      if (isSearch || categories.length > 0) {
+        params = {
+          searchQuery: trimmedQuery,
+          command: "searchServices",
+          categories: categories,
+        };
+        endpoint = "/searchServices";
+      } else {
+        params = {
+          command: "getAllServices",
+          limit: 20,
+          lastEvaluatedKey: reset ? null : lastEvaluatedKey,
+        };
+        endpoint = "/getAllServices";
+      }
+
+      if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
+
+      const response = await apiClient.post(endpoint, params);
+
+      if (response.data.status === "success") {
+
+        const services = response.data.response || [];
+        const nextKey = response.data.lastEvaluatedKey || null;
+
+        const updatedServices = reset ? services : [...filteredServices, ...services];
+        setFilteredServices(updatedServices);
+        setLastEvaluatedKey(nextKey);
+        setIsFetchingMoreContext(!!nextKey);
+        if (reset) setResultCount(response.data.count || services.length);
+
+        getImageUrls(updatedServices);
+      } else if (response.data.status === "error" && reset) {
+        setFilteredServices([]);
+        setResultCount(0);
+      }
+    } catch (error) {
+      console.error("Error fetching services:", error);
+    } finally {
+      reset ? setLoading(false) : setIsFetchingMore(false);
+
     }
-
-    if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
-
-    const response = await apiClient.post(endpoint, params);
-
-    if (response.data.status === "success") {
-     
-      const services = response.data.response || [];
-      const nextKey = response.data.lastEvaluatedKey || null;
-
-      const updatedServices = reset ? services : [...filteredServices, ...services];
-      setFilteredServices(updatedServices);
-      setLastEvaluatedKey(nextKey);
-      setIsFetchingMoreContext(!!nextKey);
-      if (reset) setResultCount(response.data.count || services.length);
-
-      getImageUrls(updatedServices); 
-    } else if (response.data.status === "error" && reset) {
-      setFilteredServices([]);
-      setResultCount(0);
-    }
-  } catch (error) {
-    console.error("Error fetching services:", error); 
-  } finally {
-    reset ? setLoading(false) : setIsFetchingMore(false);
-    
-  }
-};
+  };
 
 
-  const getImageUrls = async (services) => { 
+  const getImageUrls = async (services) => {
     let urlsObject = {};
     await Promise.all(
       services.map(async (service) => {
@@ -508,7 +507,7 @@ const fetchServices = async (reset = false, query = "", categories = selectedCat
     const shouldReset = searchParams.get("reset") === "true";
     if (shouldReset) {
       sessionStorage.clear();
-      setFilteredServices([]); 
+      setFilteredServices([]);
       setServiceImageUrls({});
       setLastEvaluatedKey(null);
       setSearchQuery("");
@@ -521,12 +520,12 @@ const fetchServices = async (reset = false, query = "", categories = selectedCat
 
     const cachedServices = sessionStorage.getItem("serviceList");
     const cachedKey = sessionStorage.getItem("lastEvaluatedKey");
-    const cachedScroll = sessionStorage.getItem("serviceListScroll"); 
-    const cachedImages = sessionStorage.getItem("serviceImageUrls"); 
+    const cachedScroll = sessionStorage.getItem("serviceListScroll");
+    const cachedImages = sessionStorage.getItem("serviceImageUrls");
 
     if (cachedServices) {
       const services = JSON.parse(cachedServices);
-      setFilteredServices(services); 
+      setFilteredServices(services);
       setLastEvaluatedKey(cachedKey || null);
       setServiceImageUrls(cachedImages ? JSON.parse(cachedImages) : {});
       setResultCount(services.length);
@@ -535,9 +534,9 @@ const fetchServices = async (reset = false, query = "", categories = selectedCat
           window.scrollTo({ top: parseInt(cachedScroll), behavior: "smooth" });
         }, 50);
       }
-      getImageUrls(services); 
+      getImageUrls(services);
     } else {
-      fetchServices(true); 
+      fetchServices(true);
     }
     isMounted.current = true;
   }, [user_type, user_id, searchParams]);
@@ -546,12 +545,12 @@ const fetchServices = async (reset = false, query = "", categories = selectedCat
     const handleBeforeUnload = () => {
       sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
       sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+      sessionStorage.setItem("serviceListScroll", window.scrollY);
+      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [filteredServices, lastEvaluatedKey, serviceImageUrls]); 
+  }, [filteredServices, lastEvaluatedKey, serviceImageUrls]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -560,36 +559,36 @@ const fetchServices = async (reset = false, query = "", categories = selectedCat
         !isFetchingMore &&
         lastEvaluatedKey
       ) {
-        fetchServices(false, searchQuery); 
+        fetchServices(false, searchQuery);
       }
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isFetchingMore, lastEvaluatedKey, filteredServices, searchQuery]);
-useEffect(() => {
-  const handleFocus = () => {
-    sessionStorage.removeItem("serviceList");
-    fetchServices(true); // fetch fresh list
-  };
+  useEffect(() => {
+    const handleFocus = () => {
+      sessionStorage.removeItem("serviceList");
+      fetchServices(true); // fetch fresh list
+    };
 
-  window.addEventListener("focus", handleFocus);
-  return () => window.removeEventListener("focus", handleFocus);
-}, []);
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, []);
 
   const product_category_data = Object.keys(product_category);
-const handleSearchResults = async (query, categories = selectedCategories) => {
-  setSearchQuery(query);
- setFilteredServices([]); 
-  setLastEvaluatedKey(null);
-  if (query.trim() === "" && categories.length === 0) {
-    setFilteredServices([]); 
+  const handleSearchResults = async (query, categories = selectedCategories) => {
+    setSearchQuery(query);
+    setFilteredServices([]);
     setLastEvaluatedKey(null);
-    setResultCount(0);
-    await fetchServices(true, "", []); 
-  } else {
-    await fetchServices(true, query, categories); 
-  }
-};
+    if (query.trim() === "" && categories.length === 0) {
+      setFilteredServices([]);
+      setLastEvaluatedKey(null);
+      setResultCount(0);
+      await fetchServices(true, "", []);
+    } else {
+      await fetchServices(true, query, categories);
+    }
+  };
 
 
   useEffect(() => {
@@ -598,29 +597,29 @@ const handleSearchResults = async (query, categories = selectedCategories) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-const handleScrollButton = () => {
-  if (showScrollTop) {
-    sessionStorage.clear();
-    setFilteredServices([]); 
-    setServiceImageUrls({});
-    setLastEvaluatedKey(null);
-    setSearchQuery("");
-    setResultCount(0);
-    setSelectedCategories([]);
-    fetchServices(true, "", []); 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  }
-};
+  const handleScrollButton = () => {
+    if (showScrollTop) {
+      sessionStorage.clear();
+      setFilteredServices([]);
+      setServiceImageUrls({});
+      setLastEvaluatedKey(null);
+      setSearchQuery("");
+      setResultCount(0);
+      setSelectedCategories([]);
+      fetchServices(true, "", []);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+  };
 
   const [selectedCategories, setSelectedCategories] = useState([]);
   const navigateToCompanyDetails = (company_id) => {
-     
-      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices)); 
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+
+    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("serviceListScroll", window.scrollY);
+    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
 
     if (user_type === 'company') {
       router.push(`/company-dashboard/company/${company_id}`);
@@ -632,11 +631,11 @@ const handleScrollButton = () => {
   };
 
   const handleEditPress = (service_id) => {
-       
-      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices)); 
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+
+    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("serviceListScroll", window.scrollY);
+    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
 
     if (user_type === 'company') {
       router.push(`/company-dashboard/service/edit/?service_id=${encodeURIComponent(JSON.stringify(service_id))}`);
@@ -648,7 +647,7 @@ const handleScrollButton = () => {
   };
 
 
-  const handleDelete = async (service) => { 
+  const handleDelete = async (service) => {
     const service_id = service.service_id;
     const confirmDelete = window.confirm("Are you sure you want to delete this post?");
     if (confirmDelete) {
@@ -698,222 +697,329 @@ const handleScrollButton = () => {
       }
     }
   };
-const handleClearCategories = () => {
-  setSelectedCategories([]);
-  handleSearchResults(searchQuery, []);
-};
+  const handleClearCategories = () => {
+    setSelectedCategories([]);
+    handleSearchResults(searchQuery, []);
+  };
 
 
-return (
-  <div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
-    {/* Banner Section - Full width without max-w-bme */}
-    <div className="w-full bg-bme_grey px-4">
-      <div className="mb-8">
-        <div className="mb-6">
-          <PromotionalSlider />
-        </div>
-      </div>
-    </div>
-
-    {/* Content Section - WITH max-w-bme */}
-    <div className="max-w-bme mx-auto px-4 py-6">
-      <div className="flex flex-col md:flex-row gap-6">
-        {/* Left Sidebar - Sticky on desktop */}
-        <div className="w-full md:w-64 lg:w-80 shrink-0">
-          <div className="sticky top-4 space-y-4">
-            {/* Search */}
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search services..." 
-                value={searchQuery}
-                onChange={(e) => handleSearchResults(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleSearchResults(searchQuery);
-                  if (e.key === "Escape") handleSearchResults("");
-                }}
-                className="p-2 pl-10 border rounded w-full"
-              />
-              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            </div>
-
-            {/* Result Count */}
-            {user_type !== "BME_ADMIN" && searchQuery && !loading && (
-              <p className="text-text_grey">
-                {resultCount > 0 ? `${resultCount} services found` : "No services found"} 
-              </p>
-            )}
-
-            {/* Show only admin count */}
-            {user_type === "BME_ADMIN" && !loading && (
-              <p className="text-text_grey">
-                {resultCount > 0 ? `${resultCount} services found` : "No services found"}
-              </p>
-            )}
-            
-            {/* Category Filter */}
-            <div className="bg-bme_white p-4 rounded-lg shadow-sm">
-              <CategoryFilter
-                product_category_data={product_category_data}
-                selectedCategories={selectedCategories}
-                setSelectedCategories={(categories) => {
-                  setSelectedCategories(categories);
-                  handleSearchResults(searchQuery, categories); 
-                }}
-                handleSearchResults={handleSearchResults} 
-                onClear={handleClearCategories}
-              />
-            </div>
+  return (
+    <div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
+      {/* Banner Section - Full width without max-w-bme */}
+      <div className="w-full bg-bme_grey px-4">
+        <div>
+          <div>
+            <PromotionalSlider />
           </div>
         </div>
+      </div>
 
-        {/* Right Content - Services List */}
-        <div className="flex-1">
-          {loading && <Loader />}
+      {/* Content Section - WITH max-w-bme */}
+      <div className="w-full mx-auto px-4 py-6">
+        <div className="flex flex-col md:flex-row gap-2">
+          {/* Left Sidebar - Sticky on desktop */}
+          <div className="w-full md:w-64 lg:w-80 shrink-0 md:h-[calc(100vh-2rem)]">
+            <div className="sticky top-4 space-y-4">
+              {/* Search */}
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search services..."
+                  value={searchQuery}
+                  onChange={(e) => handleSearchResults(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleSearchResults(searchQuery);
+                    if (e.key === "Escape") handleSearchResults("");
+                  }}
+                  className="p-2 pl-10 border rounded w-full"
+                />
+                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              </div>
 
-          {filteredServices?.length > 0 ? ( 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
-              {filteredServices.map((service) => ( 
-                <div
-                  key={service.service_id} 
-                  onClick={() => navigateToServiceDetails(service.service_id)}
-                  className="p-4 bg-bme_white bme-card-border rounded-lg cursor-pointer shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] flex flex-col"
-                >
-                  {/* Image */}
-                  <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-white-100 rounded">
-                    {loading ? (
-                      <span className="text-white-400"></span> 
-                    ) : serviceImageUrls[service.service_id] ? ( 
-                      <img
-                        src={serviceImageUrls[service.service_id]} 
-                        alt={service.title}
-                        className="w-full h-48
-                         object-contain"
-                      />
-                    ) : (
-                      <span className="text-white-400"></span>
-                    )}
-                  </div>
+              {/* Result Count */}
+              {user_type !== "BME_ADMIN" && searchQuery && !loading && (
+                <p className="text-text_grey">
+                  {resultCount > 0 ? `${resultCount} services found` : "No services found"}
+                </p>
+              )}
 
-                  <div className="flex flex-col justify-between flex-1">
-                    <div>
-                      <h4 className="text-h1 font-semibold">
-                        <SearchQueryHighlighter text={service.title} query={searchQuery} maxLength={25} /> 
-                      </h4>
-                      <p className="text-text_grey mb-2">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p> 
-                      <p className="text-text_grey mb-4">
-                        <SearchQueryHighlighter text={service.description} query={searchQuery} maxLength={30} /> 
-                      </p>
-                      <div className="flex gap-2 items-end h-[17px]">
-                        {service?.price && service.price.trim() !== "" ? (
-                          <span className="flex font-semibold items-center justify-center leading-none text-h1">
-                            <FaRupeeSign /> {service.price}
-                          </span>
+              {/* Show only admin count */}
+              {user_type === "BME_ADMIN" && !loading && (
+                <p className="text-text_grey">
+                  {resultCount > 0 ? `${resultCount} services found` : "No services found"}
+                </p>
+              )}
+
+              {/* Category Filter */}
+              <div className="bg-bme_white p-4 rounded-lg shadow-sm">
+                <CategoryFilter
+                  product_category_data={product_category_data}
+                  selectedCategories={selectedCategories}
+                  setSelectedCategories={(categories) => {
+                    setSelectedCategories(categories);
+                    handleSearchResults(searchQuery, categories);
+                  }}
+                  handleSearchResults={handleSearchResults}
+                  onClear={handleClearCategories}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Right Content - Services List */}
+          <div className="flex-1">
+            {loading && <Loader />}
+
+            {filteredServices?.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+              >
+                {filteredServices.map((service) => (
+                  <div
+                    key={service.service_id}
+                    onClick={() => navigateToServiceDetails(service.service_id)}
+                    className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col lg:flex-row cursor-pointer
+                     min-h-64 group hover:scale-[1.015] hover:z-5"
+                  >
+
+                    {/* LEFT: IMAGE */}
+                    <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
+                      <div className="w-full h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
+                        {loading ? (
+                          <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
+                        ) : serviceImageUrls[service.service_id] ? (
+                          <img
+                            src={serviceImageUrls[service.service_id]}
+                            alt={service.title}
+                            className="w-full h-full object-contain"
+                          />
                         ) : (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              getContactDetails(service?.company_id);
-                            }}
-                            className="flex items-center justify-center gap-1 hover:underline"
-                          >
-                            <MdContactPhone className="w-5 h-5" /> Contact supplier
-                          </button>
+                          <div className="w-full h-full bg-gray-200 rounded"></div>
                         )}
                       </div>
                     </div>
 
-                    {/* Buttons */}
-                    <div className="flex justify-start space-x-3 mt-3">
-                      <button className="custom-btn" onClick={() => navigateToServiceDetails(service.service_id)}> 
-                        View more
-                      </button>
-                      {(user.user_type === "BME_ADMIN" || service.company_id === user_id) ? (
-                        <>
-                          <button
-                            className="custom-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditPress(service.service_id);
-                            }}
-                          >
-                            <FaEdit />
-                          </button>
-                          <button
-                            className="custom-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(service);
-                            }}
-                          >
-                            <MdDelete />
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="custom-btn"
+                    {/* RIGHT: DETAILS */}
+                    <div className="w-full lg:w-3/4 flex flex-col h-full">
+
+                      {/* TOP SECTION */}
+                      <div>
+                        {/* Title */}
+                        <h4 className="text-lg font-bold text-gray-800">
+                          <SearchQueryHighlighter text={service.title} query={searchQuery} />
+                        </h4>
+
+                        {/* Category */}
+                        <p className="text-text_grey text-sm mb-1">
+                          ({service.category?.slice(0, 25) || "N/A"}
+                          {service.category?.length > 25 && ".."})
+                        </p>
+
+                        {/* Description */}
+                        <p className="text-text_grey text-sm mb-1">
+                          <SearchQueryHighlighter
+                            text={service.description}
+                            query={searchQuery}
+                            maxLength={70}
+                            className="text-md"
+                            nonHighlightClass="text-md"
+                          />
+                        </p>
+
+                        {/* Company name */}
+                        <div
+                          className="flex items-center gap-1 cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation();
-                            getContactDetails(service?.company_id);
+                            navigateToCompanyDetails(service.company_id);
                           }}
                         >
-                          Contact
-                        </button>
-                      )}
+                          <FaBuilding className="text-sm" />
+                          <SearchQueryHighlighter
+                            text={service.company_name}
+                            query={searchQuery}
+                            className="text-sm text-gray-800 font-semibold"
+                            nonHighlightClass="text-sm text-gray-800 font-semibold"
+                          />
+                        </div>
+                      </div>
+
+                      {/* BOTTOM SECTION — ALWAYS STAYS AT BOTTOM */}
+                      <div className="mt-auto">
+
+                        {/* PRICE OR CONTACT SUPPLIER */}
+                        <div className="flex items-center mb-2 h-6">
+                          {service?.price && service.price.trim() !== "" ? (
+                            <span className="flex items-center text-blue-600 text-lg font-semibold">
+                              <FaRupeeSign className="mr-1" /> {service.price}
+                            </span>
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                getContactDetails(service.company_id);
+                              }}
+                              className="flex items-center gap-1 text-blue-600 hover:underline"
+                            >
+                              <MdContactPhone className="w-4 h-4" /> Contact supplier
+                            </button>
+                          )}
+                        </div>
+
+                        {/* CONTACT + VIEW MORE BUTTONS */}
+                        <div className="flex items-center justify-between gap-3 pt-3">
+
+                          {/* For non-admin users */}
+                          {!(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
+                            <button
+                              className="custom-btn py-1 px-3 text-sm w-24"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                getContactDetails(service.company_id);
+                              }}
+                            >
+                              Contact
+                            </button>
+                          )}
+
+                          {/* VIEW MORE */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigateToServiceDetails(service.service_id);
+                            }}
+                            className="text-blue-600 text-sm"
+                          >
+                            View More...
+                          </button>
+                        </div>
+
+                        {/* Admin Buttons */}
+                        {(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
+                          <div className="flex space-x-3 mt-4 pt-3">
+                            <button
+                              className="custom-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditPress(service.service_id);
+                              }}
+                            >
+                              <FaEdit />
+                            </button>
+
+                            <button
+                              className="custom-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(service);
+                              }}
+                            >
+                              <MdDelete />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
                     </div>
+
                   </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            !loading && !searchQuery && <p className="text-text_grey text-center mt-8">No services found</p>
-          )}
-        </div>
-      </div>
+                ))}
+              </div>
 
-      {/* Floating scroll-to-top button */}
-      {showScrollTop && (
-        <button
-          onClick={handleScrollButton}
-          className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
-                     bottom-16 right-4 md:bottom-6 md:right-4"
-          title="Scroll to Top"
-        >
-          <FaArrowUp />
-        </button>
-      )}
-
-      {/* Contact modal */}
-      {openDiv && user_id !== contactDetails.target_user_id && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
-            <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
-              <ImCross />
-            </div>
-            <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
-              <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
-            </p>
-            {contactDetails.target_user_phone_number && (
-              <div className="p-3 border rounded-lg mt-3">
-                <div className="flex justify-start items-center border-b py-1">
-                  <p className="w-48 shrink-0">Contact Number</p>
-                  <span className="mr-1">:</span>
-                  <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
-                    {contactDetails?.target_user_phone_number}
-                  </a>
+            ) : (
+              !loading && !searchQuery && <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-100">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                  <FaSearch className="text-xl" />
                 </div>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No services found</h3>
+                <p className="text-text_grey">Try adjusting your search or filter criteria</p>
               </div>
             )}
           </div>
         </div>
-      )}
 
-      <CustomToastContainer />
+        {/* Floating scroll-to-top button */}
+        {showScrollTop && (
+          <button
+            onClick={handleScrollButton}
+            className="fixed z-[100]  rounded-full bg-gray-100 shadow-lg hover:scale-105 transition cursor-pointer 
+           bottom-16 right-4 md:bottom-6 md:right-4"
+            title="Scroll to Top"
+          >
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              {/* Outer circular progress ring */}
+              <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+                <path
+                  d="M18 2 
+           a 16 16 0 1 1 0 32 
+           a 16 16 0 1 1 0 -32"
+                  fill="none"
+                  stroke="#1f1f27"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M18 2 
+           a 16 16 0 1 1 0 32"
+                  fill="none"
+                  stroke="#1f1f27"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeDasharray="80"
+                  strokeDashoffset="20"
+                />
+              </svg>
+
+              {/* Up Arrow */}
+              <svg width="26" height="26" viewBox="0 0 24 24">
+                <path
+                  d="M6 14 L12 8 L18 14"
+                  fill="none"
+                  stroke="#075cab"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <defs>
+                  <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="100%" stopColor="#1e40af" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+
+            </div>
+          </button>
+
+        )}
+
+        {/* Contact modal */}
+        {openDiv && user_id !== contactDetails.target_user_id && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+            <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
+              <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
+                <ImCross />
+              </div>
+              <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
+                <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
+              </p>
+              {contactDetails.target_user_phone_number && (
+                <div className="p-3 border rounded-lg mt-3">
+                  <div className="flex justify-start items-center border-b py-1">
+                    <p className="w-48 shrink-0">Contact Number</p>
+                    <span className="mr-1">:</span>
+                    <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
+                      {contactDetails?.target_user_phone_number}
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <CustomToastContainer />
+      </div>
     </div>
-  </div>
-);
+  );
 };
 
 

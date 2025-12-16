@@ -3,10 +3,10 @@ import React from 'react';
 
 // Utility to escape regex special characters
 const escapeRegExp = (string) => {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole match
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 };
 
-const SearchQueryHighlighter = ({ text = '', query = '', maxLength, nonHighlightClass }) => {
+const SearchQueryHighlighter = ({ text = '', query = '', maxLength, nonHighlightClass, className }) => {
   if (!text) return null;
 
   const truncatedText = text.length > maxLength ? text.slice(0, maxLength) + '...' : text;
@@ -15,12 +15,12 @@ const SearchQueryHighlighter = ({ text = '', query = '', maxLength, nonHighlight
     return <span className={nonHighlightClass}>{truncatedText}</span>;
   }
 
-  const safeQuery = escapeRegExp(query); // ✅ escape special chars
+  const safeQuery = escapeRegExp(query);
   const regex = new RegExp(`(${safeQuery})`, 'gi');
   const parts = truncatedText.split(regex);
 
   return (
-    <>
+    <span className={className}>
       {parts.map((part, index) =>
         part.toLowerCase() === query.toLowerCase() ? (
           <mark
@@ -35,7 +35,7 @@ const SearchQueryHighlighter = ({ text = '', query = '', maxLength, nonHighlight
           </span>
         )
       )}
-    </>
+    </span>
   );
 };
 

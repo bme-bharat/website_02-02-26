@@ -36,12 +36,12 @@ const Client_UserHomeServicesSection = dynamic(
 // Main component
 const UserHome = async () => {
   return (
-    <div className="max-w-screen m-0">
+    <div className="max-w-screen m-0 ">
       <NavbarHome />
  <BannerDummy />
 
       <Client_UserHomeLoginPage />
-      <hr style={{ border: '1px solid #ccc', height: '1px' }} />
+      {/* <hr style={{ border: '1px solid #ccc', height: '1px' }} /> */}
 
       <Client_UserHomeProductsSection />
  

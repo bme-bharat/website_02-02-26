@@ -252,7 +252,7 @@ export function AccordianFAQ() {
   }, []);
 
   return (
-    <section className="max-w-bme w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 bg-bme_white">
+    <section className=" w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 bg-bme_white">
       <div className="text-center my-10 mt-5">
         <span className="inline-block px-3 py-1 text-xl font-medium rounded-full bg-blue-100 dark:bg-black dark:text-white text-bme_blue mb-4">
           Frequently Asked Questions
@@ -269,7 +269,7 @@ export function AccordianFAQ() {
             key={idx}
             className="bg-bme_white rounded-xl dark:rounded-none border border-gray-200 hover:border-blue-300 transition-all hover:shadow-lg"
           >
-            <div className="flex items-center gap-4 bg-bme_grey px-6 py-4 border-b">
+            <div className="flex items-center gap-4 bg-bme_grey px-6 py-4 border-b rounded-xl">
               <div className="p-2.5 bg-bme_white rounded-lg shadow-sm border border-gray-200">
                 {category.icon}
               </div>

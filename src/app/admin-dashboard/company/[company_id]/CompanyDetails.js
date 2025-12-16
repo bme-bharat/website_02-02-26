@@ -40,7 +40,7 @@ const CompanyDetails = ({ company_id }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
   const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
-
+  const [activeTab, setActiveTab] = useState('products');
   const [loading, setLoading] = useState(false)
   const [modalLoading, setModalLoading] = useState(true);
 
@@ -181,30 +181,30 @@ const CompanyDetails = ({ company_id }) => {
   };
 
   const handleMouseDown = (e) => {
-  if (zoomLevel > 1) {        // drag only when zoomed in
-    setIsDragging(true);
-    setStartCoords({ x: e.clientX, y: e.clientY });
-  }
-};
+    if (zoomLevel > 1) {        // drag only when zoomed in
+      setIsDragging(true);
+      setStartCoords({ x: e.clientX, y: e.clientY });
+    }
+  };
 
 
   const handleMouseMove = (e) => {
-  if (zoomLevel > 1 && isDragging) {   // drag only when zoomed
-    const deltaX = e.clientX - startCoords.x;
-    const deltaY = e.clientY - startCoords.y;
+    if (zoomLevel > 1 && isDragging) {   // drag only when zoomed
+      const deltaX = e.clientX - startCoords.x;
+      const deltaY = e.clientY - startCoords.y;
 
-    setImagePosition(prev => ({
-      top: prev.top + deltaY,
-      left: prev.left + deltaX,
-    }));
+      setImagePosition(prev => ({
+        top: prev.top + deltaY,
+        left: prev.left + deltaX,
+      }));
 
-    setStartCoords({ x: e.clientX, y: e.clientY });
-  }
-};
+      setStartCoords({ x: e.clientX, y: e.clientY });
+    }
+  };
 
   const handleMouseUp = () => {
-  setIsDragging(false);
-};
+    setIsDragging(false);
+  };
 
 
   // admin copy from here
@@ -310,7 +310,7 @@ const CompanyDetails = ({ company_id }) => {
           }}
           className="text-text_grey cursor-pointer"
         />
-             <LinkedinShareButton url={postUrl} title={item?.title}>
+        <LinkedinShareButton url={postUrl} title={item?.title}>
           <LinkedinIcon size={22} round />
         </LinkedinShareButton>
         <FacebookShareButton url={postUrl} quote={item?.title}>
@@ -322,7 +322,7 @@ const CompanyDetails = ({ company_id }) => {
         <TwitterShareButton url={postUrl} title={item?.title}>
           <TwitterIcon size={22} round />
         </TwitterShareButton>
-   
+
       </div>
     );
   };
@@ -330,195 +330,412 @@ const CompanyDetails = ({ company_id }) => {
 
   if (company) {
     return (
-      <div className="min-h-screen p-2 flex items-center justify-center bg-bme_grey max-w-bme mx-auto">
+      <div className="min-h-screen bg-bme_grey dark:bg-gray-900 py-8 transition-colors duration-300">
+        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Main Card */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-colors duration-300">
+            {/* Main Content with Two Columns */}
+            <div className="flex flex-col lg:flex-row">
+              {/* Left Column - 35% with all company info */}
+              <div className="w-full lg:w-[35%] p-5 pt-1 border-b lg:border-b-0 lg:border-r border-gray-300">
+                {/* Top Header with Back and Share */}
+                <div className="flex justify-between items-center mb-6 pb-2">
+                  {/* Back Button - Left */}
+                  <button
+                    className="flex items-center gap-2 text-gray-600 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-1.5 rounded-md transition-all duration-200 group"
+                    onClick={() => router.back()}
+                  >
+                    <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span className="font-medium">Back</span>
+                  </button>
 
-        <div className="max-w-6xl relative w-full bg-bme_white rounded-lg shadow-md p-8">
-          <div className="absolute right-5">
-            <SharePost item={company} />
-          </div>
-      
+                  {/* Share Button - Right with Hover Effect */}
+                  <div className="relative group">
+                    {/* Default Share Icon */}
+                    <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                      <svg
+                        className="w-5 h-5 text-gray-600 dark:text-gray-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                        />
+                      </svg>
+                    </button>
 
-          <div className="flex justify-center items-center" onClick={() => openModal(imageUrls[company?.fileKey], company.fileKey)}>
-            <UserProfileImage fileKey={company.fileKey} imageUrl={imageUrls[company.fileKey]} name={company.company_name} size={150} fontSize={70} className="rounded-none" />
-          </div>
-
-          <div className="flex flex-col justify-start mb-2">
-            <span className="font-bold text-h1">{company.company_name || "N/A"}</span>
-            <span className="text-sm text-text_grey -mt-1">{company?.category}</span>
-          </div>
-          <div className="space-y-4 mb-6">
-            <div className="space-y-4">
-
-              {company.Website && (
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-44 shrink-0">Website</span>
-                  <span className="mr-1">:</span>
-                  <span> {company.Website || "Not Specified"}</span>
+                    {/* Hidden SharePost Component that appears on hover */}
+                    <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                      <SharePost item={company} />
+                    </div>
+                  </div>
                 </div>
-              )}
-              {company.company_contact_number && (
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-44 shrink-0">Contact</span>
-                  <span className="mr-1">:</span>
-                  <span> {company.company_contact_number || "Not Specified"}</span>
+
+                {/* Company Profile Image and Name */}
+                <div className="text-center mb-8">
+                  <div className="flex justify-center mb-4">
+                    <div
+                      className="cursor-pointer transform hover:scale-105 transition-transform duration-200"
+                      onClick={() => openModal(imageUrls[company?.fileKey], company.fileKey)}
+                    >
+                      <UserProfileImage
+                        fileKey={company.fileKey}
+                        imageUrl={imageUrls[company.fileKey]}
+                        name={company.company_name}
+                        size={150}
+                        fontSize={70}
+                        className="rounded-xl border-4 border-white dark:border-gray-800 shadow-lg"
+                      />
+                    </div>
+                  </div>
+
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                    {company.company_name || "N/A"}
+                  </h1>
+                  <p className="text-lg text-blue-600 dark:text-blue-400 font-medium mb-4">
+                    {company?.category}
+                  </p>
+
+                  {/* Location Badges */}
+                  <div className="flex flex-wrap justify-center gap-3 mb-6">
+                    {company.company_located_city && (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {company.company_located_city}
+                      </span>
+                    )}
+                    {company.company_located_state && (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-sm font-medium">
+                        {company.company_located_state}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              )}
-              {company.business_registration_number && (
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-44 shrink-0">Business registration number</span>
-                  <span className="">: {company.business_registration_number || "Not Specified"}</span>
+
+                {/* Company Details */}
+                <div className="space-y-6">
+                  {/* Contact Information */}
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-5 transition-colors duration-300">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      Contact Information
+                    </h3>
+
+                    <div className="space-y-4">
+                      {company.company_address && (
+                        <div className="flex items-start gap-3">
+                          <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          </svg>
+                          <div>
+                            <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Address</p>
+                            <p className="text-gray-600 dark:text-gray-400 text-sm">{company.company_address}</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {company.Website && (
+                        <div className="flex items-center gap-3">
+                          <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9m0 9a9 9 0 01-9-9m9 9c0 5-4 9-9 9s-9-4-9-9m9-9a9 9 0 00-9 9" />
+                          </svg>
+                          <div>
+                            <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Website</p>
+                            <a
+                              href={company.Website.startsWith("http") ? company.Website : `https://${company.Website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors text-sm"
+                            >
+                              {company.Website}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+
+                      {company?.Email && (
+                        <div className="flex items-center gap-3">
+                          <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          <div>
+                            <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Email</p>
+                            <a
+                              href={`mailto:${company.Email}`}
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors text-sm"
+                            >
+                              {company.Email}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+
+                      {company?.business_phone_no && (
+                        <div className="flex items-center gap-3">
+                          <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          <div>
+                            <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</p>
+                            <a
+                              href={`tel:${company.business_phone_no}`}
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors text-sm"
+                            >
+                              {company.business_phone_no}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+
+                      {company?.company_contact_number && (
+                        <div className="flex items-center gap-3">
+                          <svg className="w-5 h-5 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          <div>
+                            <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Contact Number</p>
+                            <a
+                              href={`tel:${company.company_contact_number}`}
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors text-sm"
+                            >
+                              {company.company_contact_number}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Company Description */}
+                  {company.company_description && (
+                    <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-5 transition-colors duration-300">
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                        <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        About Company
+                      </h3>
+                      <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-sm">
+                        {company.company_description}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Business Registration */}
+                  {company?.cin_business_registration || company?.business_registration_number && (
+                    <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-5 transition-colors duration-300">
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                        <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Business Registration
+                      </h3>
+                      {company.cin_business_registration && (
+                        <p className="text-gray-700 dark:text-gray-300 text-sm mb-2">
+                          CIN: {company.cin_business_registration}
+                        </p>
+                      )}
+                      {company.business_registration_number && (
+                        <p className="text-gray-700 dark:text-gray-300 text-sm">
+                          Registration Number: {company.business_registration_number}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Company Info Details */}
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-5 transition-colors duration-300">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Company Details
+                    </h3>
+
+                    <div className="space-y-3">
+                      {company.company_created_on && (
+                        <div className="flex items-start gap-2">
+                          <span className="font-medium text-gray-700 dark:text-gray-300 text-sm w-40 shrink-0">Company Created:</span>
+                          <span className="text-gray-600 dark:text-gray-400 text-sm">{formatDate(company.company_created_on)}</span>
+                        </div>
+                      )}
+
+                      {company.subscription_plan && (
+                        <div className="flex items-start gap-2">
+                          <span className="font-medium text-gray-700 dark:text-gray-300 text-sm w-40 shrink-0">Subscription Plan:</span>
+                          <span className="text-gray-600 dark:text-gray-400 text-sm">{company.subscription_plan}</span>
+                        </div>
+                      )}
+
+                      {company.subscription_expires_on && (
+                        <div className="flex items-start gap-2">
+                          <span className="font-medium text-gray-700 dark:text-gray-300 text-sm w-40 shrink-0">Subscription Expires:</span>
+                          <span className="text-gray-600 dark:text-gray-400 text-sm">{formatDate(company.subscription_expires_on)}</span>
+                        </div>
+                      )}
+
+                      {(company.last_seen || company.company_created_on) && (
+                        <div className="flex items-start gap-2">
+                          <span className="font-medium text-gray-700 dark:text-gray-300 text-sm w-40 shrink-0">Last Visited:</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-gray-600 dark:text-gray-400 text-sm">
+                              {company.last_seen ? formatDate(company.last_seen) : company.company_created_on ? formatDate(company.company_created_on) : 'Not specified'}
+                            </span>
+                            <button
+                              onClick={openTrackHistoryModal}
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors text-sm"
+                            >
+                              Track history
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex flex-col gap-3">
+                    {company?.brochureKey && (
+                      <button
+                        className="flex items-center justify-center gap-2 px-4 py-3 
+                         bg-white dark:bg-gray-800 text-[#075cab] dark:text-blue-400
+                         rounded-lg font-medium shadow-sm border border-[#075cab] dark:border-blue-400
+                         transition-colors 
+                         hover:bg-[#075cab] dark:hover:bg-blue-600 hover:text-white dark:hover:text-white w-full"
+                        onClick={() => handleBrochure(company.brochureKey)}
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        View Brochure
+                      </button>
+                    )}
+
+                    {/* Admin/Company Actions */}
+                    <div className="flex flex-col gap-2">
+                      {company.admin_approval !== "Approved" && (
+                        <button
+                          className="flex items-center justify-center gap-2 px-4 py-3 
+                           bg-green-600 dark:bg-green-700 text-white
+                           rounded-lg font-medium shadow-sm
+                           transition-colors hover:bg-green-700 dark:hover:bg-green-600 w-full"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleApprove(company)
+                          }}
+                        >
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                          Approve Company
+                        </button>
+                      )}
+
+                      <button
+                        className="flex items-center justify-center gap-2 px-4 py-3 
+                         bg-blue-400 dark:bg-blue-500 text-white
+                         rounded-lg font-medium shadow-sm
+                         transition-colors hover:bg-blue-500 dark:hover:bg-blue-600 w-full"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleNavigateToEdit(company)
+                        }}
+                      >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        Edit Company
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              )}
-              {company.company_email_id && (
-                <div className="flex justify-start mb-2">
-                  <span className="font-bold w-44 shrink-0">Email</span>
-                  <span className="mr-1">:</span>
-                  <span> {company.company_email_id || "Not Specified"}</span>
+              </div>
+
+              {/* Right Column - 65% with Navbar */}
+              <div className="w-full lg:w-[65%] flex flex-col">
+                {/* Navigation Tabs */}
+                <div className="border-b border-gray-200 dark:border-gray-700">
+                  <nav className="flex space-x-2 px-6 pt-4" aria-label="Tabs">
+                    <button
+                      onClick={() => setActiveTab('products')}
+                      className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'products'
+                        ? 'border-b-2 border-blue-500 '
+                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        }`}
+                    >
+                      Products
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('services')}
+                      className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'services'
+                        ? 'border-b-2 border-blue-500 '
+                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        }`}
+                    >
+                      Services
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('forums')}
+                      className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'forums'
+                        ? 'border-b-2 border-blue-500 '
+                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        }`}
+                    >
+                      Forums
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('jobs')}
+                      className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'jobs'
+                        ? 'border-b-2 border-blue-500 '
+                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        }`}
+                    >
+                      Jobs
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('resources')}
+                      className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'resources'
+                        ? 'border-b-2 border-blue-500 '
+                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                        }`}
+                    >
+                      Resources
+                    </button>
+                  </nav>
                 </div>
-              )}
 
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-44 shrink-0">City</span>
-                <span className="mr-1">:</span>
-                <span> {company.company_located_city || "Not Specified"}</span>
+                {/* Tab Content Area */}
+                <div className="p-6">
+                  <div className={`transition-opacity duration-300 ${modalLoading ? 'opacity-0' : 'opacity-100'}`}>
+                    {activeTab === 'products' && (
+                      <CompanyProducts company_id={company.company_id} />
+                    )}
+                    {activeTab === 'services' && (
+                      <CompanyServices company_id={company.company_id} />
+                    )}
+                    {activeTab === 'forums' && (
+                      <UserForums user_id={company.company_id} />
+                    )}
+                    {activeTab === 'jobs' && (
+                      <CompanyJobs company_id={company.company_id} />
+                    )}
+                    {activeTab === 'resources' && (
+                      <UserResources user_id={company.company_id} />
+                    )}
+                  </div>
+                </div>
               </div>
-
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-44 shrink-0">State</span>
-                <span className="mr-1">:</span>
-                <span> {company.company_located_state || "Not Specified"}</span>
-              </div>
-            </div>
-
-            {company.company_description && (
-              <p className="text-justify" style={{ whiteSpace: "pre-wrap" }}>
-                {company.company_description || "Not Specified"}
-              </p>
-            )}
-
-            {company.company_address && (
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-44 shrink-0">Address</span>
-                <span className="mr-1">:</span>
-                <span> {company.company_address || "Not Specified"}</span>
-              </div>
-            )}
-            <hr className="my-4" />
-
-
-            {company.company_created_on && (
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-48 shrink-0">Company created on</span>
-                <span className="mr-1">:</span>
-                <span> {formatDate(company.company_created_on) || "Not Specified"}</span>
-              </div>
-            )}
-
-            {company.subscription_plan && (
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-48 shrink-0">Subscription plan</span>
-                <span className="mr-1">:</span>
-                <span> {company.subscription_plan || 'Not specified'}</span>
-              </div>
-            )}
-
-            {company.subscription_expires_on && (
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-48 shrink-0">Subscription expires on</span>
-                <span className="mr-1">:</span>
-                <span> {formatDate(company.subscription_expires_on) || "Not Specified"}</span>
-              </div>
-            )}
-
-            {(company.last_seen || company.company_created_on) && (
-              <div className="flex justify-start mb-2">
-                <span className="font-bold w-48 shrink-0">Last visited time  </span>
-                <span className="mr-1">:</span>
-                <span className="mr-1"> {company.last_seen
-                  ? formatDate(company.last_seen)
-                  : company.company_created_on
-                    ? formatDate(company.company_created_on)
-                    : 'Not specified'}
-                </span>
-                <span className="text-bme_blue underline cursor-pointer" onClick={openTrackHistoryModal}>Track history</span>
-
-              </div>
-            )}
-
-            {company && company.brochureKey && (
-              <button
-                className="custom-btn"
-                onClick={() => {
-                  handleBrochure(company.brochureKey);
-                }}
-              >
-                View Brochure
-              </button>
-            )}
-
-          </div>
-
-          <div className={`transition-opacity  duration-300 ${modalLoading ? 'opacity-0 min-h-[550px]' : 'opacity-100'}`}>
-
-
-            <CompanyProducts company_id={company.company_id} />
-
-            <CompanyServices company_id={company.company_id} />
-
-            <UserForums user_id={company.company_id} />
-
-            <CompanyJobs company_id={company.company_id} />
-
-            <UserResources user_id={company.company_id} />
-
-
-            <div className="w-full flex items-center justify-center mx-auto mt-3">
-
-              {/* {user.user_type === 'BME_ADMIN' && (
-                <button
-                  className="custom-btn bg-red-500 text-white hover:bg-red-600 mr-2"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleReject(company)
-                  }}
-                >
-                  Reject
-                </button>
-              )} */}
-              {company.admin_approval === "Approved" ? (
-                <></>
-              ) : (
-                <button
-                  className="custom-btn  mr-2"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleApprove(company)
-                  }
-                  }
-                >
-                  Approve
-                </button>
-              )}
-              <button
-                className="custom-btn mr-2"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleNavigateToEdit(company)
-                }}
-              >
-                Edit
-              </button>
-              <button
-                className="custom-btn"
-                onClick={() => {
-                  const confirmBack = window.confirm("Are you sure you want to go back?");
-                  if (confirmBack) {
-                    router.back();
-                  }
-                }}
-              >
-                Back
-              </button>
             </div>
           </div>
         </div>
@@ -532,18 +749,15 @@ const CompanyDetails = ({ company_id }) => {
             </div>
           </div>
         )}
-
-
-
         {/* modal for image preview with zoom in and out starts here ✅ */}
 
-       {isModalOpen && (
+        {isModalOpen && (
           <div
             className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
-          > 
+          >
             <div className="relative">
               <img
                 src={modalImage}

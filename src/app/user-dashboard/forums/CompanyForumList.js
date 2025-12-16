@@ -1347,7 +1347,7 @@ const handleEditSubmission = async (event) => {
 
   // Main render
   return (
-    <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto max-w-bme ">
+    <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto max-w-full ">
 
       {/* Sidebar*/}
       <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">

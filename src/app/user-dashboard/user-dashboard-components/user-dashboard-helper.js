@@ -73,7 +73,6 @@ const CompanyDashboardHelper = () => {
           command: "checkUserSession",
           session_id: session_id
         })
-        console.log('response',response)
         if (response?.data?.data?.isActive === false) {
           setTimeout(() => {
             setSessionExpired(true)
@@ -149,7 +148,7 @@ const timerRef = React.useRef(null);
                 onClick={handleLogout}
                 className="flex items-center custom-btn text-red-600 justify-center"
               >
-                <IoIosLogOut className="mr-2" /> Logout
+                <IoIosLogOut className="mr-2" /> Signout
               </button>
             </div>
           </div>

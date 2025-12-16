@@ -107,7 +107,7 @@ const CompanyDashboardHelper = () => {
                 onClick={handleLogout}
                 className="flex items-center custom-btn text-red-600 justify-center"
               >
-                <IoIosLogOut className="mr-2" /> Logout
+                <IoIosLogOut className="mr-2" /> Signout
               </button>
             </div>
           </div>

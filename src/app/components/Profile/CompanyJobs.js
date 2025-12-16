@@ -132,14 +132,27 @@ function CompanyJobs({ company_id }) {
     );
   };
 
-  if (!loading && jobs?.length === 0) return null;
+  if (!loading && jobs?.length === 0) {
+  return (
+    <div className="min-h-[450px] flex items-center justify-center">
+    <div className="max-w-bme mx-auto mt-4 p-8 text-center">
+      <div >
+        <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
+          No jobs yet
+        </h3>
+        <p className="text-gray-500 dark:text-gray-400">
+          No job opportunities have been posted yet.
+        </p>
+      </div>
+    </div>
+    </div>
+  );
+}
 
   return (
     <>
+    <div className="min-h-[450px]">
       <div className="max-w-bme mx-auto ">
-        <hr className="my-4" />
-
-        <h2 className="font-bold mb-4">Job posts</h2>
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {Array.isArray(jobs) &&
@@ -151,6 +164,7 @@ function CompanyJobs({ company_id }) {
 
           </div>
         </div>
+      </div>
       </div>
     </>
   );

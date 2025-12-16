@@ -67,59 +67,69 @@ function Client_UserHomeForumSection() {
   };
 
   const renderForumCard = (item) => {
-    const formattedPostedTime = new Date(item.posted_on * 1000).toLocaleDateString("en-GB");
+    const formattedPostedTime = new Date(
+      item.posted_on * 1000
+    ).toLocaleDateString("en-GB");
+
     const imageUrl = forumImageUrls[item?.forum_id];
 
-    const videoExtensions = [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".webm", ".quicktime"];
-    const isVideo = item.fileKey && videoExtensions.some((ext) => item.fileKey.endsWith(ext));
+    const videoExtensions = [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".webm"];
+    const isVideo =
+      item?.fileKey &&
+      videoExtensions.some((ext) => item.fileKey.toLowerCase().endsWith(ext));
 
-    // ⭐ CLEAN ONE-LINE TEXT
-    const oneLineText =
-      item.forum_body
-        ?.replace(/<[^>]+>/g, "") // Remove HTML tags
-        ?.replace(/\s+/g, " ") // Collapse multiple spaces
-        ?.trim() || "";
+    const hasMedia = Boolean(item?.fileKey && imageUrl);
 
     return (
       <div
-        className="border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
         onClick={() => navigateToForumDetails(item.forum_id)}
+        className="
+        w-full
+        border
+        rounded-xl
+        p-4
+        bg-bme_white
+        transition-transform duration-300
+        hover:scale-[1.02]
+        cursor-pointer
+      "
       >
-        {isVideo ? (
-          <video
-            src={imageUrl || setDefaultImage(item?.fileKey)}
-            className="w-full h-64 object-contain rounded-t-lg"
-            autoPlay
-            muted
-          />
-        ) : (
-          <img
-            src={imageUrl || setDefaultImage(item?.fileKey)}
-            alt={item.body?.slice(0, 15)}
-            className="w-full h-64 object-contain rounded-t-lg"
-            onContextMenu={(e) => e.preventDefault()}
-            onError={(e) => (e.target.src = "/assets/images/defaultImage.jpg")}
-          />
-        )}
+        <div className="flex gap-3">
 
-        <div className="mt-2">
-          {/* AUTHOR */}
-          <div className="flex flex-col justify-start mb-2">
-            <span className="font-bold text-h1">
-              {item.author?.slice(0, 25) || "N/A"} {item.author?.length > 25 && ".."}
-            </span>
-            <span className="text-sm text-text_grey -mt-1">{item?.author_category}</span>
+          {/* LEFT */}
+          <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-lg truncate">
+              {item.author || "N/A"}
+            </h3>
+            <p className="text-sm text-text_grey -mt-1 mb-1">
+              {item.author_category || ""}
+            </p>
+
+            <p className="text-md text-text_grey line-clamp-3 min-h-[60px]">
+              {item.forum_body?.replace(/<[^>]+>/g, "") || ""}
+            </p>
           </div>
 
-          {/* ⭐ ONE-LINE DESCRIPTION */}
-          <p className="text-sm text-text_grey line-clamp-1">{oneLineText}</p>
+          {/* RIGHT MEDIA */}
+          {hasMedia && (
+            <div className="w-20 h-20 rounded-lg overflow-hidden border shrink-0">
+              {isVideo ? (
+                <video src={imageUrl} muted className="w-full h-full object-cover" />
+              ) : (
+                <img src={imageUrl} className="w-full h-full object-cover" />
+              )}
+            </div>
+          )}
+        </div>
 
-          <div className="flex justify-start mb-4 mt-2">
-            <span className="font-bold w-20 shrink-0 text-sm text-text_grey">Posted on</span>
-            <span className="text-sm text-text_grey">: {formattedPostedTime || "N/A"}</span>
-          </div>
-
-          <button className="custom-btn-fill">View more</button>
+        {/* FOOTER */}
+        <div className="flex items-center justify-between mt-4">
+          <span className="text-xs text-text_grey">
+            Posted on : {formattedPostedTime}
+          </span>
+          <span className="text-sm text-bme_blue font-medium">
+            View more...
+          </span>
         </div>
       </div>
     );
@@ -131,25 +141,52 @@ function Client_UserHomeForumSection() {
 
   return (
     <>
-      <div className="max-w-bme p-[3%] md:p-0 mx-auto bg-bme_grey">
-        <hr style={{ border: "1px solid #ccc", height: "1px" }} />
+      <div className="w-full px-4 pb-4 bg-bme_grey">
+        {/* <hr style={{ border: '1px solid #ccc', height: '1px' }} /> */}
 
-        <h1 className="text-h1 font-bold text-bme_blue my-3 text-left ml-3">Forum</h1>
-
+        {/* Forums Title for Cards ✅ */}
+        <h1 className="text-h1 font-bold text-bme_blue my-3 text-left ml-3">
+          Forum
+        </h1>
+        {/* Forum Cards Starts Here */}
         <div className="relative">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className="
+                    grid
+                    gap-2
+                    grid-cols-1
+                    sm:grid-cols-2
+                    md:grid-cols-2
+                    lg:grid-cols-3
+                    xl:grid-cols-3
+                    2xl:grid-cols-4
+                  "
+          >
+
+
             {Array.isArray(forums) &&
-              forums.slice(0, 7).map((forum) => (
+              forums.slice(0, 8).map((forum) => (
                 <div key={forum.forum_id} className="company-card">
                   {renderForumCard(forum)}
                 </div>
               ))}
 
-            <div className="flex justify-center items-center" onClick={handleforumClick}>
-              <div className="company-card flex items-center justify-center p-3 w-[100%] h-[96%] m-2 cursor-pointer bg-bme_grey transition-transform duration-500 ease-in-out transform hover:scale-[1.015]">
-                <p className="m-0 flex items-center text-h1 text-bme_blue underline cursor-pointer">
-                  Explore all posts <FaArrowCircleRight className="ml-2 text-h1" />
-                </p>
+            {/* Explore all posts Card */}
+            <div className="flex justify-center items-center group" onClick={handleforumClick}>
+              <div className="company-card flex items-center justify-center p-6 w-[100%] h-[96%] m-2 cursor-pointer ">
+                <div className="flex flex-col items-center justify-center">
+                  <div className="p-4 bg-bme_blue/10 rounded-full group-hover:bg-bme_blue/20 transition-all duration-300 group-hover:shadow-md">
+                    <FaArrowCircleRight className="text-3xl text-bme_blue group-hover:rotate-90 group-hover:scale-110 transition-all duration-500" />
+                  </div>
+                  <div className="text-center">
+                    <p className="m-0 text-2xl font-semibold text-bme_blue tracking-wide">
+                      View
+                    </p>
+                    <p className="m-0 text-xl font-semibold text-bme_blue">
+                      All Posts
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

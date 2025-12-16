@@ -20,7 +20,7 @@ import { getCroppedImg } from "@/app/utils/cropImage";
 
 const CompanyProfileUpdate = () => {
     const router = useRouter();
-    const { user} = useContext(AuthContext);
+    const { user } = useContext(AuthContext);
     useEffect(() => {
         if (!user || (Array.isArray(user) && user?.length === 0)) {
             router.push('/');
@@ -367,7 +367,7 @@ const CompanyProfileUpdate = () => {
             const response = await apiClient.post('/sendUpdateEmailOtp', {
                 command: 'sendUpdateEmailOtp',
                 email: emailId,
-                     mode:"update"
+                mode: "update"
             });
             if (response.data.status === 'success') {
                 setEmailOtpSent(true);
@@ -603,7 +603,7 @@ const CompanyProfileUpdate = () => {
                 toast.success("Company profile updated successfully");
                 setTimeout(() => {
                     router.back();
-                 
+
                 }, 500);
             } else {
                 console.error(response.data.errorMessage);
@@ -653,7 +653,7 @@ const CompanyProfileUpdate = () => {
                         </span>
                         <input
                             type="text"
-                                       autoComplete="off"
+                            autoComplete="off"
                             value={postData.business_registration_number}
                             onChange={(e) =>
                                 handleInputChange("business_registration_number", e.target.value)
@@ -669,7 +669,7 @@ const CompanyProfileUpdate = () => {
                         <div className="flex items-center justify-center gap-2">
                             <input
                                 type="email"
-                                           autoComplete="off"
+                                autoComplete="off"
                                 onChange={handleEmailChange}
                                 value={emailId}
                                 className="border p-2 rounded w-full bme-input"
@@ -700,7 +700,7 @@ const CompanyProfileUpdate = () => {
                                     {emailOtp?.map((digit, index) => (
                                         <input
                                             key={index}
-                                                       autoComplete="off"
+                                            autoComplete="off"
                                             className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input "
                                             placeholder="•"
                                             type="number"
@@ -840,7 +840,7 @@ const CompanyProfileUpdate = () => {
                             </select>
                             <input
                                 type="number"
-                                           autoComplete="off"
+                                autoComplete="off"
                                 id="phoneNumber"
                                 value={phoneNumber}
                                 onChange={handlePhoneChange}
@@ -873,7 +873,7 @@ const CompanyProfileUpdate = () => {
                                     {otp?.map((digit, index) => (
                                         <input
                                             key={index}
-                                                       autoComplete="off"
+                                            autoComplete="off"
                                             className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input "
                                             placeholder="•"
                                             type="number"
@@ -905,7 +905,7 @@ const CompanyProfileUpdate = () => {
                         <span>Website</span>
                         <input
                             type="url"
-                                       autoComplete="off"
+                            autoComplete="off"
                             value={postData.Website}
                             onChange={(e) => handleInputChange("Website", e.target.value)}
                             className="border p-2 rounded w-full bme-input"
@@ -915,7 +915,7 @@ const CompanyProfileUpdate = () => {
                         <span>Company address</span>
                         <input
                             type="text"
-                                       autoComplete="off"
+                            autoComplete="off"
                             value={postData.company_address}
                             onChange={(e) =>
                                 handleInputChange("company_address", e.target.value)
@@ -938,7 +938,7 @@ const CompanyProfileUpdate = () => {
                         <span>Upload company catalogue</span>
                         <input
                             type="file"
-                                       autoComplete="off"
+                            autoComplete="off"
                             accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
 
                             onChange={handleBrochureChange}
@@ -965,7 +965,7 @@ const CompanyProfileUpdate = () => {
                         <input
                             type="file"
                             accept="image/*"
-                                       autoComplete="off"
+                            autoComplete="off"
                             id="logo_company"
                             onChange={handleFileChange}
                             className="border p-2 rounded hidden w-full"
@@ -1051,9 +1051,10 @@ const CompanyProfileUpdate = () => {
                 </div>
                 <CustomToastContainer />
             </div>
-        {showCropModal && (
+            {showCropModal && (
   <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div className="bg-bme_white rounded-xl shadow-lg w-full max-w-2xl overflow-hidden">
+    <div className="bg-bme_white rounded-xl shadow-lg w-full max-w-2xl">
+
       {/* Header */}
       <div className="px-4 py-3 border-b flex justify-between items-center">
         <h3 className="font-medium text-lg">Crop Image</h3>
@@ -1066,38 +1067,20 @@ const CompanyProfileUpdate = () => {
       </div>
 
       {/* Cropper Area */}
-<div className="relative w-full h-[500px] sm:h-[550px] bg-gray-100">
-  <Cropper
-    image={imageToCrop}
-    crop={crop}
-    zoom={zoom}
-  aspect={undefined}// makes it rectangular instead of square
-    cropSize={{ width: 400, height: 225 }} // larger crop box (16:9)
-    onCropChange={setCrop}
-    onCropComplete={onCropComplete}
-    onZoomChange={(value) => setZoom(Number(value))}
-    cropShape="rect"
-    showGrid={false}
-    style={{
-      containerStyle: {
-        width: "100%",
-        height: "100%",
-        backgroundColor: "white",
-      },
-      mediaStyle: {
-        maxHeight: "100%",
-        maxWidth: "100%",
-        objectFit: "contain",
-      },
-      cropAreaStyle: {
-        border: "2px solid white",
-        boxShadow: "0 0 0 1000px rgba(0,0,0,0.6)",
-        borderRadius: "10px",
-      },
-    }}
-  />
-</div>
-
+      <div className="relative w-full h-[300px] sm:h-[400px] md:h-[400px] bg-gray-100">
+        <Cropper
+          image={imageToCrop}
+          crop={crop}
+          zoom={zoom}
+          aspect={undefined}
+          cropSize={{ width: 400, height: 400 }}
+          onCropChange={setCrop}
+          onCropComplete={onCropComplete}
+          onZoomChange={(value) => setZoom(Number(value))}
+          cropShape="rect"
+          showGrid={false}
+        />
+      </div>
 
       {/* Controls */}
       <div className="p-4">
@@ -1125,9 +1108,12 @@ const CompanyProfileUpdate = () => {
           </button>
         </div>
       </div>
+
     </div>
   </div>
 )}
+
+
 
         </div>
     );

@@ -15,9 +15,11 @@ import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 import { product_category } from "@/app/constants/Data";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import Loader from "../Loader";
+import { FaBuilding } from "react-icons/fa";
 
 
-const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear ,handleSearchResults}) => {
+
+const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear, handleSearchResults }) => {
   const [isOpen, setIsOpen] = useState(false);
   const handleCheckboxChange = (category) => {
     const updatedCategories = selectedCategories.includes(category)
@@ -31,11 +33,11 @@ const CategoryFilter = ({ product_category_data, selectedCategories, setSelected
     }
   };
 
-const handleClear = () => {
-  const clearedCategories = [];
-  setSelectedCategories(clearedCategories);
-  if (onClear) onClear(clearedCategories); // trigger parent refresh with empty array
-};
+  const handleClear = () => {
+    const clearedCategories = [];
+    setSelectedCategories(clearedCategories);
+    if (onClear) onClear(clearedCategories); // trigger parent refresh with empty array
+  };
 
 
   return (
@@ -92,36 +94,36 @@ const handleClear = () => {
 // Place this component near the top of your file (e.g., above PromotionalSlider)
 
 const MediaRenderer = ({ fileKey, url, title, onError, onLoad }) => {
-    // Determine if the fileKey indicates a video file
-    const isVideo = fileKey.toLowerCase().endsWith('.mp4') || 
-                    fileKey.toLowerCase().endsWith('.mov') ||
-                    fileKey.toLowerCase().endsWith('.webm');
+  // Determine if the fileKey indicates a video file
+  const isVideo = fileKey.toLowerCase().endsWith('.mp4') ||
+    fileKey.toLowerCase().endsWith('.mov') ||
+    fileKey.toLowerCase().endsWith('.webm');
 
-    if (isVideo) {
-        // Render Video Element
-        return (
-            <video
-                src={url}
-                alt={title}
-                className="w-full h-full object-cover"
-                autoPlay // Start playing when visible
-                loop     // Loop the video
-                muted    // Critical for autoplay to work in browsers
-                playsInline // Recommended for mobile
-            />
-        );
-    }
-
-    // Render Image Element (Default for all other file types)
+  if (isVideo) {
+    // Render Video Element
     return (
-        <img
-            src={url}
-            alt={title}
-            className="w-full h-full object-cover"
-            onError={onError}
-            onLoad={onLoad}
-        />
+      <video
+        src={url}
+        alt={title}
+        className="w-full h-full object-cover"
+        autoPlay // Start playing when visible
+        loop     // Loop the video
+        muted    // Critical for autoplay to work in browsers
+        playsInline // Recommended for mobile
+      />
     );
+  }
+
+  // Render Image Element (Default for all other file types)
+  return (
+    <img
+      src={url}
+      alt={title}
+      className="w-full h-full object-cover"
+      onError={onError}
+      onLoad={onLoad}
+    />
+  );
 };
 const PromotionalSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -131,13 +133,13 @@ const PromotionalSlider = () => {
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   // Fetch banners from AWS API
   useEffect(() => {
     const fetchBanners = async () => {
       try {
         setLoading(true);
-        
+
         // Call your getBannerImages API for the main banner
         const response = await apiClient.post('getBannerImages', {
           command: 'getBannerImages',
@@ -146,7 +148,7 @@ const PromotionalSlider = () => {
 
         if (response.data.status === 'success' && response.data.response.length > 0) {
           const bannerData = response.data.response[0];
-          
+
           if (bannerData.files && bannerData.files.length > 0) {
             const transformedBanners = await Promise.all(
               bannerData.files.map(async (file, index) => {
@@ -221,7 +223,7 @@ const PromotionalSlider = () => {
     if (banners.length === 0) return;
 
     setProgress(0);
-    
+
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % banners.length);
     }, 5000);
@@ -262,8 +264,8 @@ const PromotionalSlider = () => {
     <div className="relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl bg-whitesmoke">
       <div className="w-full h-full flex items-center justify-center">
         <div className="text-center text-gray-500">
-       
-        
+
+
         </div>
       </div>
     </div>
@@ -274,35 +276,34 @@ const PromotionalSlider = () => {
   }
 
   return (
-    <div className="relative max-w-[1200px] mx-auto h-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl group bg-gray-200">
+    <div className="relative mt-2 mx-auto aspect-[5/1] rounded-2xl overflow-hidden group bg-gray-200">
       {/* Slides */}
       <div className="relative w-full h-full">
         {banners.map((banner, index) => (
           <div
             key={banner.id}
-            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-              index === currentSlide 
-                ? 'opacity-100 transform translate-x-0' 
-                : 'opacity-0 transform translate-x-4'
-            }`}
+            className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentSlide
+              ? 'opacity-100 transform translate-x-0'
+              : 'opacity-0 transform translate-x-4'
+              }`}
           >
             {/* Background Image */}
             <div className="absolute inset-0">
               {banner.fileKey && (
-              <MediaRenderer 
-              fileKey={banner.fileKey} 
-              url={getImageUrl(banner)} // your function that handles fallback
-              title={banner.title}
-              onError={() => handleImageError(banner.id)}
-              onLoad={() => handleImageLoad(banner.id)}
-              />
+                <MediaRenderer
+                  fileKey={banner.fileKey}
+                  url={getImageUrl(banner)} // your function that handles fallback
+                  title={banner.title}
+                  onError={() => handleImageError(banner.id)}
+                  onLoad={() => handleImageLoad(banner.id)}
+                />
               )}
             </div>
-            
+
             {/* Text Content - Hidden on mobile, shown on desktop */}
             {/* <div className="relative h-full flex items-center justify-between p-4 md:p-8 lg:p-12"> */}
-              {/* Show text content only on medium screens and above */}
-              {/* <div 
+            {/* Show text content only on medium screens and above */}
+            {/* <div 
                 className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 md:p-6 max-w-lg z-10 cursor-pointer hidden md:block"
                 onClick={() => handleBannerClick(banner)}
               >
@@ -316,9 +317,9 @@ const PromotionalSlider = () => {
                   {banner.cta} →
                 </button>
               </div> */}
-              
-              {/* Mobile overlay with minimal info */}
-              {/* <div 
+
+            {/* Mobile overlay with minimal info */}
+            {/* <div 
                 className="md:hidden absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl p-4 z-10 cursor-pointer"
                 onClick={() => handleBannerClick(banner)}
               >
@@ -343,7 +344,7 @@ const PromotionalSlider = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
       </button>
-      
+
       <button
         onClick={nextSlide}
         className="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 p-2 md:p-3 rounded-full transition-all duration-300 opacity-0 md:group-hover:opacity-100 backdrop-blur-sm border border-white/30 z-20 hidden md:block"
@@ -396,7 +397,7 @@ const ProductList = () => {
   const [isFetchingMore, setIsFetchingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [resultCount, setResultCount] = useState(0); 
+  const [resultCount, setResultCount] = useState(0);
   const isMounted = useRef(false);
   const [userId, setUserId] = useState("");
 
@@ -406,11 +407,11 @@ const ProductList = () => {
   }, [user]);
 
   const navigateToProductDetails = (product_id) => {
-    
-      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("productListScroll", window.scrollY);
-      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
+
+    sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("productListScroll", window.scrollY);
+    sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
     if (user_type === 'company') {
       router.push(`/company-dashboard/product/${product_id}`);
     } else if (user_type === 'users') {
@@ -420,16 +421,16 @@ const ProductList = () => {
     }
   };
 
-useEffect(() => {
-  const handleFocus = () => {
-    // Remove cached product list from sessionStorage
-    sessionStorage.removeItem("productList");
-    fetchProducts(true); // fetch fresh product list
-  };
+  useEffect(() => {
+    const handleFocus = () => {
+      // Remove cached product list from sessionStorage
+      sessionStorage.removeItem("productList");
+      fetchProducts(true); // fetch fresh product list
+    };
 
-  window.addEventListener("focus", handleFocus);
-  return () => window.removeEventListener("focus", handleFocus);
-}, []);
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, []);
 
   const getContactDetails = async (company_id) => {
     try {
@@ -451,63 +452,63 @@ useEffect(() => {
     }
   };
 
-const fetchProducts = async (reset = false, query = "", categories = selectedCategories) => {
-  if (!reset && !lastEvaluatedKey) return;
+  const fetchProducts = async (reset = false, query = "", categories = selectedCategories) => {
+    if (!reset && !lastEvaluatedKey) return;
 
-  reset ? setLoading(true) : setIsFetchingMore(true);
+    reset ? setLoading(true) : setIsFetchingMore(true);
 
 
-  try {
-    const trimmedQuery = query.trim();
-    const isSearch = trimmedQuery.length > 0;
+    try {
+      const trimmedQuery = query.trim();
+      const isSearch = trimmedQuery.length > 0;
 
-    let params = {};
-    let endpoint = "";
+      let params = {};
+      let endpoint = "";
 
-    if (isSearch || categories.length > 0) {
-      params = { 
-        searchQuery: trimmedQuery,
-        command: "searchProducts",
-        categories:categories,  
-      };
-      endpoint = "/searchProducts";
-    } else {
-      params = {
-        command: "getAllProducts",
-        limit: 200,
-        lastEvaluatedKey: reset ? null : lastEvaluatedKey,
-      };
-      endpoint = "/getAllProducts";
+      if (isSearch || categories.length > 0) {
+        params = {
+          searchQuery: trimmedQuery,
+          command: "searchProducts",
+          categories: categories,
+        };
+        endpoint = "/searchProducts";
+      } else {
+        params = {
+          command: "getAllProducts",
+          limit: 200,
+          lastEvaluatedKey: reset ? null : lastEvaluatedKey,
+        };
+        endpoint = "/getAllProducts";
+      }
+
+      if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
+
+      const response = await apiClient.post(endpoint, params);
+
+      if (response.data.status === "success") {
+
+        const products = response.data.response || [];
+        const nextKey = response.data.lastEvaluatedKey || null;
+        const updatedProducts = reset ? products : [...filteredProducts, ...products];
+
+        setFilteredProducts(updatedProducts);
+        setLastEvaluatedKey(nextKey);
+        setIsFetchingMoreContext(!!nextKey);
+        if (reset) setResultCount(response.data.count || products.length);
+
+        getImageUrls(updatedProducts);
+      } else if (response.data.status === "error" && reset) {
+        setFilteredProducts([])
+        setFilteredProducts([]);
+        setResultCount(0);
+      }
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    } finally {
+      reset ? setLoading(false) : setIsFetchingMore(false);
+
     }
-
-    if (user_type === "BME_ADMIN") params.access = "BME_ADMIN";
-
-    const response = await apiClient.post(endpoint, params);
-
-    if (response.data.status === "success") {
-
-      const products = response.data.response || [];
-      const nextKey = response.data.lastEvaluatedKey || null;
-      const updatedProducts = reset ? products : [...filteredProducts, ...products];
-
-      setFilteredProducts(updatedProducts);
-      setLastEvaluatedKey(nextKey);
-      setIsFetchingMoreContext(!!nextKey);
-      if (reset) setResultCount(response.data.count || products.length);
-
-      getImageUrls(updatedProducts);
-    } else if (response.data.status === "error" && reset) {
-      setFilteredProducts([])
-      setFilteredProducts([]);
-      setResultCount(0);
-    }
-  } catch (error) {
-    console.error("Error fetching products:", error);
-  } finally {
-    reset ? setLoading(false) : setIsFetchingMore(false);
-    
-  }
-};
+  };
 
 
   const getImageUrls = async (products) => {
@@ -597,19 +598,19 @@ const fetchProducts = async (reset = false, query = "", categories = selectedCat
   }, [isFetchingMore, lastEvaluatedKey, filteredProducts, searchQuery]);
 
   const product_category_data = Object.keys(product_category);
-const handleSearchResults = async (query, categories = selectedCategories) => {
-  setSearchQuery(query);
- setFilteredProducts([]);
-  setLastEvaluatedKey(null);
-  if (query.trim() === "" && categories.length === 0) {
+  const handleSearchResults = async (query, categories = selectedCategories) => {
+    setSearchQuery(query);
     setFilteredProducts([]);
     setLastEvaluatedKey(null);
-    setResultCount(0);
-    await fetchProducts(true, "", []); 
-  } else {
-    await fetchProducts(true, query, categories);
-  }
-};
+    if (query.trim() === "" && categories.length === 0) {
+      setFilteredProducts([]);
+      setLastEvaluatedKey(null);
+      setResultCount(0);
+      await fetchProducts(true, "", []);
+    } else {
+      await fetchProducts(true, query, categories);
+    }
+  };
 
 
   useEffect(() => {
@@ -618,29 +619,29 @@ const handleSearchResults = async (query, categories = selectedCategories) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-const handleScrollButton = () => {
-  if (showScrollTop) {
-    sessionStorage.clear();
-    setFilteredProducts([]);
-    setProductImageUrls({});
-    setLastEvaluatedKey(null);
-    setSearchQuery("");
-    setResultCount(0);
-    setSelectedCategories([]); // clear selected categories
-    fetchProducts(true, "", []); // fetch all products
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  }
-};
+  const handleScrollButton = () => {
+    if (showScrollTop) {
+      sessionStorage.clear();
+      setFilteredProducts([]);
+      setProductImageUrls({});
+      setLastEvaluatedKey(null);
+      setSearchQuery("");
+      setResultCount(0);
+      setSelectedCategories([]); // clear selected categories
+      fetchProducts(true, "", []); // fetch all products
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+  };
 
   const [selectedCategories, setSelectedCategories] = useState([]);
   const navigateToCompanyDetails = (company_id) => {
-     
-      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("productListScroll", window.scrollY);
-      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
+
+    sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("productListScroll", window.scrollY);
+    sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
 
     if (user_type === 'company') {
       router.push(`/company-dashboard/company/${company_id}`);
@@ -652,11 +653,11 @@ const handleScrollButton = () => {
   };
 
   const handleEditPress = (product_id) => {
-       
-      sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("productListScroll", window.scrollY);
-      sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
+
+    sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("productListScroll", window.scrollY);
+    sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
 
     if (user_type === 'company') {
       router.push(`/company-dashboard/product/edit/?product_id=${encodeURIComponent(JSON.stringify(product_id))}`);
@@ -718,255 +719,311 @@ const handleScrollButton = () => {
       }
     }
   };
-const handleClearCategories = () => {
-  setSelectedCategories([]);
-  handleSearchResults(searchQuery, []); // pass empty array to reset
-};
+  const handleClearCategories = () => {
+    setSelectedCategories([]);
+    handleSearchResults(searchQuery, []); // pass empty array to reset
+  };
 
 
-return (
-<div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
-  {/* 🔥 TOP BANNERS SECTION */}
-    {/* 🔥 TOP BANNERS SECTION - WITHOUT max-w-bme */}
-  <div className="w-full bg-bme_grey px-4">
-    <div className="mb-8">
-      <div className="mb-6">
-        <PromotionalSlider />
-      </div>
-    </div>
-  </div>
-
-  <div className="max-w-bme mx-auto px-4 py-6">
-    <div className="flex flex-col md:flex-row gap-6">
-    {/* Left Sidebar */}
-    <div className="w-full md:w-64 lg:w-80 shrink-0">
-      {/* 🔥 STICKY CONTAINER - Everything inside this div will stick */}
-      <div className="sticky top-4 space-y-4">
-        {/* Search */}
-        <div className="relative">
-          <input
-            type="text"
-            placeholder="Search products..."
-            value={searchQuery}
-            onChange={(e) => handleSearchResults(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleSearchResults(searchQuery);
-              if (e.key === "Escape") handleSearchResults("");
-            }}
-            className="p-3 pl-10 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-          />
-          <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-        </div>
-
-        {/* Result Count - Moved INSIDE sticky container */}
-        {searchQuery && !loading && (
-          <p className="text-text_grey">
-            {resultCount > 0 ? `${resultCount} products found` : "No products found"}
-          </p>
-        )}
-
-        {/* Admin Count - Moved INSIDE sticky container */}
-        {user_type === "BME_ADMIN" && !loading && (
-          <p className="text-text_grey">
-            {resultCount > 0 ? `${resultCount} products found` : "No products found"}
-          </p>
-        )}
-
-        {/* Category Filter - Moved INSIDE sticky container */}
-        <div className="bg-bme_white p-4 rounded-lg shadow-sm border border-gray-200"> 
-          <CategoryFilter
-            product_category_data={product_category_data}
-            selectedCategories={selectedCategories}
-            setSelectedCategories={(categories) => {
-              setSelectedCategories(categories);
-              handleSearchResults(searchQuery, categories);
-            }}
-            handleSearchResults={handleSearchResults}
-            onClear={handleClearCategories}
-          />
+  return (
+    <div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
+      {/* 🔥 TOP BANNERS SECTION */}
+      <div className="w-full bg-bme_grey px-4">
+        <div>
+          <div >
+            <PromotionalSlider />
+          </div>
         </div>
       </div>
-      {/* 🔥 END STICKY CONTAINER */}
-    </div>
 
-    {/* Right Side - Product List */}
-    <div className="flex-1">
-      {loading && <Loader />}
-
-      {filteredProducts?.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-          {filteredProducts.map((product) => (
-            <div
-              key={product.product_id}
-              onClick={() => navigateToProductDetails(product.product_id)}
-              className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
-              border border-gray-100 flex flex-col group cursor-pointer"
-            >
-              {/* Image */}
-              <div className="flex justify-center items-center w-full h-48 mb-4 p-2 bg-gray-50 rounded-lg overflow-hidden">
-                {loading ? (
-                  <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
-                ) : productImageUrls[product.product_id] ? (
-                  <img
-                    src={productImageUrls[product.product_id]}
-                    alt={product.title}
-                    className="w-full h-48 object-contain cursor-pointer group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 rounded">
-                  
-                  </div>
-                )}
+      <div className="w-full m-0 mx-auto px-4 py-4">
+        <div className="flex flex-col md:flex-row gap-2">
+          {/* Left Sidebar */}
+          <div className="w-full md:w-64 lg:w-80 shrink-0 md:h-[calc(100vh-2rem)]">
+            {/* 🔥 STICKY CONTAINER - Everything inside this div will stick */}
+            <div className="sticky top-4 space-y-4">
+              {/* Search */}
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={(e) => handleSearchResults(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleSearchResults(searchQuery);
+                    if (e.key === "Escape") handleSearchResults("");
+                  }}
+                  className="p-3 pl-10 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               </div>
 
-              {/* Content */}
-              <div className="flex flex-col justify-between flex-1">
-                <div>
+              {/* Result Count - Moved INSIDE sticky container */}
+              {searchQuery && !loading && (
+                <p className="text-text_grey">
+                  {resultCount > 0 ? `${resultCount} products found` : "No products found"}
+                </p>
+              )}
+
+              {/* Admin Count - Moved INSIDE sticky container */}
+              {user_type === "BME_ADMIN" && !loading && (
+                <p className="text-text_grey">
+                  {resultCount > 0 ? `${resultCount} products found` : "No products found"}
+                </p>
+              )}
+
+              {/* Category Filter - Moved INSIDE sticky container */}
+              <div className="bg-bme_white p-4 rounded-lg shadow-sm border border-gray-200">
+                <CategoryFilter
+                  product_category_data={product_category_data}
+                  selectedCategories={selectedCategories}
+                  setSelectedCategories={(categories) => {
+                    setSelectedCategories(categories);
+                    handleSearchResults(searchQuery, categories);
+                  }}
+                  handleSearchResults={handleSearchResults}
+                  onClear={handleClearCategories}
+                />
+              </div>
+            </div>
+            {/* 🔥 END STICKY CONTAINER */}
+          </div>
+
+          {/* Right Side - Product List */}
+          <div className="flex-1">
+            {loading && <Loader />}
+
+            {filteredProducts?.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {filteredProducts.map((product) => (
                   <div
-                    className="flex flex-col justify-start mb-2 cursor-pointer"
-                    onClick={() => navigateToCompanyDetails(product?.company_id)}
+                    key={product.product_id}
+                    onClick={() => navigateToProductDetails(product.product_id)}
+                    className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
+                              border border-gray-100 flex flex-col lg:flex-row group cursor-pointer min-h-64 group hover:scale-[1.015] hover:z-5"
                   >
-                    <span className="font-bold text-gray-800">
-                      <SearchQueryHighlighter text={product?.company_name} query={searchQuery} maxLength={25} />
-                    </span>
-                    <span className="text-sm text-text_grey -mt-1">
-                      <SearchQueryHighlighter text={product?.company_category} query={searchQuery} />
-                    </span>
-                  </div>
+                    {/* Column 1: Image */}
+                    <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
+                      <div className="w-full h-48 lg:h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
+                        {loading ? (
+                          <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
+                        ) : productImageUrls[product.product_id] ? (
+                          <img
+                            src={productImageUrls[product.product_id]}
+                            alt={product.title}
+                            className="w-full h-full object-contain cursor-pointer group-hover:scale-105 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 rounded">
+                            {/* Keep your existing placeholder */}
+                          </div>
+                        )}
+                      </div>
+                    </div>
 
-                  <h4 className="text-lg font-semibold text-gray-900 mb-1">
-                    <SearchQueryHighlighter text={product.title} query={searchQuery} maxLength={25} />
-                  </h4>
-                  <p className="text-text_grey text-sm mb-2">({product.category?.slice(0, 25) || "N/A"} {product.category?.length > 25 && ".."})</p>
-                  <p className="text-text_grey text-sm mb-4">
-                    <SearchQueryHighlighter text={product.description} query={searchQuery} maxLength={30} />
-                  </p>
+                    {/* Column 2: Product Details */}
+                    <div className="w-full lg:w-3/4 flex flex-col h-full">
 
-                  {product?.status === "Available" ? (
-                    <div className="flex gap-2 items-end h-[17px]">
-                      {product?.price ? (
-                        <span className="flex font-medium items-center justify-center leading-none text-black text-base">
-                           <span className="text-medium mr-1">₹ </span> {product.price}
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
+                      {/* TOP SECTION */}
+                      <div>
+
+                        {/* Product Title */}
+                        <h4 className="text-lg font-bold text-gray-800">
+                          <SearchQueryHighlighter text={product.title} query={searchQuery} maxLength={35} />
+                        </h4>
+
+                        {/* Category */}
+                        <p className="text-text_grey text-sm mb-1">
+                          ({product.category?.slice(0, 25) || "N/A"} {product.category})
+                        </p>
+
+                        {/* Description */}
+                        <p className="text-text_grey text-sm mb-1">
+                          <SearchQueryHighlighter
+                            text={product.description}
+                            query={searchQuery}
+                            maxLength={70}
+                            className="text-md font-normal"
+                            nonHighlightClass="text-md font-normal"
+                          />
+                        </p>
+
+                        {/* Company Name */}
+                        <div
+                          className="flex flex-col cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation();
-                            getContactDetails(product?.company_id);
+                            navigateToCompanyDetails(product?.company_id);
                           }}
-                          className="flex items-center justify-center gap-1 hover:underline text-blue-600"
                         >
-                          <MdContactPhone className="w-5 h-5" /> Contact supplier
-                        </button>
-                      )}
-                    </div>
-                  ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
-                    <p className="text-red-500 font-semibold text-lg">{product.status}</p>
-                  ) : null}
-                </div>
+                          <div className="flex items-center gap-1">
+                            <FaBuilding className="text-sm" />
+                            <SearchQueryHighlighter
+                              maxLength={25}
+                              text={product?.company_name}
+                              query={searchQuery}
+                              className="text-sm text-gray-800 font-semibold"
+                              nonHighlightClass="text-sm text-gray-800 font-semibold"
+                            />
+                          </div>
+                        </div>
 
-                {/* Buttons */}
-                <div className="flex justify-start space-x-3 mt-4 pt-3 border-t border-gray-100">
-                  <button 
-                  className="custom-btn"
-                    onClick={() => navigateToProductDetails(product.product_id)}
-                  >
-                    View more
-                  </button>
-                  {(user.user_type === "BME_ADMIN" || product.company_id === user_id) ? (
-                    <>
-                      <button
-                        className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditPress(product.product_id);
-                        }}
-                      >
-                        <FaEdit />
-                      </button>
-                      <button
-                        className="p-2 bg-gray-100 text-red-600 rounded-lg hover:bg-gray-200 transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete(product);
-                        }}
-                      >
-                        <MdDelete />
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                     className="custom-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        getContactDetails(product?.company_id);
-                      }}
-                    >
-                      Contact
-                    </button>
-                  )}
+                      </div>
+
+                      {/* BOTTOM SECTION – STAYS AT BOTTOM ALWAYS */}
+                      <div className="mt-auto">
+
+                        {/* Price OR Supplier Contact */}
+                        {product?.price ? (
+                          <div className="flex items-center mb-2">
+                            <span className="text-xl text-blue-600 font-semibold mr-1">₹</span>
+                            <span className="text-blue-600 text-lg">{product.price}</span>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              getContactDetails(product?.company_id);
+                            }}
+                            className="flex items-center gap-1 hover:underline text-blue-600 text-lg mb-2"
+                          >
+                            <MdContactPhone className="w-5 h-5" />
+                            Contact supplier
+                          </button>
+                        )}
+
+                        {/* CONTACT + VIEW MORE */}
+                        <div className="flex items-center justify-between gap-3 pt-3">
+                          {!(user.user_type === "BME_ADMIN" || product.company_id === user_id) && (
+                            <button
+                              className="custom-btn py-1 px-3 text-sm w-24"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                getContactDetails(product?.company_id);
+                              }}
+                            >
+                              Contact
+                            </button>
+                          )}
+
+                          {user.user_type !== "BME_ADMIN" && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateToProductDetails(product.product_id);
+                              }}
+                              className="text-blue-600 text-sm mt-3"
+                            >
+                              View More...
+                            </button>
+                          )}
+
+                        </div>
+
+                      </div>
+
+                    </div>
+
+
+                  </div>
+                ))}
+              </div>
+            ) : (
+              !loading && !searchQuery && (
+                <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-100">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
+                    <FaSearch className="text-xl" />
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+                  <p className="text-text_grey">Try adjusting your search or filter criteria</p>
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+      {showScrollTop && (
+        <button
+          onClick={handleScrollButton}
+          className="fixed z-[100]  rounded-full bg-gray-100 shadow-lg hover:scale-105 transition cursor-pointer 
+           bottom-16 right-4 md:bottom-6 md:right-4"
+          title="Scroll to Top"
+        >
+          <div className="relative w-12 h-12 flex items-center justify-center">
+            {/* Outer circular progress ring */}
+            <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+              <path
+                d="M18 2 
+           a 16 16 0 1 1 0 32 
+           a 16 16 0 1 1 0 -32"
+                fill="none"
+                stroke="#1f1f27"
+                strokeWidth="2"
+              />
+              <path
+                d="M18 2 
+           a 16 16 0 1 1 0 32"
+                fill="none"
+                stroke="#1f1f27"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeDasharray="80"
+                strokeDashoffset="20"
+              />
+            </svg>
+
+            {/* Up Arrow */}
+            <svg width="26" height="26" viewBox="0 0 24 24">
+              <path
+                d="M6 14 L12 8 L18 14"
+                fill="none"
+                stroke="#075cab"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <defs>
+                <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="100%" stopColor="#1e40af" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+
+          </div>
+        </button>
+
+      )}
+
+      {/* Contact modal */}
+      {openDiv && user_id !== contactDetails.target_user_id && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+          <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
+            <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
+              <ImCross />
+            </div>
+            <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
+              <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
+            </p>
+            {contactDetails.target_user_phone_number && (
+              <div className="p-3 border rounded-lg mt-3">
+                <div className="flex justify-start items-center border-b py-1">
+                  <p className="w-48 shrink-0">Contact Number</p>
+                  <span className="mr-1">:</span>
+                  <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
+                    {contactDetails?.target_user_phone_number}
+                  </a>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        !loading && !searchQuery && (
-          <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-100">
-            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
-              <FaSearch className="text-xl" />
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
-            <p className="text-text_grey">Try adjusting your search or filter criteria</p>
+            )}
           </div>
-        )
+        </div>
       )}
-    </div>
-  </div>
-  </div>
-{showScrollTop && (
-    <button
-      onClick={handleScrollButton}
-      className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
-                 bottom-16 right-4 md:bottom-6 md:right-4"
-      title="Scroll to Top"
-    >
-      <FaArrowUp />
-    </button>
-  )}
 
-  {/* Contact modal */}
-  {openDiv && user_id !== contactDetails.target_user_id && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-      <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
-        <div className="absolute top-0 right-4 p-4" onClick={() => setOpenDiv(false)}>
-          <ImCross />
-        </div>
-        <p className="p-4 px-6 md:p-2 md:px-4 border rounded-full text-text_grey flex mt-6 gap-2 justify-center items-center">
-          <TiInfo className="w-10 h-5 hidden md:flex" />{contactDetails?.successMessage || ''}
-        </p>
-        {contactDetails.target_user_phone_number && (
-          <div className="p-3 border rounded-lg mt-3">
-            <div className="flex justify-start items-center border-b py-1">
-              <p className="w-48 shrink-0">Contact Number</p>
-              <span className="mr-1">:</span>
-              <a href={`tel:${contactDetails?.target_user_phone_number}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500">
-                {contactDetails?.target_user_phone_number}
-              </a>
-            </div>
-          </div>
-        )}
-      </div>
+      <CustomToastContainer />
     </div>
-  )}
-
-  <CustomToastContainer />
-</div>
-);
+  );
 };
 
 export default ProductList;
-  {/* Floating scroll-to-top button */}
-  
+{/* Floating scroll-to-top button */ }

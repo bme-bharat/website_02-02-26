@@ -93,7 +93,23 @@ function UserForums({ user_id }) {
     <Loader />
   }
 
-  if (!loading && forums?.length === 0) return null;
+  if (!loading && forums?.length === 0) {
+  return (
+    <div className="min-h-[450px] flex items-center justify-center">
+    <div className="max-w-bme mx-auto mt-4 p-8 text-center">
+      <div >
+
+        <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
+          No forums posted yet
+        </h3>
+        <p className="text-gray-500 dark:text-gray-400">
+          No forum discussions have been posted yet.
+        </p>
+      </div>
+    </div>
+    </div>
+  );
+}
 
   const setDefaultImage = (fileKey) => {
     if (fileKey) {
@@ -158,12 +174,8 @@ function UserForums({ user_id }) {
 
   return (
     <>
+    <div className="min-h-[450px]">
       <div className="max-w-bme  mx-auto">
-        <hr className="my-4" />
-
-        <h2 className="font-bold mb-4 ">Posts</h2>
-
-
         {/* Forum Cards Starts Here */}
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -177,6 +189,7 @@ function UserForums({ user_id }) {
           </div>
         </div>
       </div>
+    </div>
     </>
   );
 }

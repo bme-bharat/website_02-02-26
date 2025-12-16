@@ -141,11 +141,9 @@ function Client_UserHomeCompaniesSection() {
   return (
     <>
 
-      <div className="max-w-bme w-full py-1 px-0 mx-auto bg-bme_grey truncate">
+      <div className=" w-full py-1 px-0 mx-auto bg-bme_grey truncate">
         {/* companies Title for Cards ✅ */}
-        <h1 className="text-h1 font-bold text-bme_blue mt-5 mb-3 text-left ml-3">
-          Companies
-        </h1>
+        
         {/*Companies card for small screen section ✅ */}
         {/* <div className="relative sm:hidden">
           <div className="flex  justify-end mr-9 mt-[-20px]">
@@ -190,28 +188,48 @@ function Client_UserHomeCompaniesSection() {
           </Swiper>
         </div> */}
         {/*Companies card for large screen section ✅ */}
-        <div className="relative ">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.isArray(companies) &&
-              companies?.slice(0, 7).map((company) => (
-                <div key={company.company_id} className="company-card">
-                  {renderCompanyCard(company)}
-                </div>
-              ))}
+        <div className="relative mt-6 mx-auto w-[70%] rounded-2xl overflow-hidden group">
+         <div className="relative w-full h-full">
+           {/* Explore Companies Image Card */}
+          <div
+            className="group relative cursor-pointer"
+            onClick={handlecompanyClick}
+          >
+            <div
+              className="
+                m-2
+                aspect-[3/1]
+                rounded-2xl
+                overflow-hidden
+                transition-all
+                duration-300
+              "
+            >
+              <img
+                src="/assets/images/Exp_comp.jpg"  
+                alt="Explore Companies"
+                className="
+                  w-full
+                  h-full
+                  object-cover
+                  transition-transform
+                  duration-500
+                "
+              />
 
-            {/* Explore all companies Card */}
-            <div className="flex justify-center items-center" onClick={handlecompanyClick}>
-              <div className="company-card flex items-center justify-center p-3 w-[100%] h-[96%] m-2  cursor-pointer bg-bme_grey  transition-transform duration-500 ease-in-out transform hover:scale-[1.015]">
-                <p
-
-                  className="m-0 flex items-center text-h1 text-bme_blue underline cursor-pointer"
-                >
-                  Explore all companies <FaArrowCircleRight className="ml-2 text-h1" />
-                </p>
+              {/* Overlay */}
+              <div
+                className="
+                  absolute inset-0
+                  
+                  flex items-center justify-center
+                "
+              >
               </div>
             </div>
-
           </div>
+         </div>
+
         </div>
 
       </div>

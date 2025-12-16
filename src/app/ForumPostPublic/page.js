@@ -229,7 +229,6 @@ const ForumPostPublic = () => {
   // >>> SIMPLE AUTH CHECK <<<
   const requireLogin = (actionName = 'perform this action') => {
   if (!isAuthenticated) {
-    toast.info(`Please login to ${actionName}`);
     router.push('/login');
     return false;
   }
@@ -271,10 +270,10 @@ const ForumPostPublic = () => {
     <>
       <NavbarHome />
 
-      <div className="w-full mx-auto max-w-bme min-h-screen bg-bme_grey flex gap-4 p-3">
+      <div className="w-full mx-auto min-h-screen bg-bme_grey flex gap-4 p-3">
 
         {/* LEFT SIDEBAR */}
-        <aside className="hidden lg:block w-3/12 bg-white border border-gray-200 rounded-xl p-4 h-fit sticky top-24 space-y-6">
+        <aside className="hidden lg:block w-2/12 bg-white border border-gray-200 rounded-xl p-4 h-fit sticky top-24 space-y-6">
           <div>
             <div className="relative">
               <CiSearch className="absolute left-3 top-3 text-gray-400 text-xl" />
@@ -327,16 +326,17 @@ const ForumPostPublic = () => {
               readOnly
             ></textarea>
 
-            <div className="flex justify-between mt-2">
-              <button 
-                className="px-3 py-2 bg-bme_blue text-white rounded-lg flex items-center"
-                onClick={() => requireLogin('import files')}
+            <div className="flex items-center justify-center space-x-2 mt-3">
+              <button
+                onClick={() => requireLogin('import')}
+                className="flex items-center   justify-center px-2 py-2 bg-bme_blue text-white rounded-lg  focus:outline-none transition-all"
               >
-                Import <FaImages className="ml-1" />
+                Import  <FaImages className="font-bold ml-1" style={{ fill: 'white' }} />
               </button>
-              <button 
-                className="px-4 py-2 bg-bme_blue text-white rounded-lg"
-                onClick={() => requireLogin('post content')}
+
+              <button
+                onClick={() => requireLogin('post')}
+                className="flex items-center justify-center px-3 py-2 bg-bme_blue text-white rounded-3xl focus:outline-none transition-all"
               >
                 Post
               </button>
@@ -345,7 +345,8 @@ const ForumPostPublic = () => {
         </aside>
 
         {/* MAIN FEED */}
-        <main className="w-full lg:w-6/12 space-y-4">
+        <main
+         className="w-full lg:w-7/12 space-y-4">
           {isLoading ? (
             <div className="text-center py-10">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-bme_blue mx-auto"></div>

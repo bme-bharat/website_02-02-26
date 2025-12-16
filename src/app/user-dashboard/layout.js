@@ -24,7 +24,7 @@ export default function UserLayout({ children }) {
         <NavbarUser />
         <UserDashboardHelper />
  
-    <main >{children}</main>
+    <main className="w-full px-0" >{children}</main>
         
 
         <FooterUser   />

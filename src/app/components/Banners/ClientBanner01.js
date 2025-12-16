@@ -160,7 +160,7 @@ const ClientBanner01 = ({ images, bannerData }) => {
   };
 
   return (
-    <div className="bg-bme_grey max-w-[1200px]  mx-auto">
+    <div className="bg-white  px-5 mx-auto">
       <div className="relative overflow-hidden bg-bme_grey mx-auto">
         {/* Slides */}
         <div
@@ -173,7 +173,7 @@ const ClientBanner01 = ({ images, bannerData }) => {
           {extendedImages.map((url, index) => (
             <div
               key={index}
-              className="min-w-full bg-bme_grey cursor-pointer overflow-hidden rounded-xl h-[140px] sm:h-[250px] md:h-[260px] lg:h-[400px]"
+              className="min-w-full bg-bme_grey cursor-pointer overflow-hidden rounded-xl aspect-[3/1]"
               onClick={handleBannerClick}
             >
               {url?.toLowerCase().endsWith(".mp4") ? (

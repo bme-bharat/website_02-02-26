@@ -36,7 +36,7 @@ function Client_UserHomeServicesSection() {
     try {
       const res = await apiClient.post("/getAllServices", {
         command: "getAllServices",
-        limit: 7
+        limit: 9
       });
 
 
@@ -102,61 +102,83 @@ function Client_UserHomeServicesSection() {
   };
 
   const navigateToServiceDetails = (service_id) => {
-   
+
     const dashboardPath =
       usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard";
 
     router.push(`${dashboardPath}/service/${service_id}`);
   };
   const renderserviceCard = (item) => {
-    const formattedPostedTime = new Date(item.posted_on * 1000).toLocaleDateString("en-GB");
+  const imageUrl = servicesImageUrls[item.service_id];
 
-    // Debugging the servicesImageUrls and ensuring it has the correct value
-    const imageUrl = servicesImageUrls[item.service_id];
-
-    const videoExtensions = [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".webm", ".quicktime"];
-    const isVideo = item.fileKey && videoExtensions.some(ext => item.fileKey.endsWith(ext));
-
-    return (
-      <div
-        className="border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
-        onClick={() => navigateToServiceDetails(item.service_id)}
-      >
-        {/* Conditional rendering for video or image */}
-
+  return (
+    <div
+      className="
+        w-full
+        h-[380px]
+        border
+        rounded-xl
+        p-4
+        hover:shadow-lg
+        cursor-pointer
+        bg-bme_white
+        transition-transform duration-300
+        hover:scale-[1.02]
+      "
+      onClick={() => navigateToServiceDetails(item.service_id)}
+    >
+      {/* IMAGE */}
+      <div className="h-[45%] overflow-hidden">
         <img
           src={imageUrl || setDefaultImage(item?.images[0])}
-          alt={item.title?.slice(0, 15)}
+          alt={item.title}
           onContextMenu={(e) => e.preventDefault()}
-          onError={(e) => e.target.src = '/assets/images/defaultImage.jpg'}
-          className="w-full h-64 object-contain rounded-t-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
+          onError={(e) => (e.target.src = "/assets/images/defaultImage.jpg")}
+          className="w-full h-full object-contain rounded-lg"
         />
-        <div className="mt-2 truncate">
-          <div className="flex flex-col justify-start mb-2 truncate">
-            <span className="font-bold truncate">
-              {item.company_name?.slice(0, 25) || "N/A"} {item.company_name?.length > 25 && ".."}
-            </span>
-            <span className="text-sm text-text_grey -mt-1 truncate">{item?.company_category}</span>
-          </div>
+      </div>
 
-          <h4 className="text-h1 font-semibold truncate">{item.title?.slice(0, 25) || "N/A"} {item.title?.length > 25 && ".."} </h4>
-          <p className="text-text_grey mb-4 truncate">({item.category?.slice(0, 25) || "N/A"} {item.category?.length > 25 && ".."})</p>
+      {/* CONTENT */}
+      <div className="h-[55%] mt-3 flex flex-col">
+        <div className="mb-2 truncate">
+          <span className="font-bold truncate">
+            {item.company_name?.slice(0, 25) || "N/A"}
+            {item.company_name?.length > 25 && ".."}
+          </span>
+          <p className="text-sm text-text_grey truncate">
+            {item.company_category}
+          </p>
+        </div>
 
-          <p className="text-text_grey mb-4 truncate">{item.description.slice(0, 35)}...</p>
-          <div className="flex gap-2 items-end h-[17px] truncate">
-            {item?.price && (
-              <span className="flex font-semibold text-h1 items-center justify-center leading-none truncate">
-                <FaRupeeSign /> {item.price}
-              </span>
-            )}
+        <h4 className="text-h1 font-semibold truncate">
+          {item.title?.slice(0, 25) || "N/A"}
+          {item.title?.length > 25 && ".."}
+        </h4>
 
-          </div>
+        <p className="text-text_grey truncate">
+          ({item.category?.slice(0, 25) || "N/A"}
+          {item.category?.length > 25 && ".."})
+        </p>
 
-          <button className="custom-btn-fill mt-4 truncate">View more</button>
+        <p className="text-text_grey mt-2 truncate">
+          {item.description?.slice(0, 35)}...
+        </p>
+
+        <div className="mt-auto pb-2">
+          {item?.price && (
+            <div className="flex items-center font-semibold text-h1">
+              <FaRupeeSign /> {item.price}
+            </div>
+          )}
+          <button className="custom-btn-fill w-full">
+            View more
+          </button>
         </div>
       </div>
-    );
-  };
+    </div>
+  );
+};
+
 
   const handleserviceClick = () => {
     router.push(
@@ -170,7 +192,7 @@ function Client_UserHomeServicesSection() {
 
   return (
     <>
-      <div className="max-w-bme p-[3%] md:p-0 md:pt-0 pt-0 mx-auto bg-bme_grey">
+      <div className="w-full pb-4 px-4 bg-bme_grey">
 
         {/* service Title for Cards ✅ */}
         <h1 className="text-h1 font-bold text-bme_blue my-3 text-left ml-3">
@@ -178,23 +200,41 @@ function Client_UserHomeServicesSection() {
         </h1>
         {/* service Cards Starts Here */}
         <div className="relative">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className="
+              grid
+              gap-2
+              grid-cols-1
+              sm:grid-cols-2
+              md:grid-cols-3
+              lg:grid-cols-5
+              xl:grid-cols-5
+            "
+          >
+
             {Array.isArray(service) &&
-              service.slice(0, 7).map((service) => (
+              service.slice(0, 9).map((service) => (
                 <div key={service.service_id} className="company-card">
                   {renderserviceCard(service)}
                 </div>
               ))}
 
             {/* Explore all services Card */}
-            <div className="flex justify-center items-center" onClick={handleserviceClick}>
-              <div className="company-card flex items-center justify-center p-3 w-[100%] h-[96%] m-2 cursor-pointer bg-bme_grey  transition-transform duration-500 ease-in-out transform hover:scale-[1.015]">
-                <p
-
-                  className="m-0 flex items-center text-h1 text-bme_blue underline cursor-pointer"
-                >
-                  Explore all services <FaArrowCircleRight className="ml-2 text-h1" />
-                </p>
+            <div className="flex justify-center items-center group" onClick={handleserviceClick}>
+              <div className="company-card flex items-center justify-center p-6 w-[100%] h-[96%] m-2 cursor-pointer ">
+                <div className="flex flex-col items-center justify-center">
+                  <div className="p-4 bg-bme_blue/10 rounded-full group-hover:bg-bme_blue/20 transition-all duration-300 group-hover:shadow-md">
+                    <FaArrowCircleRight className="text-3xl text-bme_blue group-hover:rotate-90 group-hover:scale-110 transition-all duration-500" />
+                  </div>
+                  <div className="text-center">
+                    <p className="m-0 text-2xl font-semibold text-bme_blue tracking-wide">
+                      View
+                    </p>
+                    <p className="m-0 text-xl font-semibold text-bme_blue">
+                      All Services
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

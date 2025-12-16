@@ -24,6 +24,8 @@ const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
     return null;
   }
 
+  
+
 
   const user_id = user.company_id
 
@@ -155,7 +157,11 @@ const [showImageModal, setShowImageModal] = useState(false);
               {/* Profile Image */}
               <div 
                 className="cursor-pointer transform hover:scale-105 transition-transform duration-200 mb-4"
-                onClick={() => setShowImageModal(true)}
+                onClick={() => {
+                  if (imageUrl && posts?.fileKey) {
+                    setShowImageModal(true);
+                  }
+                }}
               >
                 <UserProfileImage
                   name={posts.first_name}
@@ -262,18 +268,24 @@ const [showImageModal, setShowImageModal] = useState(false);
     
     {/* College/University */}
     <div className="mb-4">
-      <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
-        <div className="grid grid-cols-12 gap-2 items-baseline">
-          <div className="col-span-3 flex justify-between items-baseline">
-            <span className="font-medium text-gray-900 dark:text-white">College/University</span>
-            <span className="font-medium text-gray-900 dark:text-white">:</span>
-          </div>
-          <span className="text-medium text-gray-500 dark:text-white col-span-8">
-            {posts.college || 'Not specified'}
-          </span>
-        </div>
+  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+    {/* Mobile: Stack vertically, Desktop: Grid layout */}
+    <div className="flex flex-col sm:grid sm:grid-cols-12 sm:gap-2 sm:items-baseline">
+      {/* Label Section */}
+      <div className="sm:col-span-3 flex justify-between items-baseline mb-1 sm:mb-0">
+        <span className="font-medium text-gray-900 dark:text-white">College/University</span>
+        <span className="font-medium text-gray-900 dark:text-white">:</span>
+      </div>
+      
+      {/* Value Section */}
+      <div className="sm:col-span-8">
+        <span className="text-medium text-gray-500 dark:text-white break-words whitespace-normal">
+          {posts.college || 'Not specified'}
+        </span>
       </div>
     </div>
+  </div>
+</div>
     
     {/* Qualification */}
     <div className="mb-4">

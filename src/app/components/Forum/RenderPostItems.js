@@ -48,21 +48,21 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, us
         }
         return true;
     };
-    
-useEffect(() => {
-    if (isModalOpen) {
-        // Disable background scroll
-        document.body.style.overflow = 'hidden';
-    } else {
-        // Re-enable scroll
-        document.body.style.overflow = '';
-    }
 
-    // Clean up on unmount
-    return () => {
-        document.body.style.overflow = '';
-    };
-}, [isModalOpen]);
+    useEffect(() => {
+        if (isModalOpen) {
+            // Disable background scroll
+            document.body.style.overflow = 'hidden';
+        } else {
+            // Re-enable scroll
+            document.body.style.overflow = '';
+        }
+
+        // Clean up on unmount
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, [isModalOpen]);
 
 
     const openModal = (imageUrl, fileKey) => {
@@ -96,24 +96,24 @@ useEffect(() => {
         const count = await getForumCommentsCount(item.forum_id);
         setCommentsCount(count);
     };
-  const textareaRef = useRef(null);
-  // Toggle comments function update cheyyi
-const toggleCommentsSection = () => {
-    if (!requireLogin('comment')) return;
-    
-    setIsCommentsOpen((prev) => {
-        const newState = !prev;
-        if (!prev) {
-            incrementViewCount(item.forum_id);
-        }
-        return newState;
-    });
-};
+    const textareaRef = useRef(null);
+    // Toggle comments function update cheyyi
+    const toggleCommentsSection = () => {
+        if (!requireLogin('comment')) return;
+
+        setIsCommentsOpen((prev) => {
+            const newState = !prev;
+            if (!prev) {
+                incrementViewCount(item.forum_id);
+            }
+            return newState;
+        });
+    };
     useEffect(() => {
-    if (isCommentsOpen && textareaRef.current) {
-      textareaRef.current.focus();
-    }
-  }, [isCommentsOpen]);
+        if (isCommentsOpen && textareaRef.current) {
+            textareaRef.current.focus();
+        }
+    }, [isCommentsOpen]);
 
     // Read more functionality
     const [isExpanded, setIsExpanded] = useState(false);
@@ -196,56 +196,56 @@ const toggleCommentsSection = () => {
         <div className="w-full flex flex-col bg-bme_white rounded-lg shadow-md mb-4 border border-gray-300" ref={postRef} data-post-id={item.forum_id}>
             {/* Post Header */}
 
-<div className="flex p-4 pb-1 border-b">
-  {/* User Profile Image */}
-  <div className="flex-shrink-0">
-    <UserProfileImage
-      fileKey={item.author_fileKey}
-      imageUrl={imageUrlProfile}
-      name={item.author}
-      size={40}
-    />
-  </div>
+            <div className="flex p-4 pb-1 border-b">
+                {/* User Profile Image */}
+                <div className="flex-shrink-0">
+                    <UserProfileImage
+                        fileKey={item.author_fileKey}
+                        imageUrl={imageUrlProfile}
+                        name={item.author}
+                        size={40}
+                    />
+                </div>
 
-  {/* Main Content */}
-     <div className="ml-4 flex-1">
+                {/* Main Content */}
+                <div className="ml-4 flex-1">
                     <div className="flex justify-between">
-                      <div className="inline-flex flex-col justify-start mb-2 cursor-pointer">
-  <div className="flex items-center gap-2">
-    <span
-      onClick={(e) => {
-        e.stopPropagation();
-        navigateToUserDetails(item?.user_id, item?.user_type);
-      }}
-      className="font-bold text-base"
-    >
-      <SearchQueryHighlighter text={item?.author} query={searchQuery} maxLength={40} />
-    </span>
+                        <div className="inline-flex flex-col justify-start mb-2 cursor-pointer">
+                            <div className="flex items-center gap-2">
+                                <span
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        navigateToUserDetails(item?.user_id, item?.user_type);
+                                    }}
+                                    className="font-bold text-base"
+                                >
+                                    <SearchQueryHighlighter text={item?.author} query={searchQuery} maxLength={40} />
+                                </span>
 
-    {/* Trending badge inline */}
-    {item.isTrending === "yes" && (
-      <span className="bg-red-100 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full">
-        🔥 Trending
-      </span>
-    )}
-  </div>
+                                {/* Trending badge inline */}
+                                {item.isTrending === "yes" && (
+                                    <span className="bg-red-100 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full">
+                                        🔥 Trending
+                                    </span>
+                                )}
+                            </div>
 
-  <span
-    onClick={(e) => {
-      e.stopPropagation();
-      navigateToUserDetails(item?.user_id, item?.user_type);
-    }}
-    className="text-sm text-text_grey -mt-1"
-  >
-    <SearchQueryHighlighter
-      text={item?.author_category}
-      query={searchQuery}
-      nonHighlightClass={"text-sm text-text_grey -mt-1"}
-    />
-  </span>
-</div>
+                            <span
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigateToUserDetails(item?.user_id, item?.user_type);
+                                }}
+                                className="text-sm text-text_grey -mt-1"
+                            >
+                                <SearchQueryHighlighter
+                                    text={item?.author_category}
+                                    query={searchQuery}
+                                    nonHighlightClass={"text-sm text-text_grey -mt-1"}
+                                />
+                            </span>
+                        </div>
 
-     
+
                         <div>
                             <div className="flex space-x-1 items-end justify-end">
 
@@ -278,22 +278,20 @@ const toggleCommentsSection = () => {
                 </div>
 
 
-  {item.user_id === user_id && (
-    <div className="ml-2 flex space-x-2 items-start">
-    
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          handleDelete(item);
-        }}
-      >
-        <FaTrash className="w-5 h-5 text-red-600" />
-      </button>
-    </div>
-  )}
-</div>
+                {item.user_id === user_id && (
+                    <div className="ml-2 flex space-x-2 items-start">
 
-
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(item);
+                            }}
+                        >
+                            <FaTrash className="w-5 h-5 text-red-600" />
+                        </button>
+                    </div>
+                )}
+            </div>
 
 
 
@@ -357,106 +355,106 @@ const toggleCommentsSection = () => {
 
 
             {/* Post Middle */}
-          <div className="pt-3 px-4">
-  {/* Top Row: Reactions & Views */}
-  <div className="flex justify-between items-center mb-1 min-h-[40px]">
-    {/* Reactions */}
-    <div className="flex items-center space-x-2 flex-shrink-0 min-w-[100px] h-8">
-      <DisplayReactions
-        reactions={reactionData}
-        forumId={item.forum_id}
-        navigateToUserDetails={navigateToUserDetails}
-        reaction_id={reaction_id}
-        highlightReaction={highlightReaction}
-      />
-    </div>
+            <div className="pt-3 px-4">
+                {/* Top Row: Reactions & Views */}
+                <div className="flex justify-between items-center mb-1 min-h-[40px]">
+                    {/* Reactions */}
+                    <div className="flex items-center space-x-2 flex-shrink-0 min-w-[100px] h-8">
+                        <DisplayReactions
+                            reactions={reactionData}
+                            forumId={item.forum_id}
+                            navigateToUserDetails={navigateToUserDetails}
+                            reaction_id={reaction_id}
+                            highlightReaction={highlightReaction}
+                        />
+                    </div>
 
-    {/* Views */}
-    <div className="flex items-center space-x-4 text-sm text-gray-600">
-      <span className="flex items-center justify-center text-xsl">
-        <EyeIcon className="w-4 h-4 mr-1" /> {item.viewsCount || 0}
-      </span>
-    </div>
-  </div>
+                    {/* Views */}
+                    <div className="flex items-center space-x-4 text-sm text-gray-600">
+                        <span className="flex items-center justify-center text-xsl">
+                            <EyeIcon className="w-4 h-4 mr-1" /> {item.viewsCount || 0}
+                        </span>
+                    </div>
+                </div>
 
-  {/* Bottom Row - Action Buttons */}
-  <div className="border-t border-gray-200 flex items-center justify-between px-0 py-1.5 min-h-[48px]">
-    {/* Left: Reaction Button */}
-    <div className="flex-shrink-0 w-[120px] h-full flex items-center">
-      <ReactionsComponent
-        forumId={item.forum_id}
-        userId={user_id}
-        onUpdate={setReactionData}
-        requireLogin={() => requireLogin('react to posts')}
-      />
-    </div>
+                {/* Bottom Row - Action Buttons */}
+                <div className="border-t border-gray-200 flex items-center justify-between px-0 py-1.5 min-h-[48px]">
+                    {/* Left: Reaction Button */}
+                    <div className="flex-shrink-0 w-[120px] h-full flex items-center">
+                        <ReactionsComponent
+                            forumId={item.forum_id}
+                            userId={user_id}
+                            onUpdate={setReactionData}
+                            requireLogin={() => requireLogin('react to posts')}
+                        />
+                    </div>
 
-    {/* Center: Comment Button */}
-    <div className="flex-grow flex justify-center h-full items-center">
-      <button
-        onClick={toggleCommentsSection}
-        className="flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors"
-      >
-        <FaComment className="text-gray-600 mr-1" />
-        {commentsCount > 0 && <span>{commentsCount}</span>}
-        <span>Comment</span>
-      </button>
-    </div>
+                    {/* Center: Comment Button */}
+                    <div className="flex-grow flex justify-center h-full items-center">
+                        <button
+                            onClick={toggleCommentsSection}
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors"
+                        >
+                            <FaComment className="text-gray-600 mr-1" />
+                            {commentsCount > 0 && <span>{commentsCount}</span>}
+                            <span>Comment</span>
+                        </button>
+                    </div>
 
-    {/* Right: Share Buttons */}
-    <div className="flex-shrink-0 flex items-center space-x-2 h-full">
-      {/* Mobile Share */}
-      <button className="sm:hidden flex items-center space-x-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors">
-        <FaShareAlt className="text-gray-600" />
-        <span className="text-sm">Share</span>
-      </button>
+                    {/* Right: Share Buttons */}
+                    <div className="flex-shrink-0 flex items-center space-x-2 h-full">
+                        {/* Mobile Share */}
+                        <button className="sm:hidden flex items-center space-x-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors">
+                            <FaShareAlt className="text-gray-600" />
+                            <span className="text-sm">Share</span>
+                        </button>
 
-      {/* Desktop Share Buttons */}
-      <div className="hidden sm:flex items-center space-x-2">
-        <button className="sm:hidden flex items-center space-x-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors"
-          onClick={() => requireLogin('share posts')}>
-          <FaShareAlt className="text-gray-600" />
-          <span className="text-sm">Share</span>
-      </button>
+                        {/* Desktop Share Buttons */}
+                        <div className="hidden sm:flex items-center space-x-2">
+                            <button className="sm:hidden flex items-center space-x-1 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-black dark:text-white transition-colors"
+                                onClick={() => requireLogin('share posts')}>
+                                <FaShareAlt className="text-gray-600" />
+                                <span className="text-sm">Share</span>
+                            </button>
 
-      <FaShareAlt
-          onClick={() => {
-              if (!requireLogin('share posts')) return;
-              navigator.clipboard.writeText(postUrl).then(() => {
-                  toast.info("Link copied to clipboard!");
-              }).catch((error) => {
-                  console.error("Failed to copy link: ", error);
-              });
-          }}
-          className="text-text_grey cursor-pointer w-5 h-5"
-      />
+                            <FaShareAlt
+                                onClick={() => {
+                                    if (!requireLogin('share posts')) return;
+                                    navigator.clipboard.writeText(postUrl).then(() => {
+                                        toast.info("Link copied to clipboard!");
+                                    }).catch((error) => {
+                                        console.error("Failed to copy link: ", error);
+                                    });
+                                }}
+                                className="text-text_grey cursor-pointer w-5 h-5"
+                            />
 
-      <LinkedinShareButton url={postUrl} title={item.title}
-          onClick={() => requireLogin('share posts')}>
-          <LinkedinIcon size={22} round />
-      </LinkedinShareButton>
+                            <LinkedinShareButton url={postUrl} title={item.title}
+                                onClick={() => requireLogin('share posts')}>
+                                <LinkedinIcon size={22} round />
+                            </LinkedinShareButton>
 
-      <FacebookShareButton url={postUrl} quote={item.title}
-          onClick={() => requireLogin('share posts')}>
-          <FacebookIcon size={22} round />
-      </FacebookShareButton>
+                            <FacebookShareButton url={postUrl} quote={item.title}
+                                onClick={() => requireLogin('share posts')}>
+                                <FacebookIcon size={22} round />
+                            </FacebookShareButton>
 
-      <WhatsappShareButton url={postUrl} title={item?.title}
-          onClick={() => requireLogin('share posts')}>
-          <WhatsappIcon size={22} round />
-      </WhatsappShareButton>
+                            <WhatsappShareButton url={postUrl} title={item?.title}
+                                onClick={() => requireLogin('share posts')}>
+                                <WhatsappIcon size={22} round />
+                            </WhatsappShareButton>
 
-      <TwitterShareButton url={postUrl} title={item.title}
-          onClick={() => requireLogin('share posts')}>
-          <TwitterIcon size={22} round />
-      </TwitterShareButton>
-      </div>
-    </div>
-  </div>
-</div>
+                            <TwitterShareButton url={postUrl} title={item.title}
+                                onClick={() => requireLogin('share posts')}>
+                                <TwitterIcon size={22} round />
+                            </TwitterShareButton>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
 
-        
+
 
             {/* Comment Section */}
             {
@@ -502,7 +500,7 @@ const toggleCommentsSection = () => {
                         }}
                         className="text-text_grey cursor-pointer w-5 h-5"
                     />
-                      <LinkedinShareButton url={postUrl} title={item.title}>
+                    <LinkedinShareButton url={postUrl} title={item.title}>
                         <LinkedinIcon size={22} round />
                     </LinkedinShareButton>
                     <FacebookShareButton url={postUrl} quote={item.title}>
@@ -514,7 +512,7 @@ const toggleCommentsSection = () => {
                     <TwitterShareButton url={postUrl} title={item.title}>
                         <TwitterIcon size={22} round />
                     </TwitterShareButton>
-                  
+
                 </div>
             </div>
         </div >

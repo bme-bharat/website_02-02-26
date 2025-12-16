@@ -35,6 +35,8 @@ const LoginVerifyOtp = () => {
   const [alertVisible, setAlertVisible] = useState(false);
   const [deleteAccount, setDeleteAccount] = useState(false);
   const [approve, setApprove] = useState(false);
+  const [otpError, setOtpError] = useState(false);
+
 
   // State for timer
   const [timer, setTimer] = useState(30);
@@ -113,55 +115,77 @@ const LoginVerifyOtp = () => {
     }
   }, [otp]); // This effect runs whenever the OTP changes
   const handleVerifyOTP = () => {
-    const enteredOTP = otp.join('');
-    if (enteredOTP.length !== 6 || !/^\d+$/.test(enteredOTP)) {
-      toast.error("Please enter a valid 6-digit OTP");
-      return;
-    }
+  const enteredOTP = otp.join('');
 
-    setLoading(true);
-    if (loginType === "Phone") {
-      apiClient.post('/verifyOtpMsg91', {
-        command: 'verifyOtpMsg91',
-        otp: enteredOTP,
-        user_phone_number: fullPhoneNumber,
-      })
-        .then((res) => {
-          setLoading(false);
-          if (res.data.type === "success") {
-            handleUserDetailsFetch();
-          } else {
-            toast.error('The entered OTP does not match')
-          }
-        })
-        .catch((error) => {
-          setLoading(false);
-          toast.error("You don't have an internet connection");
-        });
+  if (enteredOTP.length !== 6 || !/^\d+$/.test(enteredOTP)) {
+    toast.error("Please enter a valid 6-digit OTP");
+    return;
+  }
 
-    } else {
-      apiClient.post('/verifyEmailOtp', {
-        command: 'verifyEmailOtp',
-        otp: enteredOTP,
-        email: userEmail,
-      })
-        .then((res) => {
-          setLoading(false);
-          if (res.data.status === "success") {
-            handleUserDetailsFetch();
-          } else {
-            toast.error('The entered OTP does not match')
-          }
-        })
-        .catch((error) => {
-          setLoading(false);
+  setLoading(true);
 
-          toast.error("You don't have an internet connection");
-        });
-    }
+  const clearOTPInputs = () => {
+    // Turn all boxes red
+    setOtpError(true);
 
+    // Clear the OTP digits
+    setOTP(['', '', '', '', '', '']);
 
+    // Focus on first box
+    setTimeout(() => {
+      otpInputs.current[0]?.focus();
+    }, 100);
+
+    // Remove red after 2 seconds
+    setTimeout(() => {
+      setOtpError(false);
+    }, 2000);
   };
+
+  if (loginType === "Phone") {
+    apiClient.post('/verifyOtpMsg91', {
+      command: 'verifyOtpMsg91',
+      otp: enteredOTP,
+      user_phone_number: fullPhoneNumber,
+    })
+      .then((res) => {
+        setLoading(false);
+
+        if (res.data.type === "success") {
+          handleUserDetailsFetch();
+        } else {
+          toast.error('The entered OTP does not match');
+          clearOTPInputs();   
+        }
+      })
+      .catch(() => {
+        setLoading(false);
+        toast.error("You don't have an internet connection");
+      });
+
+  } else {
+    apiClient.post('/verifyEmailOtp', {
+      command: 'verifyEmailOtp',
+      otp: enteredOTP,
+      email: userEmail,
+    })
+      .then((res) => {
+        setLoading(false);
+
+        if (res.data.status === "success") {
+          handleUserDetailsFetch();
+        } else {
+          toast.error('The entered OTP does not match');
+          clearOTPInputs();   
+        }
+      })
+      .catch(() => {
+        setLoading(false);
+        toast.error("You don't have an internet connection");
+      });
+  }
+};
+
 
   const getDeviceInfo = () => {
     const userAgent = navigator.userAgent;
@@ -228,7 +252,7 @@ const LoginVerifyOtp = () => {
         setTimeout(() => {
           login(res.data.status_message);
           router.replace('/user-dashboard');
-        }, 500);
+        }, 100);
    
 
       } else if (res.data.status_message.user_type === 'company') {
@@ -256,7 +280,7 @@ const LoginVerifyOtp = () => {
             login(res.data.status_message);
             router.replace('/company-dashboard');
            
-          }, 500);
+          }, 100);
         } else if (res.data.status_message.admin_approval === "Rejected") {
           setLoading(false);
           setAlertMessage("Your company has been rejected. Press OK to Delete Account");
@@ -273,7 +297,7 @@ const LoginVerifyOtp = () => {
     setTimeout(() => {
       login(res.data.status_message);
       router.replace('/admin-dashboard');
-    }, 500);
+    }, 100);
  
   };
 
@@ -318,7 +342,10 @@ const LoginVerifyOtp = () => {
             <input
               key={index}
                 autoComplete="off"
-              className="w-12 h-12 border rounded text-center text-xl focus:outline-none focus:border-blue-500 bme-input"
+              className={`w-12 h-12 border rounded text-center text-xl focus:outline-none bme-input
+                          ${otpError ? 'border-red-200 text-red-300' : 'focus:border-blue-500'}
+                        `}
+
               placeholder="•"
               type="number"
               maxLength={1}

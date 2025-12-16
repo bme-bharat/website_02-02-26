@@ -95,7 +95,22 @@ function UserResources({ user_id }) {
     <Loader />
   }
 
-  if (!loading && resources?.length === 0) return null;
+  if (!loading && resources?.length === 0) {
+  return (
+    <div className="min-h-[450px] flex items-center justify-center">
+    <div className="max-w-bme mx-auto mt-4 p-8 text-center">
+      <div >
+        <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
+          No resources yet
+        </h3>
+        <p className="text-gray-500 dark:text-gray-400">
+          No resources have been posted yet.
+        </p>
+      </div>
+    </div>
+    </div>
+  );
+}
 
     const setDefaultImage = (fileKey) => {
     if (fileKey) {
@@ -158,10 +173,8 @@ function UserResources({ user_id }) {
 
   return (
     <>
+    <div className="min-h-[450px]">
       <div className="max-w-bme  mx-auto">
-        <hr className="my-4" />
-
-        <h2 className="font-bold mb-4 ">Resources</h2>
 
         {/* Resource Cards Starts Here */}
         <div className="relative">
@@ -175,6 +188,7 @@ function UserResources({ user_id }) {
 
           </div>
         </div>
+      </div>
       </div>
     </>
   );

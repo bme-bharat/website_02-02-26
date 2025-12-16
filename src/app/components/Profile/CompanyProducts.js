@@ -109,7 +109,22 @@ function CompanyProducts({ company_id }) {
   };
 
 
-  if (!loading && product?.length === 0) return null;
+  if (!loading && product?.length === 0) {
+  return (
+    <div className="min-h-[450px] flex items-center justify-center">
+    <div className="max-w-bme mx-auto mt-4 p-8 text-center">
+      <div >
+        <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
+          No products yet
+        </h3>
+        <p className="text-gray-500 dark:text-gray-400">
+          No products have been posted yet.
+        </p>
+      </div>
+    </div>
+    </div>
+  );
+}
 
     const setDefaultImage = (fileKey) => {
     if (fileKey) {
@@ -140,15 +155,15 @@ function CompanyProducts({ company_id }) {
         <div className="mt-2">
           <div className="flex flex-col justify-start mb-2">
             <span className="font-bold ">
-              {item.company_name?.slice(0, 25) || "N/A"} {item.company_name?.length > 25 && ".."}
+              {item.company_name?.slice(0, 25) || "N/A"} {item.company_name?.length > 20 && ".."}
             </span>
             <span className="text-xs text-text_grey -mt-1">{item?.company_category}</span>
           </div>
 
-          <h4 className="text-h1 font-semibold">{item.title?.slice(0, 25) || "N/A"} {item.title?.length > 25 && ".."} </h4>
+          <h4 className="text-h1 font-semibold">{item.title?.slice(0, 20) || "N/A"} {item.title?.length > 20 && ".."} </h4>
           <p className="text-text_grey mb-4">({item.category?.slice(0, 25) || "N/A"} {item.category?.length > 25 && ".."})</p>
 
-          <p className="text-text_grey mb-4">{item.description.slice(0, 35)}...</p>
+          <p className="text-text_grey mb-4">{item.description.slice(0, 25)}...</p>
           <div className="flex gap-2 items-end h-[17px]">
             {item?.price && (
               <span className="flex font-semibold text-h1 items-center justify-center leading-none">
@@ -166,12 +181,8 @@ function CompanyProducts({ company_id }) {
 
   return (
     <>
+    <div className="min-h-[450px]">
       <div className="max-w-bme  md:pt-0 pt-0 mt-4  mx-auto">
-        <hr className="my-4" />
-
-
-        <h2 className="font-bold mb-4">Company products</h2>
-
         {/* product Cards Starts Here */}
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -184,6 +195,7 @@ function CompanyProducts({ company_id }) {
           </div>
         </div>
       </div>
+    </div>
     </>
   );
 }

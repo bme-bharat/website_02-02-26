@@ -18,7 +18,9 @@ const bannerOptions = [
     { id: 'serviceAd01', label: 'ServiceAd', banner_id: 'serviceAd01' },
     { id: 'banner01', label: 'Home banner App', banner_id: 'ban01' },
     { id: 'adbanner01', label: 'Middle banner App', banner_id: 'adban01' },
-    { id: 'adbanner02', label: 'Down banner App', banner_id: 'adban02' }
+    { id: 'adbanner02', label: 'Down banner App', banner_id: 'adban02' },
+    {id:'productAdWeb',label:'productAd Web',banner_id:'webProductAd01'},
+    {id:'serviceAdWeb',label:'serviceAd Web',banner_id:'webServiceAd01'}
 ]
 
 const Banners = () => {
@@ -434,7 +436,7 @@ const Banners = () => {
     };
 
     return (
-        <div className="flex h-screen max-w-bme mx-auto mt-5 bg-gray-50 dark:bg-bme_grey">
+        <div className="flex h-screen max-w-bme mx-auto mt-5 gap-2 bg-gray-50 dark:bg-bme_grey">
             {/* Sidebar */}
             <div className="w-64 bg-bme_white shadow-md">
                 <div className="p-4 border-b border-gray-200">
@@ -461,6 +463,29 @@ const Banners = () => {
                     </ul>
                 </nav>
             </div>
+            {/* <div className='bg-white'>
+                <div className="p-4 border-b border-gray-200">
+                    <h2 className="text-lg font-semibold ">Dimensions</h2>
+                </div>
+                <div>
+                    <nav className="p-2">
+                        <ul className="space-y-1 w-10">
+                            <li></li>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors '>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                                <button className='w-full text-left px-2 py-2 rounded-md transition-colors'>1</button>
+                            <li></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div> */}
+            
 
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto p-6">

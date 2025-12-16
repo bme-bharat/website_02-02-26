@@ -271,7 +271,7 @@ setFilteredevents((prevevents) => {
     };
 
     return (
-        <div className="max-w-bme mx-auto min-h-screen px-4 py-6 bg-bme_grey">
+        <div className="w-full mx-auto min-h-screen px-4 py-6 bg-bme_grey">
             <div className="flex justify-center mb-0">
                 <div className="relative flex flex-col md:flex-row justify-between items-center w-full">
 

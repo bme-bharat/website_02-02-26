@@ -66,47 +66,117 @@ function Client_UserHomeJobSection() {
   };
 
 
-  const renderJobCard = (item) => {
+  const renderJobCard = (item, index) => {
     const formattedPostedTime = new Date(
       item.job_post_created_on * 1000
     ).toLocaleDateString("en-GB");
-    const imageUrl = jobImageUrls[item.post_id];
 
+    const imageUrl = jobImageUrls[item.post_id];
 
     return (
       <div
-        className="border rounded-xl truncate p-3 m-2 hover:shadow-lg cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
+        className="group relative"
         onClick={() => navigateToJobDetails(item.post_id)}
       >
-        {/* <img
-          src={imageUrl}
-          alt={item.company_name}
-          onContextMenu={(e) => e.preventDefault()}
-          onError={(e) => e.target.src = '/assets/images/defaultImage.jpg'}
-          className="h-[200px] w-[280px] mx-auto object-contain rounded transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
-        /> */}
+        {/* Gradient Background */}
+        <div
+          className="
+          absolute inset-0 rounded-3xl
+          transition-all duration-500
+          group-hover:opacity-90
+        "
+        ></div>
 
-        <div className="flex justify-center items-center">
-          <UserProfileImage fileKey={item.fileKey} imageUrl={imageUrl} name={item.company_name} size={150} fontSize={70} list={true} className="rounded-none" />
-        </div>
+        {/* Main Card */}
+        <div
+          className="
+          relative
+          h-[330px]
+          w-full
+          rounded-xl
+          px-2
+          pt-6
+          pb-2
+          flex
+          flex-col
+          justify-between
+          bg-white/95
+          backdrop-blur-sm
+          border border-white/50
+          shadow-xl
+          hover:shadow-2xl
+          transition-all duration-300
+          cursor-pointer
+          group-hover:scale-[1.02]
+          overflow-hidden
+          mb-2
+        "
+        >
+          {/* TOP: Logo + Job Title */}
+          <div className="flex flex-col items-center">
+            <div className="relative mb-4">
+              <div className="absolute -inset-4 bg-gradient-to-br from-white/50 to-transparent rounded-2xl blur-md"></div>
+              <div className="relative w-[100px] h-[80px] flex items-center justify-center">
+                <UserProfileImage
+                  fileKey={item.fileKey}
+                  imageUrl={imageUrl}
+                  name={item.company_name}
+                  size={100}
+                  fontSize={32}
+                  list={true}
+                  className="rounded-2xl border-4 border-white shadow-lg"
+                />
+              </div>
+            </div>
 
-        <div className="mt-2">
-          <div className="flex justify-start mb-2">
-            <span className="font-bold">{item.job_title?.slice(0, 20) || "N/A"} {item.job_title?.length > 20 && ".."}</span>
+            {/* Job Title */}
+            <h3 className="text-lg font-bold text-gray-900 text-center line-clamp-2 min-h-[48px]">
+              {item.job_title?.slice(0, 40) || "N/A"}
+              {item.job_title?.length > 40 && ".."}
+            </h3>
+
+            {/* Company + Category */}
+            <span className="text-sm font-semibold text-gray-700 mt-1 truncate">
+              {item.company_name}
+            </span>
+            <span className="text-xs text-text_grey truncate">
+              {item.category}
+            </span>
           </div>
-          <div className="flex flex-col justify-start mb-2">
-            <span className="font-bold text-h1">{item.company_name?.slice(0, 25) || "N/A"} {item.company_name?.length > 25 && ".."}</span>
-            <span className="text-sm text-text_grey -mt-1">{item?.category}</span>
+
+          {/* MIDDLE: Job Details */}
+          <div className="text-sm text-gray-700 space-y-1 mt-3">
+            <div className="flex">
+              <span className="w-24 font-medium">Experience</span>
+              <span>: {item.experience_required || "N/A"}</span>
+            </div>
+            <div className="flex">
+              <span className="w-24 font-medium">Location</span>
+              <span>: {item.working_location || "N/A"}</span>
+            </div>
+            <div className="flex">
+              <span className="w-24 font-medium">Posted On</span>
+              <span>: {formattedPostedTime}</span>
+            </div>
           </div>
-          <div className="flex justify-start mb-2">
-            <span className=" w-24">Package</span>
-            <span className="text-base">: {item.Package.length > 25 ? item.Package.slice(0, 25) + ".." : item.Package || "N/A"}</span>
+
+          {/* BOTTOM: View Details */}
+          <div className="flex items-center justify-between mt-4">
+            <span className="text-sm text-gray-500 font-medium">
+              View details
+            </span>
+
+            <div
+              className="
+              w-12 h-12 rounded-xl flex items-center justify-center
+              bg-gray-100
+              group-hover:scale-110
+              transition-transform duration-300
+            "
+            >
+              <FaArrowCircleRight className="text-xl text-blue-500" />
+            </div>
           </div>
-          <div className="flex justify-start mb-4">
-            <span className=" w-24">Posted On</span>
-            <span className="text-base">: {formattedPostedTime || "N/A"}</span>
-          </div>
-          <button className="custom-btn-fill">View more</button>
         </div>
       </div>
     );
@@ -114,12 +184,21 @@ function Client_UserHomeJobSection() {
 
   return (
     <>
-      <div className="max-w-bme p-[3%] md:p-0 mx-auto bg-bme_grey ">
+      <div className="w-full px-4 bg-bme_grey ">
         <h1 className="text-h1 font-bold text-bme_blue mt-7 mb-2 text-left ml-3">
           Jobs
         </h1>
         <div className="relative">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="
+                  grid
+                  gap-2
+                  grid-cols-1
+                  sm:grid-cols-2
+                  md:grid-cols-3
+                  lg:grid-cols-4
+                  xl:grid-cols-5
+                ">
+
             {Array.isArray(jobs) &&
               jobs?.slice(0, 7).map((job) => (
                 <div key={job.post_id} className="job-card">
@@ -127,11 +206,21 @@ function Client_UserHomeJobSection() {
                 </div>
               ))}
 
-            <div className="flex justify-center items-center" onClick={handlejobsClick}>
-              <div className="company-card flex items-center justify-center p-3 w-[100%] h-[96%] m-2 cursor-pointer bg-bme_grey transition-transform duration-500 ease-in-out transform hover:scale-[1.015]">
-                <p className="m-0 flex items-center text-h1 text-bme_blue underline cursor-pointer">
-                  Explore all jobs <FaArrowCircleRight className="ml-2 text-h1" />
-                </p>
+            <div className="flex justify-center items-center group" onClick={handlejobsClick}>
+              <div className="company-card flex items-center justify-center p-6 w-[100%] h-[96%] m-2 cursor-pointer ">
+                <div className="flex flex-col items-center justify-center">
+                  <div className="p-4 bg-bme_blue/10 rounded-full group-hover:bg-bme_blue/20 transition-all duration-300 group-hover:shadow-md">
+                    <FaArrowCircleRight className="text-3xl text-bme_blue group-hover:rotate-90 group-hover:scale-110 transition-all duration-500" />
+                  </div>
+                  <div className="text-center">
+                    <p className="m-0 text-2xl font-semibold text-bme_blue tracking-wide">
+                      View
+                    </p>
+                    <p className="m-0 text-xl font-semibold text-bme_blue">
+                      All Jobs
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

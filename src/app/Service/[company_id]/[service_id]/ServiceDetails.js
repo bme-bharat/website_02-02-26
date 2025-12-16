@@ -769,6 +769,18 @@ const fetchRelatedServices = async (service) => {
               )
             ))}
 
+            {service.company_id != user_id && (
+              <button
+                type="button"
+                className={`custom-btn`}
+                onClick={(e) => {
+                  getContactDetails(service.company_id)
+                }}
+              >
+                Contact supplier
+              </button>
+            )}
+
             {(user_id != service.company_id) && (
               appliedServices?.includes(service.service_id) ? (
                 <button
@@ -790,21 +802,9 @@ const fetchRelatedServices = async (service) => {
                     enquireService(service);
                   }}
                 >
-                  Enquire service
+                  Send Enquiry
                 </button>
               )
-            )}
-
-            {service.company_id != user_id && (
-              <button
-                type="button"
-                className={`custom-btn hover:bg-bme_blue hover:text-white`}
-                onClick={(e) => {
-                  getContactDetails(service.company_id)
-                }}
-              >
-                Contact supplier
-              </button>
             )}
           </div>
    

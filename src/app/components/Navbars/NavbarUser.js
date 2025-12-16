@@ -405,7 +405,7 @@ const secondNavClass = `
         </div>
         {/* border border-gray-300 */}
       <div className={secondNavClass}>
-      <div className="mx-24 flex justify-between items-center">
+      <div className="max-w-bme mx-24 flex justify-end md:justify-between">
         <div className="hidden lg:flex justify-start gap-9">
 
               {/* Home */}

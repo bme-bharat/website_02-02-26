@@ -291,8 +291,6 @@ const MyServiceEnquiryList = () => {
 
     return (
         <div className="flex flex-col md:flex-row min-h-screen bg-bme_white max-w-bme mx-auto relative">
-
-
             {/* Right Section (Service Listings) */}
             <div className="p-4 mx-auto">
                 {filteredServices?.length > 0 ? (
@@ -301,7 +299,7 @@ const MyServiceEnquiryList = () => {
                             {filteredServices?.map((service) => (
                                 <div
                                     key={service.service_id}
-                                    className="h-[400px] w-[260px] bg-bme_white bme-input rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
+                                    className="bg-bme_white bme-input rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
                                     onClick={() => navigateToServiceDetails(service.service_id)}
                                 >
                                     <img
@@ -313,9 +311,9 @@ const MyServiceEnquiryList = () => {
                                     />
                                     <div className="p-4">
 
-                                        <h4 className="text-h1 font-semibold">{service.service_title?.slice(0, 25) || "N/A"} {service.service_title?.length > 25 && ".."} </h4>
+                                        <h4 className="text-h1 font-semibold">{service.service_title?.slice(0, 20) || "N/A"} {service.service_title?.length > 25 && ".."} </h4>
                                         <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
-                                            <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
+                                            <span className="font-bold">{service.company_name?.slice(0, 20) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
                                             <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
                                         </div>
                                         <div className="rounded-lg p-2 mb-2" onClick={(e) => {

@@ -18,7 +18,7 @@ import { toast } from "react-toastify";
 import { MdContactPhone, MdDelete } from "react-icons/md";
 import LoaderButton from "@/app/components/LoaderButton";
 import Disclaimer from "@/app/components/Desclimer/Desclimer";
-import ImageZoomModal from "@/app/utils/ImageZoomModal";
+import ImagePreviewModal from "@/app/utils/ImagePreviewModal";  
 
 const ProductDetails = () => {
   const router = useRouter();
@@ -351,15 +351,15 @@ const ProductDetails = () => {
   }
 
   return (
-    <div className="min-h-screen  max-w-bme flex flex-col gap-2 p-2 md:p-4 mx-auto">
-      <div className="mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+    <div className="min-h-screen  max-w-full flex flex-col gap-2 p-2 md:p-4 ">
+      <div className="w-full md:flex md:gap-2">
         {/* Left: Image & Media Gallery */}
-        <div className="flex flex-col md:flex-row justify-center items-start gap-4">
-          <div className=" flex-col justify-center items-center gap-4 hidden md:flex">
+        <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center items-start gap-4">
+          <div className="flex-col justify-center items-center gap-4 hidden md:flex">
             {imageUrls.map((media, index) => (
               <div
                 key={index}
-                className={`w-25 h-20 border rounded-md overflow-hidden cursor-pointer ${selectedMedia === media ? "border-blue-500" : "border-none"
+                className={`w-14 h-14 border rounded-md overflow-hidden cursor-pointer ${selectedMedia === media ? "border-blue-500" : "border-none"
                   }`}
                 onClick={() => setSelectedMedia(media)}
               >
@@ -379,10 +379,10 @@ const ProductDetails = () => {
               </div>
             ))}
           </div>
-
+          {/* Main Image */}
           <div className="w-full bg-bme_white flex items-center justify-center bme-card-border rounded-md overflow-hidden">
             {/* Swiper for Small Screens */}
-            <div className="block sm:hidden w-full h-[300px]">
+            <div className="block sm:hidden w-full h-[200px]">
               <Swiper
                 modules={[Pagination]}
                 // navigation
@@ -446,16 +446,38 @@ const ProductDetails = () => {
         </div>
 
         {/* Right: Product Details */}
-        <div className="bg-bme_white p-6 shadow rounded-lg h-[80vh] overflow-auto" >
+        <div className="md:w-[60%] w-full bg-bme_white p-6 shadow rounded-lg h-[80vh] overflow-auto" >
           <div className="flex justify-between items-center">
 
             <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
               navigateToCompanyDetails(product?.company_id)
             }}>
-              <span className="font-bold">{product?.company_name?.slice(0, 25) || "N/A"} {product?.company_name?.length > 25 && ".."}</span>
+              <span className="font-bold">{product?.company_name?.slice(0, 35) || "N/A"} {product?.company_name?.length > 35 && ".."}</span>
               <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
             </div>
-            <SharePost item={product} />
+            <div className="relative group">
+                  {/* Default Share Icon */}
+                  <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <svg
+                      className="w-5 h-5 text-gray-600 dark:text-gray-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Hidden SharePost Component that appears on hover */}
+                  <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                    <SharePost item={product} />
+                  </div>
+                </div>
           </div>
 
           <h1 className="text-h1 font-bold mb-2">{product?.title} <span className=" ">({product.category})</span></h1>
@@ -705,10 +727,12 @@ const ProductDetails = () => {
 
       {isModalOpen && (
         <>
-          <ImageZoomModal
-            imageUrl={modalImage}
+          <ImagePreviewModal
+            images={imageUrls}
             isOpen={isModalOpen}
             onClose={closeModal}
+            initialImage={modalImage}
+            productName={product?.title}
           />
         </>
       )}

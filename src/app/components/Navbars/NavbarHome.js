@@ -222,24 +222,23 @@ useEffect(() => {
                 )}
               </button>
 
-              <div className="relative hidden md:block" >
-                <button
-                  type="button"
-                  onClick={() => navigateHardToLogin()}
-                  className="text-white bg-gradient-to-r bg-bme_blue  font-medium rounded-lg px-4 py-2.5 text-center me-2"
-                >
-                  Sign In
-                </button>
+              <div className="relative hidden lg:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigateHardToLogin()}
+                className="text-white bg-bme_blue font-medium rounded-lg px-4 py-2.5"
+              >
+                Sign In
+              </button>
 
-                <button
-                  type="button"
-                  onClick={() => router.push('/profile-type')}
-                  className="text-white bg-gradient-to-r bg-bme_blue  font-medium rounded-lg px-4 py-2.5 text-center me-2"
-                >
-                  Sign Up
-                </button>
-              </div>
-
+              <button
+                type="button"
+                onClick={() => router.push('/profile-type')}
+                className="text-white bg-bme_blue font-medium rounded-lg px-4 py-2.5"
+              >
+                Sign Up
+              </button>
+            </div>
             </div>
           </div>
         </div>
@@ -247,7 +246,8 @@ useEffect(() => {
         {/* Second Row - Navigation Links */}
         <div className={secondNavClass}>
           <div className="max-w-bme flex mx-auto justify-end md:justify-between">
-            <div className="hidden lg:flex justify-start gap-3">
+            <div className="hidden lg:flex justify-start gap-2 whitespace-nowrap">
+
 
               {/* Home */}
               <Link

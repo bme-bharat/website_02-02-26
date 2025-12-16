@@ -35,6 +35,8 @@ const CompanyList = () => {
   const [resultCount, setResultCount] = useState(0); // ✅ NEW: store count
   const isMounted = useRef(false);
    const [userId, setUserId] = useState("");
+   const [totalCompanyCount, setTotalCompanyCount] = useState(0);
+
     useEffect(() => {
         if (user) {
             setUserId(user.company_id || user.user_id);
@@ -168,8 +170,16 @@ const CompanyList = () => {
         setIsFetchingMoreContext(!!nextKey);
 
         // ✅ update count from API only when reset
-        if (reset) 
+        if (reset) {
+          // When NOT searching → set total company count
+          if (!isSearch) {
+            setTotalCompanyCount(response.data.count || companies.length);
+          }
+
+          // Search & normal both update result count
           setResultCount(response.data.count || companies.length);
+        }
+
        
 
         getImageUrls(updatedCompanies);
@@ -382,11 +392,26 @@ const handleSearchResults = async (query) => {
           {resultCount > 0 ? `${resultCount} companies found` : "No companies found"}
         </p>
       )}
-   {searchQuery && !loading && (
-        <p className="mb-4 text-text_grey">
-                {resultCount > 0 ? `${resultCount} companies found` : "No companies found"}
-        </p>
-      )}
+   {!loading && (
+  <>
+    {/* Before SEARCH → show TOTAL companies */}
+    {!searchQuery && totalCompanyCount > 0 && (
+      <p className="mb-4 text-text_grey">
+        {totalCompanyCount} companies available
+      </p>
+    )}
+
+    {/* During SEARCH → show SEARCH RESULT count */}
+    {searchQuery && (
+      <p className="mb-4 text-text_grey">
+        {resultCount > 0
+          ? `${resultCount} companies found`
+          : "No companies found"}
+      </p>
+    )}
+  </>
+)}
+
 
 
       {/* Company list */}
@@ -412,7 +437,7 @@ const handleSearchResults = async (query) => {
                 </button>
               )}
 
-                <div className="flex justify-center items-center">
+                <div className="flex justify-center items-center cursor-pointer" onClick={() => navigateToCompanyDetails(company.company_id)}>
                   <UserProfileImage
                     list={true}
                     fileKey={company.fileKey}
@@ -541,13 +566,54 @@ const handleSearchResults = async (query) => {
       {/* Floating reset/scroll button */}
 {showScrollTop && (
   <button
-    onClick={handleScrollButton}
-    className="fixed z-[100] p-4 rounded-full bg-blue-500 text-white text-2xl shadow-lg hover:bg-blue-600 transition cursor-pointer 
-               bottom-16 right-4 md:bottom-6 md:right-4"
-    title="Scroll to Top"
-  >
-    <FaArrowUp />
-  </button>
+          onClick={handleScrollButton}
+          className="fixed z-[100]  rounded-full bg-gray-100 shadow-lg hover:scale-105 transition cursor-pointer 
+           bottom-16 right-4 md:bottom-6 md:right-4"
+          title="Scroll to Top"
+        >
+          <div className="relative w-12 h-12 flex items-center justify-center">
+            {/* Outer circular progress ring */}
+            <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+              <path
+                d="M18 2 
+           a 16 16 0 1 1 0 32 
+           a 16 16 0 1 1 0 -32"
+                fill="none"
+                stroke="#1f1f27"
+                strokeWidth="2"
+              />
+              <path
+                d="M18 2 
+           a 16 16 0 1 1 0 32"
+                fill="none"
+                stroke="#1f1f27"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeDasharray="80"
+                strokeDashoffset="20"
+              />
+            </svg>
+
+            {/* Up Arrow */}
+            <svg width="26" height="26" viewBox="0 0 24 24">
+              <path
+                d="M6 14 L12 8 L18 14"
+                fill="none"
+                stroke="#075cab"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <defs>
+                <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="100%" stopColor="#1e40af" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+
+          </div>
+        </button>
 )}
 
  

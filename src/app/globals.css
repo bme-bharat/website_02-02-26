@@ -295,7 +295,7 @@ body {
   input[type="number"] {
     -moz-appearance: textfield;
   }
-
+  
   :root {
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;
@@ -352,4 +352,5 @@ body {
   }
 }
 
-/* Force full width for service list */
+
+
