@@ -164,7 +164,7 @@ export default function JobApplicationsTable() {
   if (loading) return <Loader />;
 
   return (
-    <div className="px-1 py-2 lg:px-1 max-w-7xl w-full mx-auto min-h-screen">
+    <div className="px-1 py-2 lg:px-4 w-full mx-auto min-h-screen">
       <div className="sm:flex sm:items-center sm:justify-between my-6">
         <div className="sm:flex-auto">
           <h1 className="text-2xl font-bold leading-7 text-gray-900 dark:text-white">Job Applications</h1>

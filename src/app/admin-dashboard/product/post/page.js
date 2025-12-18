@@ -391,11 +391,11 @@ const ProductPostScreen = () => {
   }
 
   return (
-    <div className='max-w-bme w-full py-10 mx-auto'>
-      <div className="max-w-3xl w-[90%] md:w-full mx-auto bg-bme_white rounded-xl shadow-sm p-6 md:p-8">
+    <div className='px-4 w-full py-10 mx-auto'>
+      <div className=" w-[90%] md:w-full mx-auto bg-bme_white rounded-xl shadow-sm p-6 md:p-8">
         <h1 className="text-2xl md:text-2xl font-bold mb-6 text-bme_blue">Add product</h1>
         <hr className="-mt-4 mb-8 border-gray-300" />
-        <form className="max-w-3xl w-[90%] md:w-full mx-auto">
+        <form className=" w-[90%] md:w-full mx-auto">
           <div className="my-4">
             <label htmlFor="company_contact_number" className="block mb-2 text-text_grey">
               Company contact number *

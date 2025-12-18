@@ -67,7 +67,7 @@ export default async function sitemap() {
     productsSitemap = products.map((post) => {
       const postDate = formatSitemapDate(post.posted_on);
       return {
-        url: `${baseUrl}/product/${post?.company_id}/${post?.product_id}`,
+        url: `${baseUrl}/publicPages/${post?.product_id}`,
         lastModified: postDate,
         priority: 0.9,
       };

@@ -366,7 +366,7 @@ const handleSearchResults = async (query) => {
 
     
   return (
-    <div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+    <div className=" w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
 {/* Search */}
 <div className="relative mb-4 w-full md:w-80"> {/* md:w-80 makes it 20rem on medium screens */}
   <input
@@ -417,7 +417,16 @@ const handleSearchResults = async (query) => {
       {/* Company list */}
       {filteredCompanies?.length > 0 ? (
     
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <div className="
+            grid
+            grid-cols-1        
+            md:grid-cols-2     
+            lg:grid-cols-4
+            xl:grid-cols-5
+            2xl:grid-cols-6   
+            gap-2 sm:gap-3 md:gap-2
+          ">
+
             {filteredCompanies.map((company, index) => (
              <div
   key={company.company_id}

@@ -16,6 +16,8 @@ import { product_category } from "@/app/constants/Data";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import Loader from "../Loader";
 import { FaBuilding } from "react-icons/fa";
+import { toast } from "react-toastify";
+
 
 
 
@@ -90,6 +92,7 @@ const CategoryFilter = ({ product_category_data, selectedCategories, setSelected
     </div>
   );
 };
+
 
 // Place this component near the top of your file (e.g., above PromotionalSlider)
 
@@ -380,9 +383,13 @@ const PromotionalSlider = () => {
   );
 };
 
+
 const ProductList = () => {
   const { user } = useContext(AuthContext);
   const user_type = user?.user_type;
+  const isAdmin = ["BME_ADMIN", "BME_EDITOR", "ADMIN", "admin"].includes(user_type);
+  const isProductOwner = (productCompanyId) =>
+    user_type === "company" && user_id === productCompanyId;
   const user_id = user?.company_id || user?.user_id;
   const { setIsFetchingMoreContext } = useContext(FetchMoreContext);
   const router = useRouter();
@@ -400,6 +407,8 @@ const ProductList = () => {
   const [resultCount, setResultCount] = useState(0);
   const isMounted = useRef(false);
   const [userId, setUserId] = useState("");
+
+  
 
   useEffect(() => {
     if (user) setUserId(user.company_id || user.user_id);
@@ -499,7 +508,6 @@ const ProductList = () => {
         getImageUrls(updatedProducts);
       } else if (response.data.status === "error" && reset) {
         setFilteredProducts([])
-        setFilteredProducts([]);
         setResultCount(0);
       }
     } catch (error) {
@@ -794,7 +802,14 @@ const ProductList = () => {
             {loading && <Loader />}
 
             {filteredProducts?.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className=" grid
+  grid-cols-1        
+  md:grid-cols-2     
+  lg:grid-cols-2
+  xl:grid-cols-3
+  2xl:grid-cols-4   
+  gap-2 sm:gap-3 md:gap-2
+">
                 {filteredProducts.map((product) => (
                   <div
                     key={product.product_id}
@@ -894,7 +909,9 @@ const ProductList = () => {
 
                         {/* CONTACT + VIEW MORE */}
                         <div className="flex items-center justify-between gap-3 pt-3">
-                          {!(user.user_type === "BME_ADMIN" || product.company_id === user_id) && (
+
+                          {/* CONTACT BUTTON – only for users / other companies */}
+                          {!isAdmin && !isProductOwner(product.company_id) && (
                             <button
                               className="custom-btn py-1 px-3 text-sm w-24"
                               onClick={(e) => {
@@ -906,7 +923,8 @@ const ProductList = () => {
                             </button>
                           )}
 
-                          {user.user_type !== "BME_ADMIN" && (
+                          {/* VIEW MORE – users & companies (not admin) */}
+                          {!isAdmin && (
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -918,7 +936,42 @@ const ProductList = () => {
                             </button>
                           )}
 
+                          {/* ✅ EDIT + DELETE – ADMIN OR PRODUCT OWNER */}
+                          {(isAdmin || isProductOwner(product.company_id)) && (
+                            <div className="relative z-20 flex gap-3 mt-3">
+
+                              {/* EDIT */}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleEditPress(product.product_id);
+                                }}
+                                className="flex items-center gap-1 px-3 py-1 text-sm rounded-md
+                   border border-blue-500 text-black hover:bg-blue-50"
+                              >
+                                <FaEdit />
+                                Edit
+                              </button>
+
+                              {/* DELETE – ADMIN OR PRODUCT OWNER */}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDelete(product);
+                                }}
+                                className="flex items-center gap-1 px-3 py-1 text-sm rounded-md
+                   border border-red-500 text-black hover:bg-red-50"
+                              >
+                                <MdDelete />
+                                Delete
+                              </button>
+
+                            </div>
+                          )}
+
                         </div>
+
+
 
                       </div>
 

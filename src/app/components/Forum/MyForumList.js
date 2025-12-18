@@ -311,7 +311,7 @@ const MyUserForumList = () => {
     }
 
     return (
-        <div className="p-6 max-w-bme mx-auto min-h-screen py-6 bg-bme_white">
+        <div className="p-6 px-4 w-full mx-auto min-h-screen py-6 bg-bme_white">
             <div className=" mx-auto">
 
                 {!loading && filteredPosts?.length === 0 ? (

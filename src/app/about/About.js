@@ -11,7 +11,7 @@ const About = () => {
 
   return (
     <>
-        <div className="max-w-bme w-full min-h-screen mx-auto px-0 py-5 bg-bme_grey mb-20 pb-32">
+        <div className=" w-full min-h-screen mx-auto px-0 py-5 bg-bme_grey mb-20 pb-32">
         {/* Main Container with full width */}
         <div className="bg-bme_white shadow-lg rounded-lg dark:rounded-none dark:shadow-none w-full px-8 lg:px-12 py-10">
           <div className="text-start pl-4">

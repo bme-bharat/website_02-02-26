@@ -21,7 +21,7 @@ const NavbarHome = () => {
   const { loading, setProductSearchQuery } = useContext(AuthContext);
   const dropdownRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
- const [query, setQuery] = useState("");
+  const [query, setQuery] = useState("");
   const handleSearch = () => {
     if (!query.trim()) return; // avoid empty search
     router.push("/login"); // ✅ redirect to login
@@ -68,26 +68,26 @@ const NavbarHome = () => {
   bg-bme_blue w-full fixed top-[98px] md:top-[60px] z-40 p-0
   transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
   ${!scrolled
-    ? "translate-y-0 opacity-100 pointer-events-auto"
-    : showSecondaryNav
       ? "translate-y-0 opacity-100 pointer-events-auto"
-      : "-translate-y-[100%] opacity-0 pointer-events-none"
-  }
+      : showSecondaryNav
+        ? "translate-y-0 opacity-100 pointer-events-auto"
+        : "-translate-y-[100%] opacity-0 pointer-events-none"
+    }
 `;
-useEffect(() => {
-  if (isOpen) {
-    // Prevent background scroll
-    document.body.style.overflow = "hidden";
-  } else {
-    // Restore scroll when menu closes
-    document.body.style.overflow = "auto";
-  }
+  useEffect(() => {
+    if (isOpen) {
+      // Prevent background scroll
+      document.body.style.overflow = "hidden";
+    } else {
+      // Restore scroll when menu closes
+      document.body.style.overflow = "auto";
+    }
 
-  return () => {
-    // Cleanup in case component unmounts
-    document.body.style.overflow = "auto";
-  };
-}, [isOpen]);
+    return () => {
+      // Cleanup in case component unmounts
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen]);
 
   // ends here
 
@@ -132,7 +132,7 @@ useEffect(() => {
 
             <div className="flex justify-between items-center ">
               <Link href="/" onClick={() => {
-               
+
                 navigateHardToLogin()
               }}>
                 <img
@@ -223,22 +223,22 @@ useEffect(() => {
               </button>
 
               <div className="relative hidden lg:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => navigateHardToLogin()}
-                className="text-white bg-bme_blue font-medium rounded-lg px-4 py-2.5"
-              >
-                Sign In
-              </button>
+                <button
+                  type="button"
+                  onClick={() => navigateHardToLogin()}
+                  className="text-white bg-bme_blue font-medium rounded-lg px-4 py-2.5"
+                >
+                  Sign In
+                </button>
 
-              <button
-                type="button"
-                onClick={() => router.push('/profile-type')}
-                className="text-white bg-bme_blue font-medium rounded-lg px-4 py-2.5"
-              >
-                Sign Up
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => router.push('/profile-type')}
+                  className="text-white bg-bme_blue font-medium rounded-lg px-4 py-2.5"
+                >
+                  Sign Up
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -278,10 +278,10 @@ useEffect(() => {
                   }`}
               >
                 Jobs <IoIosArrowDown
-                    className={`ml-1  ${isActive("/forums")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
+                  className={`ml-1  ${isActive("/forums")
+                    ? "fill-white dark:fill-bme_blue"
+                    : "fill-white"
+                    }`} />
               </Link>
 
               {/* Companies Dropdown */}
@@ -294,10 +294,10 @@ useEffect(() => {
                   }`}
               >
                 Companies<IoIosArrowDown
-                    className={`ml-1  ${isActive("/forums")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
+                  className={`ml-1  ${isActive("/forums")
+                    ? "fill-white dark:fill-bme_blue"
+                    : "fill-white"
+                    }`} />
               </Link>
 
               <Link
@@ -309,66 +309,63 @@ useEffect(() => {
                   }`}
               >
                 Products <IoIosArrowDown
-                    className={`ml-1  ${isActive("/forums")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
+                  className={`ml-1  ${isActive("/forums")
+                    ? "fill-white dark:fill-bme_blue"
+                    : "fill-white"
+                    }`} />
               </Link>
 
-          
-{/* Forum - Direct link to ForumPost page */}
-<Link
-  href="/ForumPostPublic"
-  className={`px-4 py-1 transition duration-150 ease-in-out ${
-    isActive("/ForumPostPublic")
-      ? "text-white dark:text-[#075cab] font-bold"
-      : "text-white hover:bg-bme_white/20"
-  }`}
->
-  Forum
-</Link>
+
+              {/* Forum - Direct link to ForumPost page */}
+              <Link
+                href="/ForumPostPublic"
+                className={`px-4 py-1 transition duration-150 ease-in-out ${isActive("/ForumPostPublic")
+                    ? "text-white dark:text-[#075cab] font-bold"
+                    : "text-white hover:bg-bme_white/20"
+                  }`}
+              >
+                Forum
+              </Link>
 
 
 
-          <Link
-  href="/login"
-  onClick={() => {
-    handleItemClick()
-    navigateHardToLogin()
-  }}
-  className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${
-    isActive("/resources")
-      ? "text-white dark:text-[#075cab] font-bold"
-      : "text-white hover:bg-bme_white/20"
-  }`}
->
-  Resources <IoIosArrowDown
-                    className={`ml-1  ${isActive("/resources")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
-</Link>
-          
+              <Link
+                href="/login"
+                onClick={() => {
+                  handleItemClick()
+                  navigateHardToLogin()
+                }}
+                className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${isActive("/resources")
+                    ? "text-white dark:text-[#075cab] font-bold"
+                    : "text-white hover:bg-bme_white/20"
+                  }`}
+              >
+                Resources <IoIosArrowDown
+                  className={`ml-1  ${isActive("/resources")
+                    ? "fill-white dark:fill-bme_blue"
+                    : "fill-white"
+                    }`} />
+              </Link>
 
-          <Link
-  href="/login"
-  onClick={() => {
-    handleItemClick()
-    navigateHardToLogin()
-  }}
-  className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${
-    isActive("/service")
-      ? "text-white dark:text-[#075cab] font-bold"
-      : "text-white hover:bg-bme_white/20"
-  }`}
->
-  Services <IoIosArrowDown
-                    className={`ml-1  ${isActive("/service")
-                      ? "fill-white dark:fill-bme_blue"
-                      : "fill-white"
-                      }`} />
-</Link>
-         
+
+              <Link
+                href="/login"
+                onClick={() => {
+                  handleItemClick()
+                  navigateHardToLogin()
+                }}
+                className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${isActive("/service")
+                    ? "text-white dark:text-[#075cab] font-bold"
+                    : "text-white hover:bg-bme_white/20"
+                  }`}
+              >
+                Services <IoIosArrowDown
+                  className={`ml-1  ${isActive("/service")
+                    ? "fill-white dark:fill-bme_blue"
+                    : "fill-white"
+                    }`} />
+              </Link>
+
 
               {/* Events */}
               <Link
@@ -419,16 +416,16 @@ useEffect(() => {
 
             <div className="mr-5 md:mr-10">
               <div className="flex items-center justify-start border-white text-white focus-within:border-blue-100 transition-colors duration-200 border-b-2">
-             <input
-          type="text"
-          placeholder="Search"
-            autoComplete="off"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          className="bg-transparent outline-none placeholder-white placeholder:font-semibold text-white font-bold px-1 w-32 sm:w-24"
-        />
-        <button onClick={handleSearch}>
+                <input
+                  type="text"
+                  placeholder="Search"
+                  autoComplete="off"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                  className="bg-transparent outline-none placeholder-white placeholder:font-semibold text-white font-bold px-1 w-32 sm:w-24"
+                />
+                <button onClick={handleSearch}>
                   <ImSearch className="fill-white w-4 h-4 ml-1 font-bold" />
                 </button>
               </div>
@@ -469,100 +466,100 @@ useEffect(() => {
                 About
               </Link>
 
-      
-              
-              
-<div className="relative">
-  <Link
-    href="/login"
-    onClick={() => {
-      handleItemClick()
-      navigateHardToLogin()
-    }}
-    className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-  >
-    <span className="flex items-center">Jobs </span>
-    <IoIosArrowDown className="ml-1" />
-  </Link>
-</div>
-
-
-            
-                       
-<div className="relative">
-  <Link
-    href="/login"
-    onClick={() => {
-      handleItemClick()
-      navigateHardToLogin()
-    }}
-    className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-  >
-    <span className="flex items-center">Companies </span>
-    <IoIosArrowDown className="ml-1" />
-  </Link>
-</div>
-
-            
-
-      
-<div className="relative">
-  <Link
-    href="/login"
-    onClick={() => {
-      handleItemClick()
-      navigateHardToLogin()
-    }}
-    className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-  >
-    <span className="flex items-center">Products</span>
-    <IoIosArrowDown className="ml-1" />
-  </Link>
-</div>
 
 
 
-      
-<div className="relative">
-  <Link
-    href="/login"
-    onClick={() => {
-      handleItemClick()
-      navigateHardToLogin()
-    }}
-    className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-  >
-    <span className="flex items-center">Services</span>
-    <IoIosArrowDown className="ml-1" />
-  </Link>
-</div>
-           
-           <Link
-              href="/ForumPostPublic"
-              className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-              onClick={handleItemClick}
-            >
-              <span>Forum</span>
-            </Link>
-           
+              <div className="relative">
+                <Link
+                  href="/login"
+                  onClick={() => {
+                    handleItemClick()
+                    navigateHardToLogin()
+                  }}
+                  className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+                >
+                  <span className="flex items-center">Jobs </span>
+                  <IoIosArrowDown className="ml-1" />
+                </Link>
+              </div>
 
-              
 
-                     
-           <div className="relative">
-  <Link
-    href="/login"
-    onClick={() => {
-      handleItemClick()
-      navigateHardToLogin()
-    }}
-    className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
-  >
-    <span className="flex items-center">Resources</span>
-    <IoIosArrowDown className="ml-1" />
-  </Link>
-</div>
-           
+
+
+              <div className="relative">
+                <Link
+                  href="/login"
+                  onClick={() => {
+                    handleItemClick()
+                    navigateHardToLogin()
+                  }}
+                  className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+                >
+                  <span className="flex items-center">Companies </span>
+                  <IoIosArrowDown className="ml-1" />
+                </Link>
+              </div>
+
+
+
+
+              <div className="relative">
+                <Link
+                  href="/login"
+                  onClick={() => {
+                    handleItemClick()
+                    navigateHardToLogin()
+                  }}
+                  className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+                >
+                  <span className="flex items-center">Products</span>
+                  <IoIosArrowDown className="ml-1" />
+                </Link>
+              </div>
+
+
+
+
+              <div className="relative">
+                <Link
+                  href="/login"
+                  onClick={() => {
+                    handleItemClick()
+                    navigateHardToLogin()
+                  }}
+                  className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+                >
+                  <span className="flex items-center">Services</span>
+                  <IoIosArrowDown className="ml-1" />
+                </Link>
+              </div>
+
+              <Link
+                href="/ForumPostPublic"
+                className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+                onClick={handleItemClick}
+              >
+                <span>Forum</span>
+              </Link>
+
+
+
+
+
+              <div className="relative">
+                <Link
+                  href="/login"
+                  onClick={() => {
+                    handleItemClick()
+                    navigateHardToLogin()
+                  }}
+                  className="flex items-center justify-center w-full px-4 py-3 hover:bg-gray-100 dark:hover:bg-black dark:text-white"
+                >
+                  <span className="flex items-center">Resources</span>
+                  <IoIosArrowDown className="ml-1" />
+                </Link>
+              </div>
+
 
 
 
@@ -712,8 +709,8 @@ useEffect(() => {
           </Link>
         </div>
       </div>
-      
-   <div className="pt-[122px] md:pt-[90px] bg-[#f2f4f7]"></div>
+
+      <div className="pt-[122px] md:pt-[90px] bg-[#f2f4f7]"></div>
     </>
 
   );

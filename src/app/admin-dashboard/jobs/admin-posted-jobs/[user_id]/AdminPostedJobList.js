@@ -122,7 +122,7 @@ const AdminPostedJobList = ({ jobs, jobImageUrls }) => {
   }
 
   return (
-    <div className="max-w-bme mx-auto min-h-screen px-4 py-6 bg-bme_grey">
+    <div className="w-full mx-auto min-h-screen px-4 py-6 bg-bme_grey">
       <div className="flex justify-center mb-6">
 
       </div>
@@ -132,7 +132,17 @@ const AdminPostedJobList = ({ jobs, jobImageUrls }) => {
           <p className=" mb-4 text-text_grey">
             {filteredJobs?.length} jobs found
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <div className="
+            grid
+            grid-cols-1        
+            sm:grid-cols-2     
+            md:grid-cols-3     
+            lg:grid-cols-4
+            xl:grid-cols-5
+            2xl:grid-cols-6     
+            gap-2 sm:gap-3 md:gap-2
+          ">
+
             {filteredJobs.map((job, index) => (
               <div
                 key={index}

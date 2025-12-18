@@ -11,7 +11,7 @@ Disallow: /login-verify
 Disallow: /enter-phone
 Disallow: /verify-otp
 Disallow: /signup-user
-Disallow: /signup-company
+Disallow: /signup-company 
 Disallow: /components/UserHome
 
 # Host
