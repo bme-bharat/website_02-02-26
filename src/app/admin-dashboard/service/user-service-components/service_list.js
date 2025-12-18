@@ -775,12 +775,12 @@ return (
                   <div
                     key={service.service_id}
                     onClick={() => navigateToServiceDetails(service.service_id)}
-                    className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col lg:flex-row cursor-pointer
-                     min-h-64 group hover:scale-[1.015] hover:z-5"
+                    className="p-2 h-52 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col lg:flex-row cursor-pointer
+                      group hover:scale-[1.015] hover:z-5"
                   >
 
                     {/* LEFT: IMAGE */}
-                    <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
+                    <div className="flex-shrink-0 w-full lg:w-1/3 lg:mb-0 lg:mr-6">
                       <div className="w-full h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
                         {loading ? (
                           <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
@@ -803,7 +803,7 @@ return (
                       <div>
                         {/* Title */}
                         <h4 className="text-lg font-bold text-gray-800">
-                          <SearchQueryHighlighter text={service.title} query={searchQuery} />
+                          <SearchQueryHighlighter maxLength={25} text={service.title} query={searchQuery} />
                         </h4>
 
                         {/* Category */}
@@ -825,7 +825,7 @@ return (
 
                         {/* Company name */}
                         <div
-                          className="flex items-center gap-1 cursor-pointer"
+                          className="flex items-center gap-1 cursor-pointer mb-1"
                           onClick={(e) => {
                             e.stopPropagation();
                             navigateToCompanyDetails(service.company_id);
@@ -845,7 +845,7 @@ return (
                       <div className="mt-auto">
 
                         {/* PRICE OR CONTACT SUPPLIER */}
-                        <div className="flex items-center mb-2 h-6">
+                        <div className="flex items-center h-3">
                           {service?.price && service.price.trim() !== "" ? (
                             <span className="flex items-center text-blue-600 text-lg font-semibold">
                               <FaRupeeSign className="mr-1" /> {service.price}
@@ -858,13 +858,13 @@ return (
                               }}
                               className="flex items-center gap-1 text-blue-600 hover:underline"
                             >
-                              <MdContactPhone className="w-4 h-4" /> Contact supplier
+                              <MdContactPhone className="w-4 h-3" /> Contact supplier
                             </button>
                           )}
                         </div>
 
                         {/* CONTACT + VIEW MORE BUTTONS */}
-                        <div className="flex items-center justify-between gap-3 pt-3">
+                        <div className="flex items-center justify-between gap-3">
 
                           {/* For non-admin users */}
                           {!(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
@@ -895,7 +895,7 @@ return (
 
                         {/* Admin Buttons */}
                         {(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
-                          <div className="flex space-x-3 mt-4 pt-3">
+                          <div className="flex space-x-3 mt-2 pt-3">
                             <button
                               className="custom-btn"
                               onClick={(e) => {

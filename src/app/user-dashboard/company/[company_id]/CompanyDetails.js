@@ -500,6 +500,7 @@ import { FaShareAlt } from "react-icons/fa";
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
 import UserProfileImage from "@/app/components/UI/UserProfileImage";
+import ImageZoomModal from "@/app/utils/ImageZoomModal";
 
 const CompanyDetails = ({ company_id }) => {
   const router = useRouter();

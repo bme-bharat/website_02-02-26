@@ -408,7 +408,7 @@ const ProductList = () => {
   const isMounted = useRef(false);
   const [userId, setUserId] = useState("");
 
-  
+
 
   useEffect(() => {
     if (user) setUserId(user.company_id || user.user_id);
@@ -806,16 +806,16 @@ const ProductList = () => {
   grid-cols-1        
   md:grid-cols-2     
   lg:grid-cols-2
-  xl:grid-cols-3
-  2xl:grid-cols-4   
-  gap-2 sm:gap-3 md:gap-2
+  xl:grid-cols-2
+  2xl:grid-cols-3   
+  gap-2 sm:gap-3 md:gap-2 
 ">
                 {filteredProducts.map((product) => (
                   <div
                     key={product.product_id}
                     onClick={() => navigateToProductDetails(product.product_id)}
                     className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
-                              border border-gray-100 flex flex-col lg:flex-row group cursor-pointer min-h-64 group hover:scale-[1.015] hover:z-5"
+                              border h-52  border-gray-100 flex flex-col lg:flex-row group cursor-pointer group hover:scale-[1.015] hover:z-5"
                   >
                     {/* Column 1: Image */}
                     <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
@@ -849,19 +849,19 @@ const ProductList = () => {
 
                         {/* Category */}
                         <p className="text-text_grey text-sm mb-1">
-                          ({product.category?.slice(0, 25) || "N/A"} {product.category})
+                          ({product.category?.slice(0, 15) || "N/A"} {product.category})
                         </p>
 
                         {/* Description */}
-                        <p className="text-text_grey text-sm mb-1">
+                        <p className="text-text_grey h-11 text-sm mb-1 line-clamp-2">
                           <SearchQueryHighlighter
                             text={product.description}
                             query={searchQuery}
-                            maxLength={70}
                             className="text-md font-normal"
                             nonHighlightClass="text-md font-normal"
                           />
                         </p>
+
 
                         {/* Company Name */}
                         <div
@@ -890,7 +890,7 @@ const ProductList = () => {
 
                         {/* Price OR Supplier Contact */}
                         {product?.price ? (
-                          <div className="flex items-center mb-2">
+                          <div className="flex items-center ">
                             <span className="text-xl text-blue-600 font-semibold mr-1">₹</span>
                             <span className="text-blue-600 text-lg">{product.price}</span>
                           </div>
@@ -900,7 +900,7 @@ const ProductList = () => {
                               e.stopPropagation();
                               getContactDetails(product?.company_id);
                             }}
-                            className="flex items-center gap-1 hover:underline text-blue-600 text-lg mb-2"
+                            className="flex items-center gap-1 hover:underline text-blue-600 text-lg "
                           >
                             <MdContactPhone className="w-5 h-5" />
                             Contact supplier
@@ -908,7 +908,7 @@ const ProductList = () => {
                         )}
 
                         {/* CONTACT + VIEW MORE */}
-                        <div className="flex items-center justify-between gap-3 pt-3">
+                        <div className="flex items-center justify-between gap-3 ">
 
                           {/* CONTACT BUTTON – only for users / other companies */}
                           {!isAdmin && !isProductOwner(product.company_id) && (
@@ -938,7 +938,7 @@ const ProductList = () => {
 
                           {/* ✅ EDIT + DELETE – ADMIN OR PRODUCT OWNER */}
                           {(isAdmin || isProductOwner(product.company_id)) && (
-                            <div className="relative z-20 flex gap-3 mt-3">
+                            <div className="relative z-20 flex gap-3 mt-1 mb-2">
 
                               {/* EDIT */}
                               <button
