@@ -250,15 +250,29 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
     return "/assets/images/company-defaultImage.jpg";
   };
 
-  const navigateToCompanyDetails = (company_id) => {
+  const slugify = (text = "") =>
+  text.toLowerCase().replace(/\s+/g, "-");
+
+  const navigateToCompanyDetails = (job) => {
+    if (!job) return;
+
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: job.company_id,
+      company_name: job.company_name,
+    })
+  );
+
+  const slug = slugify(job.company_name);
 
     if (user_type) {
       if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${company_id}`)
+        return router.push(`/user-dashboard/company/${slug}`)
       } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${company_id}`)
+        return router.push(`/company-dashboard/company/${slug}`)
       } else {
-        return router.push(`/admin-dashboard/company/${company_id}`)
+        return router.push(`/admin-dashboard/company/${slug}`)
       }
     }
     return window.location.href = 'https://bmebharat.com/login';
@@ -295,7 +309,7 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
   }
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}`; // Declare postUrl outside of JSX
+    const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}/${job.job_title}`; // Declare postUrl outside of JSX
 
     return (
       <div className="flex  space-x-2 items-center justify-center">
@@ -382,7 +396,7 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
             <div className="space-y-4">
               <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={(e) => {
                 e.stopPropagation()
-                navigateToCompanyDetails(job.company_id)
+                navigateToCompanyDetails(job)
               }}>
                 <span className="font-bold text-h1">{job.company_name || "N/A"}</span>
                 <span className="text-sm text-text_grey -mt-1">{job?.category}</span>

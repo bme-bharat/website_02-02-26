@@ -13,12 +13,12 @@ export async function generateMetadata({ params }) {
         title: `${blog.title} | BME Bharat`,
         description: blog.excerpt,
         alternates: {
-            canonical: `https://www.bmebharat.com/blog/${blog.slug}`,
+            canonical: `https://www.bmebharat.com/blog/${blog.slug}/`,
         },
         openGraph: {
             title: blog.title,
             description: blog.excerpt,
-            url: `https://www.bmebharat.com/blog/${blog.slug}`,
+            url: `https://www.bmebharat.com/blog/${blog.slug}/`,
             type: 'article',
             publishedTime: blog.publishedAt,
             authors: [blog.author],

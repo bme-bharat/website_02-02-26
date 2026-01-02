@@ -213,10 +213,28 @@ const ProductList = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isFetchingMore, lastEvaluatedKey]);
 
-  const navigateToProductDetails = (product_id) => {
-  
-    router.push(`/company-dashboard/product/${product_id}`);
-  };
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+
+  const navigateToProductDetails = (product) => {
+  if (!product) return;
+
+  const slug = slugify(product.title);
+
+  // 🔑 SAME PATTERN AS EVERYWHERE
+  sessionStorage.setItem(
+    "selected_product_id",
+    product.product_id
+  );
+
+  router.push(`/company-dashboard/product/${slug}`);
+};
+
 
   const navigateToCompanyDetails = (company_id) => {
 
@@ -318,7 +336,7 @@ const ProductList = () => {
                 <div
                   key={product.product_id}
                   className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                  onClick={() => navigateToProductDetails(product.product_id)}
+                  onClick={() => navigateToProductDetails(product)}
                 >
                   <img
                     src={productImageUrls[product.product_id] || setDefaultImage(product?.images[0])}
@@ -351,7 +369,7 @@ const ProductList = () => {
                     <div className="flex justify-start space-x-3 ">
                       <button
                         className="custom-btn p-1 text-sm"
-                        onClick={() => navigateToProductDetails(product.product_id)}
+                        onClick={() => navigateToProductDetails(product)}
                       >
                         View More
                       </button>

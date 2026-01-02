@@ -85,6 +85,15 @@ const AdminUserDetails = ({ user_id }) => {
   };
 
   useEffect(() => {
+  return () => {
+    setProfileData(null);
+    setImgUrl(null);
+    setLoading(true);
+  };
+}, [user_id]);
+
+
+  useEffect(() => {
     if (user_id) {
       fetchUserData(user_id);
     }

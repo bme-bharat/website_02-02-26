@@ -150,14 +150,32 @@ const ServiceList = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isFetchingMore, lastEvaluatedKey]);
 
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+
   const navigateToServiceEnquiries = (service_id) => {
     router.push(`/company-dashboard/service/my-service-enquiries/${service_id}`);
   };
 
-    const navigateToServiceDetails = (service_id) => {
+    const navigateToServiceDetails = (service) => {
+  if (!service) return;
 
-    router.push(`/company-dashboard/service/${service_id}`);
-  };
+  const slug = slugify(service.title);
+
+  // 🔑 SAME PATTERN AS EVERYWHERE
+  sessionStorage.setItem(
+    "selected_service_id",
+    service.service_id
+  );
+
+  router.push(`/company-dashboard/service/${slug}`);
+};
+
 
     const navigateToCompanyDetails = (company_id) => {
     router.push(`/company-dashboard/company/${company_id}`);
@@ -268,7 +286,7 @@ const ServiceList = () => {
                 <div
                   key={service.service_id}
                   className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                  onClick={() => navigateToServiceDetails(service.service_id)}
+                  onClick={() => navigateToServiceDetails(service)}
                 >
                   <img
                     src={serviceImageUrls[service.service_id] || setDefaultImage(service?.images[0])}

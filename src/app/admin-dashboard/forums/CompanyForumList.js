@@ -291,15 +291,35 @@ const CompanyForumList = () => {
     };
   }, [isLoading, fetchPosts]);
 
-  // Navigate to user profile
-  const navigateToUserDetails = (user_id, user_type) => {
-    if (user_type) {
-      const path = user_type === 'company'
-        ? `/admin-dashboard/company/${user_id}`
-        : `/admin-dashboard/users/${user_id}`;
-      router.push(path);
-    }
-  };
+  const slugify = (text = "") => {
+  if (typeof text !== "string") return "";
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+};
+
+const navigateToUserDetails = (item) => {
+  if (!item?.user_id) return;
+
+  const slug = slugify(item.author || "");
+
+  sessionStorage.setItem(
+    "admin_selected_user",
+    JSON.stringify({ user_id: item.user_id })
+  );
+
+  const isCompany = item.author_type === "company";
+
+  router.push(
+    isCompany
+      ? `/admin-dashboard/company/${slug}`
+      : `/admin-dashboard/users/${slug}`
+  );
+};
+
+
 
 
 

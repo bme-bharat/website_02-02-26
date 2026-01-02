@@ -415,18 +415,28 @@ const ProductList = () => {
     setFilteredProducts([]);
   }, [user]);
 
-  const navigateToProductDetails = (product_id) => {
+  const navigateToProductDetails = (product) => {
+    const slug = product.title
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
+
+  sessionStorage.setItem(
+  "selected_product_id",
+  product.product_id
+);
+
 
     sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("productListScroll", window.scrollY);
     sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
     if (user_type === 'company') {
-      router.push(`/company-dashboard/product/${product_id}`);
+      router.push(`/company-dashboard/product/${slug}`);
     } else if (user_type === 'users') {
-      router.push(`/user-dashboard/product/${product_id}`);
+      router.push(`/user-dashboard/product/${slug}`);
     } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/product/${product_id}`);
+      router.push(`/admin-dashboard/product/${slug}`);
     }
   };
 
@@ -644,19 +654,36 @@ const ProductList = () => {
   };
 
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const navigateToCompanyDetails = (company_id) => {
+
+  const slugify = (text = "") =>
+  text.toLowerCase().trim().replace(/\s+/g, "-");
+
+
+  const navigateToCompanyDetails = (product) => {
+    if (!product) return;
+
+      // 🔑 store selected company
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: product.company_id,
+      company_name: product.company_name,
+    })
+  );
 
     sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("productListScroll", window.scrollY);
     sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
 
+
+    const slug = slugify(product.company_name);
     if (user_type === 'company') {
-      router.push(`/company-dashboard/company/${company_id}`);
+      router.push(`/company-dashboard/company/${slug}`); // use slug instead of company_id
     } else if (user_type === 'users') {
-      router.push(`/user-dashboard/company/${company_id}`);
+      router.push(`/user-dashboard/company/${slug}`);
     } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/company/${company_id}`);
+      router.push(`/admin-dashboard/company/${slug}`);
     }
   };
 
@@ -761,7 +788,7 @@ const ProductList = () => {
                     if (e.key === "Enter") handleSearchResults(searchQuery);
                     if (e.key === "Escape") handleSearchResults("");
                   }}
-                  className="p-3 pl-10 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="p-3 pl-10 border border-gray-300 rounded-lg w-full focus:border-gray-200 focus:border-transparent transition-all"
                 />
                 <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               </div>
@@ -803,30 +830,30 @@ const ProductList = () => {
 
             {filteredProducts?.length > 0 ? (
               <div className=" grid
-  grid-cols-1        
-  md:grid-cols-2     
-  lg:grid-cols-2
-  xl:grid-cols-2
-  2xl:grid-cols-3   
-  gap-2 sm:gap-3 md:gap-2 
-">
+                grid-cols-1        
+                md:grid-cols-2     
+                lg:grid-cols-2
+                xl:grid-cols-2
+                2xl:grid-cols-2   
+                gap-2 sm:gap-3 md:gap-2 
+              ">
                 {filteredProducts.map((product) => (
                   <div
                     key={product.product_id}
-                    onClick={() => navigateToProductDetails(product.product_id)}
+                    onClick={() => navigateToProductDetails(product)}
                     className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
                               border h-52  border-gray-100 flex flex-col lg:flex-row group cursor-pointer group hover:scale-[1.015] hover:z-5"
                   >
                     {/* Column 1: Image */}
                     <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
-                      <div className="w-full h-48 lg:h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
+                      <div className="w-full p-5 h-48 lg:h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
                         {loading ? (
                           <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
                         ) : productImageUrls[product.product_id] ? (
                           <img
                             src={productImageUrls[product.product_id]}
                             alt={product.title}
-                            className="w-full h-full object-contain cursor-pointer group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-40 object-contain cursor-pointer group-hover:scale-105 transition-transform duration-300"
                           />
                         ) : (
                           <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 rounded">
@@ -868,7 +895,7 @@ const ProductList = () => {
                           className="flex flex-col cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation();
-                            navigateToCompanyDetails(product?.company_id);
+                            navigateToCompanyDetails(product);
                           }}
                         >
                           <div className="flex items-center gap-1">
@@ -928,7 +955,7 @@ const ProductList = () => {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                navigateToProductDetails(product.product_id);
+                                navigateToProductDetails(product);
                               }}
                               className="text-blue-600 text-sm mt-3"
                             >

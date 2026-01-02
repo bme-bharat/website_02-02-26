@@ -34,6 +34,7 @@ const Banners = () => {
     // New state for URLs and additional fields
     const [targetUrl, setTargetUrl] = useState('');
     const [backupUrl, setBackupUrl] = useState('');
+    const [orderNumber, setOrderNumber] = useState('');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [category, setCategory] = useState('');
@@ -412,7 +413,8 @@ const Banners = () => {
                 backup_url: backupUrl,
                 title: title,
                 description: description,
-                category: category
+                category: category,
+                order: orderNumber
             };
 
             const res = await apiClient.post("/storeBannerFileKey", postPayload);
@@ -566,15 +568,15 @@ const Banners = () => {
                                         <div className="p-4 bg-bme_white">
                                             {/* Title, Description, Category */}
                                             <div className="mb-3">
-                                                <h3 className="font-semibold text-lg text-gray-900 mb-1">{banner.title || 'Untitled Banner'}</h3>
+                                                <h3 className="font-semibold text-lg text-gray-900 mb-1">{banner.title}</h3>
                                                 {banner.description && (
                                                     <p className="text-sm text-gray-600 mb-2">{banner.description}</p>
                                                 )}
-                                                {banner.category && (
+                                                {/* {banner.category && (
                                                     <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
                                                         {banner.category}
                                                     </span>
-                                                )}
+                                                )} */}
                                             </div>
 
                                             {/* URL Info */}
@@ -726,59 +728,7 @@ const Banners = () => {
                             </div>
                         </div>
 
-                        {/* Additional Fields - Conditionally shown for productAd and ServiceAd only */}
-                        {isProductOrServiceAd(selectedBanner) && (
-                            <>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-                                            Title {!isEditMode && '*'}
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id="title"
-                                            autoComplete="off"
-                                            value={title}
-                                            onChange={(e) => setTitle(e.target.value)}
-                                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 border dark:bg-black dark:text-white"
-                                            placeholder="Enter banner title"
-                                            required={!isEditMode}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
-                                            Category
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id="category"
-                                            autoComplete="off"
-                                            value={category}
-                                            onChange={(e) => setCategory(e.target.value)}
-                                            className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 border dark:bg-black dark:text-white"
-                                            placeholder="e.g., medical, promotion, event"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                                        Description
-                                    </label>
-                                    <textarea
-                                        id="description"
-                                        autoComplete="off"
-                                        value={description}
-                                        onChange={(e) => setDescription(e.target.value)}
-                                        rows={3}
-                                        className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 border dark:bg-black dark:text-white"
-                                        placeholder="Enter banner description"
-                                    />
-                                </div>
-                            </>
-                        )}
-
+                       
                         {/* URL Inputs - Always shown for all banner types */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
@@ -808,6 +758,37 @@ const Banners = () => {
                                     onChange={(e) => setBackupUrl(e.target.value)}
                                     className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 border dark:bg-black dark:text-white"
                                     placeholder="https://example.com/fallback-page"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label htmlFor="targetUrl" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Title
+                                </label>
+                                <input
+                                    type="text"
+                                    id="title"
+                                    autoComplete="off"
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 border dark:bg-black dark:text-white"
+                                    placeholder="Enter banner title"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="backupUrl" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Order Number
+                                </label>
+                                <input
+                                    type="number"
+                                    id="orderNumber"
+                                    autoComplete="off"
+                                    value={orderNumber}
+                                    onChange={(e) => setOrderNumber(e.target.value)}
+                                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2.5 border dark:bg-black dark:text-white"
+                                    placeholder="Enter order number"
                                 />
                             </div>
                         </div>

@@ -1,62 +1,67 @@
-import React, { Suspense } from 'react'
-import CompanyGetJobseekerDetails from './CompanyGetJobseekerDetails';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import CompanyGetJobseekerDetails from '../../../components/JobSeekers/CompanyGetJobseekerDetails';
 import apiClient from '@/app/utils/apiClient';
 import Loader from '@/app/components/Loader';
 
 const fetchJobProfile = async (user_id) => {
-  let posts = ''
-  let imageUrl = ''
   try {
-    const response = await apiClient.post(
-      '/getJobProfiles',
-      { command: 'getJobProfiles', user_id: user_id }
-    );
-    posts = response?.data?.response[0]
-    const fileKey = response?.data?.response[0]?.fileKey
-    if (fileKey) {
-      const response = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
-        command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-        key: fileKey,
-      });
-      if (response.status === 200) {
-        imageUrl = response?.data
+    const response = await apiClient.post('/getJobProfiles', {
+      command: 'getJobProfiles',
+      user_id,
+    });
 
-      } else {
-        console.error("Invalid response data:", response.data);
-        imageUrl = ''
-      }
+    const posts = response?.data?.response?.[0] || null;
+    let imageUrl = '';
+
+    if (posts?.fileKey) {
+      const imgRes = await apiClient.post(
+        process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+        {
+          command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+          key: posts.fileKey,
+        }
+      );
+      imageUrl = imgRes?.data || '';
     }
 
-    return {
-      posts,
-      imageUrl
-    }
-
+    return { posts, imageUrl };
   } catch (error) {
     console.error('Error fetching the job profile:', error);
-    return {
-      posts: [],
-      imageUrl: ''
-    }
+    return { posts: null, imageUrl: '' };
   }
-}
+};
 
+export default function Page() {
+  const router = useRouter();
+  const [data, setData] = useState(null);
 
+  useEffect(() => {
+    // 🔑 ID sessionStorage nunchi thisukuntunnam
+    const stored = sessionStorage.getItem('selected_job_seeker');
 
-const page = async ({ params }) => {
+    if (!stored) {
+      router.replace('/company-dashboard/job-seekers');
+      return;
+    }
 
-  const user_id = decodeURIComponent(params.user_id);
+    const { user_id } = JSON.parse(stored);
 
-  const { posts, imageUrl } = await fetchJobProfile(user_id)
+    fetchJobProfile(user_id).then((res) => {
+      setData(res);
+    });
+  }, [router]);
+
+  if (!data) {
+    return <Loader />;
+  }
 
   return (
-    <Suspense fallback={<><Loader /></>}>
-      <CompanyGetJobseekerDetails
-        posts={posts}
-        imageUrl={imageUrl}
-      />
-    </Suspense>
-  )
+    <CompanyGetJobseekerDetails
+      posts={data.posts}
+      imageUrl={data.imageUrl}
+    />
+  );
 }
-
-export default page

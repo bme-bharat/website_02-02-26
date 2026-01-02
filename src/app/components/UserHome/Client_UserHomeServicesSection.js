@@ -101,12 +101,27 @@ function Client_UserHomeServicesSection() {
     return "/assets/images/defaultImage.jpg";
   };
 
-  const navigateToServiceDetails = (service_id) => {
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+  const navigateToServiceDetails = (service) => {
+    if (!service) return;
+
+  const slug = slugify(service.title);
+
+  sessionStorage.setItem(
+    "selected_service_id",
+    service.service_id
+  );
 
     const dashboardPath =
       usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard";
 
-    router.push(`${dashboardPath}/service/${service_id}`);
+    router.push(`${dashboardPath}/service/${slug}`);
   };
   const renderserviceCard = (item) => {
   const imageUrl = servicesImageUrls[item.service_id];
@@ -125,7 +140,7 @@ function Client_UserHomeServicesSection() {
         transition-transform duration-300
         hover:scale-[1.02]
       "
-      onClick={() => navigateToServiceDetails(item.service_id)}
+      onClick={() => navigateToServiceDetails(item)}
     >
       {/* IMAGE */}
       <div className="h-[45%] overflow-hidden">

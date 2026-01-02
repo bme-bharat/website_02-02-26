@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
-    console.log("Stored User",storedUser)
+
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }

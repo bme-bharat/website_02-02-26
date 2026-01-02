@@ -17,6 +17,12 @@ const Client_GlobalResourcePage = ({ resource, post, post_image_url, author_imag
   const router = useRouter();
   const { user } = useContext(AuthContext);
 
+
+  const titleSlug = item?.title
+    ?.slice(0, 25)
+    .trim()
+    .replace(/\s+/g, "-");
+
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
       router.push('/');
@@ -370,7 +376,7 @@ const Client_GlobalResourcePage = ({ resource, post, post_image_url, author_imag
               <div className="flex space-x-2 items-center justify-center">
                 <FaShareAlt
                   onClick={() => {
-                    const postUrl = `${window.location.origin}/Resource/${item.resource_id}`;
+                    const postUrl = `${window.location.origin}/Resource/${item.resource_id}/${titleSlug}`;
                     navigator.clipboard.writeText(postUrl).then(() => {
                       toast.info("Link copied to clipboard!"); // Or use a toast notification
                     }).catch((error) => {

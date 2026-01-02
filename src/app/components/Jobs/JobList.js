@@ -14,7 +14,6 @@ import { toast } from "react-toastify";
 import { FiEdit } from "react-icons/fi";
 import { MdDeleteOutline } from "react-icons/md";
 import Loader from "../Loader";
-import { FaMoneyBillWave, FaBriefcase, FaMapMarkerAlt } from 'react-icons/fa';
 
 
 const JobList = () => {
@@ -103,21 +102,35 @@ const JobList = () => {
     return router.push('/login');
   };
 
+  const slugify = (text = "") =>
+  text.toLowerCase().replace(/\s+/g, "-");
 
+  const navigateToCompanyDetails = (job) => {
+    if (!job) return;
 
-  const navigateToCompanyDetails = (company_id) => {
+     // 🔑 store selected company (IMPORTANT)
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: job.company_id,
+      company_name: job.company_name,
+    })
+  );
+
     sessionStorage.setItem("jobList", JSON.stringify(jobs));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("jobListScroll", window.scrollY);
     sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
 
+    const slug = slugify(job.company_name);
+
     if (user_type) {
       if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${company_id}`)
+        return router.push(`/user-dashboard/company/${slug}`)
       } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${company_id}`)
+        return router.push(`/company-dashboard/company/${slug}`)
       } else {
-        return router.push(`/admin-dashboard/company/${company_id}`)
+        return router.push(`/admin-dashboard/company/${slug}`)
       }
     }
     return router.push('/login');
@@ -455,11 +468,8 @@ const JobList = () => {
               if (e.key === "Escape") handleSearchResults("");
             }}
             className="
-          p-2 pl-10 w-full 
-          border border-gray-300 rounded 
-          focus:outline-none 
-          focus:ring-0 
-          focus:border-gray-400
+          p-2 pl-10 
+          border border-gray-300 rounded-lg w-full focus:border-gray-200 focus:border-transparent transition-all
         "
           />
           <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -496,7 +506,7 @@ const JobList = () => {
             md:grid-cols-2    
             lg:grid-cols-3
             xl:grid-cols-3
-            2xl:grid-cols-5
+            2xl:grid-cols-4
             gap-2 sm:gap-3 md:gap-2
           ">
 
@@ -515,7 +525,7 @@ const JobList = () => {
                       className="cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigateToCompanyDetails(job.company_id);
+                        navigateToCompanyDetails(job);
                       }}
                     >
                       <div className="text-gray-700">
@@ -581,7 +591,7 @@ const JobList = () => {
                       className="flex-shrink-0 mr-4"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigateToCompanyDetails(job.company_id);
+                        navigateToCompanyDetails(job);
                       }}
                     >
                       {jobImageUrls[job.post_id] ? (

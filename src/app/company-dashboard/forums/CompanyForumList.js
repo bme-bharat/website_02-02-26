@@ -755,14 +755,28 @@ useEffect(() => {
   }, [isLoading, fetchPosts]);
 
   // Navigate to user profile
-  const navigateToUserDetails = (user_id, user_type) => {
-    if (user_type) {
-      const path = user_type === 'company'
-        ? `/company-dashboard/company/${user_id}`
-        : `/company-dashboard/users/${user_id}`;
-      router.push(path);
-    }
-  };
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+
+const navigateToUserDetails = (item) => {
+  const { user_id, user_type, author } = item;
+
+  const slug = slugify(author);
+
+  // 🔥 SAME AS COMPANIES – SAVE ID LOCALLY
+  localStorage.setItem("USER_PROFILE_ID", user_id);
+
+  const path =
+    user_type === "company"
+      ? `/company-dashboard/company/${slug}`
+      : `/company-dashboard/users/${slug}`;
+
+  router.push(path);
+};
 
   // Increment view count
   const incrementViewCount = async (forumId) => {

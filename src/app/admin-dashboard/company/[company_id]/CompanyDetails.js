@@ -297,7 +297,7 @@ const CompanyDetails = ({ company_id }) => {
   };
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/company/${item?.company_id}`; // Declare postUrl outside of JSX
+    const postUrl = `${window.location.origin}/company/${item?.company_id}/${company.company_name}`; // Declare postUrl outside of JSX
     return (
       <div className="flex space-x-2 items-center justify-center">
         <FaShareAlt

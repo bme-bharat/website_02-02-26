@@ -1201,46 +1201,92 @@ const getMediaDimensions = (file) => {
   }, [hasMorePosts, isFetching, fetchPosts]);
 
 
-  // Navigate to user profile
-  const navigateToUserDetails = (user_id, user_type_commentor) => {
-    if (user_type) {
-      if (user_type === 'users') {
-        const path = user_type_commentor === 'company'
-          ? `/user-dashboard/company/${user_id}`
-          : `/user-dashboard/users/${user_id}`;
-        return router.push(path)
-      } else if (user_type === 'company') {
-        const path = user_type_commentor === 'company'
-          ? `/company-dashboard/company/${user_id}`
-          : `/company-dashboard/users/${user_id}`;
-        return router.push(path)
-      } else {
-        const path = user_type_commentor === 'company'
-          ? `/admin-dashboard/company/${user_id}`
-          : `/admin-dashboard/users/${user_id}`;
-        return router.push(path)
-      }
-    }
-    console.error("User type not recognized, redirecting to default edit page.");
-    return null
-  };
+useEffect(() => {
+  const storedUserId = localStorage.getItem("USER_PROFILE_ID");
 
-  const navigateToResourceDetails = (resource_id) => {
-    if (user_type) {
-      if (user_type === 'company') {
-        router.push(`/company-dashboard/resources/${resource_id}`);
-        return;
-      } else if (user_type === 'users') {
-        router.push(`/user-dashboard/resources/${resource_id}`);
-        return;
-      } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-        router.push(`/admin-dashboard/resources/${resource_id}`);
-        return;
-      }
-    }
-    console.error("User type not recognized, redirecting to default edit page.");
-    return null
+  if (!storedUserId) {
+    setError("No user profile available");
+    return;
   }
+
+  fetchUserProfile(storedUserId);
+}, []);
+
+const fetchUserProfile = async (userId) => {
+  try {
+    const res = await apiClient.post("/getUserProfile", {
+      command: "getUserProfile",
+      user_id: userId,
+    });
+
+    if (res.data.status === "success") {
+      setProfile(res.data.response);
+    } else {
+      setError("No user profile available");
+    }
+  } catch (err) {
+    setError("No user profile available");
+  }
+};
+
+
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+
+  // Navigate to user profile
+  const navigateToUserDetails = (item) => {
+  const { user_id: profileId, user_type: profileType, author } = item;
+
+  if (!profileId || !profileType) return;
+
+  const slug = slugify(author);
+
+  // 🔥 SAME LOGIC AS USERS / COMPANIES
+  localStorage.setItem("USER_PROFILE_ID", profileId);
+
+  if (user_type === 'users') {
+    router.push(
+      profileType === 'company'
+        ? `/user-dashboard/company/${slug}`
+        : `/user-dashboard/users/${slug}`
+    );
+  } else if (user_type === 'company') {
+    router.push(
+      profileType === 'company'
+        ? `/company-dashboard/company/${slug}`
+        : `/company-dashboard/users/${slug}`
+    );
+  } else {
+    router.push(
+      profileType === 'company'
+        ? `/admin-dashboard/company/${slug}`
+        : `/admin-dashboard/users/${slug}`
+    );
+  }
+};
+
+
+  const navigateToResourceDetails = (item) => {
+  if (!item?.resource_id) return;
+
+  const slug = slugify(item?.title || "resource");
+
+  // 🔥 SAVE RESOURCE ID LOCALLY
+  localStorage.setItem("RESOURCE_ID", item.resource_id);
+
+  if (user_type === 'company') {
+    router.push(`/company-dashboard/resources/${slug}`);
+  } else if (user_type === 'users') {
+    router.push(`/user-dashboard/resources/${slug}`);
+  } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
+    router.push(`/admin-dashboard/resources/${slug}`);
+  }
+};
+
 
   const handleEditResource = (item) => {
  

@@ -104,15 +104,61 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
     }
   };
   
-    // Navigate to user profile
-  const navigateToUserDetails = (user_id, user_type) => {
-    if (user_type) {
-      const path = user_type === 'company'
-        ? `/admin-dashboard/company/${user_id}`
-        : `/admin-dashboard/users/${user_id}`;
-      router.push(path);
-    }
-  };
+const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+
+const navigateToUserDetails = (item) => {
+  // ✅ CASE 1: item is just user_id string
+  if (typeof item === "string") {
+    localStorage.setItem("USER_PROFILE_ID", item);
+    router.push(`/admin-dashboard/users/profile`);
+    return;
+  }
+
+  // ✅ CASE 2: full object
+  const userId = item?.user_id;
+  const commentorType = item?.user_type;
+  const authorName =
+    typeof item?.author === "string"
+      ? item.author
+      : item?.author?.name || "profile";
+
+  if (!userId || !commentorType) {
+    console.error("Navigation failed: missing data", item);
+    return;
+  }
+
+  localStorage.setItem("USER_PROFILE_ID", userId);
+  const slug = slugify(authorName);
+
+  let path = "";
+
+  if (user_type === "users") {
+    path =
+      commentorType === "company"
+        ? `/user-dashboard/company/${slug}`
+        : `/user-dashboard/users/${slug}`;
+  } else if (user_type === "company") {
+    path =
+      commentorType === "company"
+        ? `/company-dashboard/company/${slug}`
+        : `/company-dashboard/users/${slug}`;
+  } else {
+    path =
+      commentorType === "company"
+        ? `/admin-dashboard/company/${slug}`
+        : `/admin-dashboard/users/${slug}`;
+  }
+
+  router.push(path);
+};
+
+
+
 
   const handleEditForum = () => {
     if (user_type) {

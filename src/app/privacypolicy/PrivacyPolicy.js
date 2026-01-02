@@ -8,172 +8,146 @@ const PrivacyPolicy = () => {
   const router = useRouter()
 
   return (
-    <><div className="max-w-bme bg-bme_white rounded-lg p-3 shadow-md mt-5  mx-auto w-[90%] md:w-3/4 lg:w-[80%]">
-      <Head>
-        <title>BME Bharat Guidelines | Privacy policy</title>
-        <meta property="og:title" content=">BME Bharat Guidelines | Privacy policy"></meta>
-        <meta property="og:description" content="An innovative platform fostering knowledge sharing and collaboration in biomedical engineering. Empowering the next generation of engineers to drive advancements in healthcare technology." />
-        <meta property="og:url" content="https://bmebharat.com/privacypolicy" />
-      </Head>
-      <h1 className="text-center custom-h1 mb-2">Privacy policy</h1>
-      <hr className="my-2" />
-      <p className=" text-[12px] leading-6 text-justify text-gray-600">
-        Effective Date: 01 July 2024
-        <br />
+   <>
+  <div className="max-w-bme bg-bme_white rounded-lg p-3 shadow-md mt-5 mx-auto w-[90%] md:w-3/4 lg:w-[80%]">
+    <Head>
+      <title>BME Bharat Guidelines | Privacy policy</title>
+      <meta property="og:title" content="BME Bharat Guidelines | Privacy policy" />
+      <meta
+        property="og:description"
+        content="An innovative platform fostering knowledge sharing and collaboration in biomedical engineering."
+      />
+      <meta property="og:url" content="https://bmebharat.com/privacypolicy" />
+    </Head>
+
+    <h1 className="text-center custom-h1 mb-2">Privacy policy</h1>
+    <hr className="my-2" />
+
+    <div className="text-[12px] leading-6 text-justify text-gray-600 space-y-3">
+
+      <p>Effective Date: 01 July 2024</p>
+
+      <p>
         This Privacy policy outlines how B M E Bharat ("we," "us," or "our")
-        collects, uses, discloses, and protects the personal information of
-        users of our biomedical engineering app B M E Bharat. We are committed
-        to safeguarding your privacy and ensuring the security of your
-        personal data. By using the App, you agree to the terms and practices
-        described in this Privacy policy.
-        <br />
-        <br />
-
-        <p className=" text-[12px] ">
-          Information We Collect:
-        </p>
-        <br />
-        User-Provided Information: We may collect information that you
-        voluntarily provide when using our App, including but not limited to:
-        <br />
-        Your name
-        <br />
-        Email address
-        <br />
-        Contact information
-        <br />
-        Profile information
-        <br />
-        Content you submit, post, or share on the App
-        <br />
-        <br />
-        <p className=" text-[12px] ">
-          Automatically Collected Information:
-        </p>     <br />
-        We may automatically collect
-        information about your usage of the App, such as: Device information
-        (e.g., device type, operating system) Log data (e.g., IP address,
-        browser type, date and time of access) Location data (if you enable
-        location services)
-        <br />
-        <br />
-
-        <p className=" text-[12px]">
-          How We Use Your Information:
-        </p>
-        <br />
-        We use the collected information for the following purposes:
-        <br /> To provide and maintain the App.
-        <br /> To personalize and improve your experience with the App.
-        <br />To communicate with you, including sending notifications, updates, and important communications about your account and our services. This includes push notifications, which may be used to share updates, reminders, or critical alerts. You can manage your notification preferences through your device settings.
-        <br />To respond to your requests, comments, or questions.
-        <br />To analyze user trends and preferences to enhance the App's features and content.
-        To fulfill legal and regulatory obligations.
-
-        <br />
-        <br />
-
-        <p className=" text-[12px] ">
-          Sharing of Your Information:
-        </p>
-        <br />
-        We do not sell, trade, or rent your personal information to third
-        parties. However, we may share your information with: Service
-        providers and third-party vendors who assist us in operating and
-        maintaining the App. Legal authorities or other entities when required
-        to comply with the law or protect our rights and interests.
-        <br />
-        <br />
-
-        <p className=" text-[12px]">
-          Your Choices and Controls:
-        </p>
-        <br />
-        You have certain rights and choices regarding your personal
-        information: <br /> You can review and update your account information at any
-        time.  <br />You may opt out of receiving marketing communications from us. <br />
-        You can disable location services through your device settings. <br />
-        {/* You can request the deletion of your account and associated data by clicking on the <a href="/delete_account" className="text-[12px]">Delete Account</a> link.
-     */}
-
-        <br />
-        <p className=" text-[12px] ">
-          Opt-Out Procedure
-        </p>
-        <br />
-        If you wish to withdraw your consent for the use and disclosure of your personal information as outlined in this policy, or if you want your data to be deleted, please write to us at admin@bmebharat.com or bmebharat@gmail.com.
-        We will process your request promptly. <br /> Please note: <br />
-        Your request shall take effect no later than Five (5) business days from the receipt of your request. <br />
-        After processing, we will no longer use your personal data for any processing activities unless it is required to comply with our legal obligations. <br />
-        Upon withdrawing your consent, some or all of our services may no longer be available to you. <br />
-        We value your privacy and will ensure your request is handled with care. <br />
-        Also, you can request the deletion of your account and associated data by clicking on the <Link href="/delete_account" className="text-[12px] text-blue-500 underline">Delete Account</Link> link.
-        <br />
-        <br />
-        <p className=" text-[12px] ">
-          Security:
-        </p>
-        <br />
-        We take reasonable measures to protect your information from
-        unauthorized access, disclosure, alteration, or destruction. However,
-        no method of transmission over the internet or electronic storage is
-        entirely secure. We cannot guarantee the absolute security of your
-        data.
-        <br />
-        <br />
-
-        <p className=" text-[12px] ">
-          Children's Privacy:
-        </p>
-        <br />
-        Our App is not intended for children under the age of 13. We do not
-        knowingly collect personal information from individuals under the age
-        of 13. If you believe we have inadvertently collected such
-        information, please contact us to have it removed.
-        <br />
-        <br />
-
-        <p className=" text-[12px] ">
-          Changes to this Privacy policy:
-        </p>
-        <br />
-        We may update this Privacy policy to reflect changes in our practices
-        or for other operational, legal, or regulatory reasons. We will
-        provide notice of any material changes and obtain your consent if
-        required by applicable laws.
-        <br />
-        <br />
-
-        <p className=" text-[12px]">
-          Contact Us:
-        </p>
-        <br />
-        If you have any questions, concerns, or requests related to this
-        Privacy policy If you have questions or concerns about our legal
-        compliance specific to Bharat or require assistance related to legal
-        matters
-        <br />
-        <br />
-        please contact us at Email{" "}
-        admin@bmebharat.com or{" "}
-        bmebharat@gmail.com or Phone
-        Number +91 8310491223.
-        <br />
-        By using our App, you consent to the practices described in this
-        Privacy policy. Please review this policy regularly to stay informed
-        about how we handle your personal information.
+        collects, uses, discloses, and protects the personal information of users
+        of our biomedical engineering app B M E Bharat.
       </p>
+
+      <p>
+        We are committed to safeguarding your privacy and ensuring the security
+        of your personal data. By using the App, you agree to the terms and
+        practices described in this Privacy policy.
+      </p>
+
+      <p className="font-semibold text-black">Information We Collect:</p>
+
+      <p>
+        User-Provided Information: We may collect information that you voluntarily
+        provide when using our App, including but not limited to:
+      </p>
+
+      <ul className="list-disc pl-5">
+        <li>Your name</li>
+        <li>Email address</li>
+        <li>Contact information</li>
+        <li>Profile information</li>
+        <li>Content you submit, post, or share on the App</li>
+      </ul>
+
+      <p className="font-semibold text-black">Automatically Collected Information:</p>
+
+      <p>
+        Device information, log data (IP address, browser type, date and time of
+        access), and location data (if enabled).
+      </p>
+
+      <p className="font-semibold text-black">How We Use Your Information:</p>
+
+      <ul className="list-disc pl-5">
+        <li>To provide and maintain the App</li>
+        <li>To personalize and improve your experience</li>
+        <li>To communicate with you via notifications and updates</li>
+        <li>To respond to your requests and questions</li>
+        <li>To fulfill legal and regulatory obligations</li>
+      </ul>
+
+      <p className="font-semibold text-black">Sharing of Your Information:</p>
+
+      <p>
+        We do not sell, trade, or rent your personal information. We may share it
+        with service providers or legal authorities when required.
+      </p>
+
+      <p className="font-semibold text-black">Your Choices and Controls:</p>
+
+      <ul className="list-disc pl-5">
+        <li>Review and update your account information</li>
+        <li>Opt out of marketing communications</li>
+        <li>Disable location services via device settings</li>
+      </ul>
+
+      <p className="font-semibold text-black">Opt-Out Procedure:</p>
+
+      <p>
+        You may withdraw consent by writing to
+        <span className="font-medium"> admin@bmebharat.com </span>
+        or
+        <span className="font-medium"> bmebharat@gmail.com</span>.
+      </p>
+
+      <p>
+        You can also request deletion of your account via{" "}
+        <Link href="/delete_account" className="text-blue-500 underline">
+          Delete Account
+        </Link>.
+      </p>
+
+      <p className="font-semibold text-black">Security:</p>
+
+      <p>
+        We take reasonable measures to protect your data, but no method of
+        transmission is completely secure.
+      </p>
+
+      <p className="font-semibold text-black">Children's Privacy:</p>
+
+      <p>
+        Our App is not intended for children under 13. If such data is collected
+        inadvertently, please contact us.
+      </p>
+
+      <p className="font-semibold text-black">Changes to this Privacy policy:</p>
+
+      <p>
+        We may update this policy periodically. Material changes will be notified
+        as required by law.
+      </p>
+
+      <p className="font-semibold text-black">Contact Us:</p>
+
+      <p>
+        Email: admin@bmebharat.com, bmebharat@gmail.com <br />
+        Phone: +91 8310491223
+      </p>
+
+      <p>
+        By using our App, you consent to this Privacy policy. Please review it
+        regularly.
+      </p>
+
     </div>
-    <div className="flex w-full items-center justify-center my-4  ">
-        <button
-          className="custom-btn bg-bme_white"
-          onClick={() => {
-            router.back()
-          } }
-        >
-          Back
-        </button>
-      </div></>
+  </div>
+
+  <div className="flex w-full items-center justify-center my-4">
+    <button
+      className="custom-btn bg-bme_white"
+      onClick={() => router.back()}
+    >
+      Back
+    </button>
+  </div>
+</>
+
     
   );
 };

@@ -98,16 +98,37 @@ function CompanyServices({ company_id }) {
     }
   };
 
-    const navigateToServiceDetails = (service_id) => {
-  
-    if (!user || !usertype) {
-      return router.push('/login')
-    }
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
 
-    const dashboardPath =
-      usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard";
-    router.push(`${dashboardPath}/service/${service_id}`);
-  };
+
+   const navigateToServiceDetails = (service) => {
+  if (!user || !usertype || !service) {
+    return router.push('/login');
+  }
+
+  const slug = slugify(service.title);
+
+  // 🔑 SAME GLOBAL PATTERN
+  sessionStorage.setItem(
+    "selected_service_id",
+    service.service_id
+  );
+
+  const dashboardPath =
+    usertype === "users"
+      ? "/user-dashboard"
+      : usertype === "company"
+      ? "/company-dashboard"
+      : "/admin-dashboard";
+
+  router.push(`${dashboardPath}/service/${slug}`);
+};
+
 
 
   if (!loading && service?.length === 0) {
@@ -145,7 +166,7 @@ function CompanyServices({ company_id }) {
     return (
          <div
         className="border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
-        onClick={() => navigateToServiceDetails(item.service_id)}
+        onClick={() => navigateToServiceDetails(item)}
       >
         <img
           src={imageUrl || setDefaultImage(item?.fileKey)}

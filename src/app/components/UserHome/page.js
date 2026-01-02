@@ -5,57 +5,52 @@ import Banner03 from "../Banners/Banner03";
 
 import Client_UserHomeServicesSection from './Client_UserHomeServicesSection';
 import { AccordianFAQ } from '../FAQ/AccordianFAQ';
+import SectionSkeleton from '../SectionSkeleton';
 
-// Dynamically import components with loading states
+// Dynamically import components with skeleton loaders
 const Client_UserHomeProductsSection = dynamic(
   () => import("./Client_UserHomeProductsSection"),
-  { loading: () => <p>Loading Products Section...</p> }
+  { loading: () => <SectionSkeleton title="Products" /> }
 );
 
 const Client_UserHomeCompaniesSection = dynamic(
   () => import("./Client_UserHomeCompaniesSection"),
-  { loading: () => <p>Loading Companies Section...</p> }
+  { loading: () => <SectionSkeleton title="Companies" /> }
 );
 
 const Client_UserHomeForumSection = dynamic(
   () => import("./Client_UserHomeForumSection"),
-  { loading: () => <p>Loading Forum Section...</p> }
+  { loading: () => <SectionSkeleton title="Forum" /> }
 );
 
 const Client_UserHomeJobSection = dynamic(
   () => import("./Client_UserHomeJobSection"),
-  { loading: () => <p>Loading Job Section...</p> }
+  { loading: () => <SectionSkeleton title="Jobs" /> }
 );
 
 // Main component
-const UserHome = async () => {
+const UserHome = () => {
   return (
     <div className="max-w-screen m-0">
-
-      {/* <ScrollRestoration /> */}
+      {/* Top Banner */}
       <Banner01 />
 
+      {/* Hero / Login Section */}
       <Client_UserHomeLoginPage />
 
-
-      {/* <hr style={{ border: '2px solid #ccc', height: '1px' }} /> */}
-
-
+      {/* Lazy sections */}
       <Client_UserHomeProductsSection />
-    
-
       <Client_UserHomeCompaniesSection />
-
       <Client_UserHomeForumSection />
 
+      {/* Middle Banner */}
       <Banner03 />
 
       <Client_UserHomeJobSection />
-
       <Client_UserHomeServicesSection />
-    <AccordianFAQ/>
-      
 
+      {/* FAQ */}
+      <AccordianFAQ />
     </div>
   );
 };

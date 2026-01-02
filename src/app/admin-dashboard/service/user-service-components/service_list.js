@@ -385,18 +385,29 @@ const ServiceList = () => {
     setFilteredServices([]); 
   }, [user]);
 
-  const navigateToServiceDetails = (service_id) => {
-    
-      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); // Changed from productImageUrls
+  const navigateToServiceDetails = (service) => {
+
+    const slug = service.title
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
+
+  sessionStorage.setItem(
+  "selected_service_id",
+  service.service_id
+);
+
+
+    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("serviceListScroll", window.scrollY);
+    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
     if (user_type === 'company') {
-      router.push(`/company-dashboard/service/${service_id}`);
+      router.push(`/company-dashboard/service/${slug}`);
     } else if (user_type === 'users') {
-      router.push(`/user-dashboard/service/${service_id}`);
+      router.push(`/user-dashboard/service/${slug}`);
     } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/service/${service_id}`);
+      router.push(`/admin-dashboard/service/${slug}`);
     }
   };
 
@@ -613,19 +624,35 @@ const handleScrollButton = () => {
 };
 
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const navigateToCompanyDetails = (company_id) => {
-     
-      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices)); 
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); 
+   const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+  const navigateToCompanyDetails = (company) => {
+    sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: company.company_id,
+      company_name: company.company_name,
+    })
+  );
+
+    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("serviceListScroll", window.scrollY);
+    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
+
+    const slug = slugify(company.company_name);
 
     if (user_type === 'company') {
-      router.push(`/company-dashboard/company/${company_id}`);
+      router.push(`/company-dashboard/company/${slug}`);
     } else if (user_type === 'users') {
-      router.push(`/user-dashboard/company/${company_id}`);
+      router.push(`/user-dashboard/company/${slug}`);
     } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/company/${company_id}`);
+      router.push(`/admin-dashboard/company/${slug}`);
     }
   };
 
@@ -774,7 +801,7 @@ return (
                 {filteredServices.map((service) => (
                   <div
                     key={service.service_id}
-                    onClick={() => navigateToServiceDetails(service.service_id)}
+                    onClick={() => navigateToServiceDetails(service)}
                     className="p-2 h-52 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col lg:flex-row cursor-pointer
                       group hover:scale-[1.015] hover:z-5"
                   >
@@ -828,7 +855,7 @@ return (
                           className="flex items-center gap-1 cursor-pointer mb-1"
                           onClick={(e) => {
                             e.stopPropagation();
-                            navigateToCompanyDetails(service.company_id);
+                            navigateToCompanyDetails(service);
                           }}
                         >
                           <FaBuilding className="text-sm" />

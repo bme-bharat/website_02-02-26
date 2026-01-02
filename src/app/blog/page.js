@@ -18,7 +18,7 @@ export const metadata = {
   ],
   metadataBase: new URL('https://bmebharat.com'),
   alternates: {
-    canonical: 'https://bmebharat.com/blog',
+    canonical: 'https://bmebharat.com/blog/',
   },
   robots: {
     index: true,

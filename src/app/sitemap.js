@@ -1,5 +1,7 @@
 import { blogs } from "./constants/Data";
 import apiClient from "./utils/apiClient";
+export const dynamic = "force-dynamic";
+
 
 function formatSitemapDate(epochSeconds) {
   const now = new Date();
@@ -27,9 +29,9 @@ export default async function sitemap() {
     blogPostSitemap = blogs.map((post) => {
       const postDate = post.updated_at ? new Date(post.updated_at) : now;
       return {
-        url: `${baseUrl}/blog/${post.slug}`,
+        url: `${baseUrl}/blog/${post.slug}/`,
         lastModified: !isNaN(postDate.getTime()) ? postDate.toISOString() : now.toISOString(),
-        priority: 0.9,
+        priority: 0.9
       };
     });
   } catch (error) {
@@ -67,7 +69,7 @@ export default async function sitemap() {
     productsSitemap = products.map((post) => {
       const postDate = formatSitemapDate(post.posted_on);
       return {
-        url: `${baseUrl}/publicPages/${post?.product_id}`,
+        url: `${baseUrl}/publicPages/product/${post?.product_id}/`,
         lastModified: postDate,
         priority: 0.9,
       };
@@ -79,16 +81,16 @@ export default async function sitemap() {
   // 4. Services
   let servicesSitemap = [];
   try {
-    const response = await apiClient.post("/getAllServices", { command: "getAllServices" }); // your services API
+    const response = await apiClient.post("/getAllServices", { command: "getAllServices" }); 
     const services = response.data.response;
     if (!Array.isArray(services)) throw new Error("Services data is not an array");
 
     servicesSitemap = services.map((service) => {
       const postDate = formatSitemapDate(service.posted_on);
       return {
-        url: `${baseUrl}/service/${service?.company_id}/${service?.service_id}`,
+        url: `${baseUrl}/publicPages/service/${service?.service_id}/`,
         lastModified: postDate,
-        priority: 0.9,
+        priority: 0.8,
       };
     });
   } catch (error) {
@@ -105,9 +107,9 @@ export default async function sitemap() {
     jobsSitemap = jobs.map((post) => {
       const postDate = formatSitemapDate(post.job_post_created_on);
       return {
-        url: `${baseUrl}/jobs/post/${post?.post_id}`,
+        url: `${baseUrl}/publicPages/jobs/post/${post?.post_id}/`,
         lastModified: postDate,
-        priority: 0.9,
+        priority: 0.8,
       };
     });
   } catch (error) {
@@ -124,7 +126,7 @@ export default async function sitemap() {
     companiesSitemap = companies.map((company) => {
       const postDate = formatSitemapDate(company.created_on);
       return {
-        url: `${baseUrl}/company/${company?.company_id}`,
+        url: `${baseUrl}/publicPages/company/${company?.company_id}/`,
         lastModified: postDate,
         priority: 0.9,
       };

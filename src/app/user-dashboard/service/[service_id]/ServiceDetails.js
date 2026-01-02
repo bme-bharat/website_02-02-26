@@ -24,7 +24,10 @@ import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
 const ServiceDetails = () => {
   const router = useRouter();
   const params = useParams();
-  const service_id = params.service_id;
+  const service_id =
+  typeof window !== "undefined"
+    ? sessionStorage.getItem("selected_service_id")
+    : null;
   const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
   const [enquiryDescription, setEnquiryDescription] = useState('');
   const [enquiryFile, setEnquiryFile] = useState(null);
@@ -281,7 +284,7 @@ const ServiceDetails = () => {
   }, [isFetchingMore, lastEvaluatedKey]);
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/service/${service?.company_id}/${service?.service_id}`;
+    const postUrl = `${window.location.origin}/service/${service?.company_id}/${service?.service_id}/${service?.title}`;
     return (
       <div className="flex space-x-2 items-center justify-center">
         <FaShareSquare
@@ -313,29 +316,53 @@ const ServiceDetails = () => {
     );
   };
 
-  const navigateToCompanyDetails = (company_id) => {
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+  const navigateToCompanyDetails = (company) => {
+
+    sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: company.company_id,
+      company_name: company.company_name,
+    })
+  );
+
+  const slug = slugify(company.company_name);
 
     if (user_type) {
       if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${company_id}`);
+        return router.push(`/user-dashboard/company/${slug}`);
       } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${company_id}`);
+        return router.push(`/company-dashboard/company/${slug}`);
       } else {
-        return router.push(`/admin-dashboard/company/${company_id}`);
+        return router.push(`/admin-dashboard/company/${slug}`);
       }
     }
     return window.location.href = 'https://bmebharat.com/login';;
   };
 
-  const navigateToServiceDetails = (service_id) => {
+  const navigateToServiceDetails = (service) => {
+    const slug = service.title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+  sessionStorage.setItem("selected_service_id", service.service_id);
     if (user_type) {
 
       if (user_type === 'users') {
-        return router.push(`/user-dashboard/service/${service_id}`);
+        return router.push(`/user-dashboard/service/${slug}`);
       } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/service/${service_id}`);
+        return router.push(`/company-dashboard/service/${slug}`);
       } else {
-        return router.push(`/admin-dashboard/service/${service_id}`);
+        return router.push(`/admin-dashboard/service/${slug}`);
       }
     }
     return window.location.href = 'https://bmebharat.com/login';;
@@ -556,7 +583,7 @@ const ServiceDetails = () => {
         <div className="md:w-[60%] w-full bg-bme_white p-6 shadow rounded-lg h-[80vh] overflow-auto">
           <div className="flex justify-between items-center">
             <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-              navigateToCompanyDetails(service.company_id);
+              navigateToCompanyDetails(service);
             }}>
               <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
               <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
@@ -857,7 +884,7 @@ const ServiceDetails = () => {
                   key={service.service_id}
                   className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
                   onClick={() => {
-                    navigateToServiceDetails(service.service_id);
+                    navigateToServiceDetails(service);
                   }}
                 >
                   <img
@@ -868,7 +895,7 @@ const ServiceDetails = () => {
                     className="w-full h-48 object-contain mb-4 p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
+                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service)}>
                       <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
                       <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
                     </div>
@@ -897,7 +924,7 @@ const ServiceDetails = () => {
                     <div className="flex justify-start space-x-3 mt-3">
                       <button
                         className="custom-btn"
-                        onClick={() => navigateToServiceDetails(service.service_id)}
+                        onClick={() => navigateToServiceDetails(service)}
                       >
                         View more
                       </button>

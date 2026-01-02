@@ -98,15 +98,37 @@ function CompanyProducts({ company_id }) {
     }
   };
 
-  const navigateToproductDetails = (product_id) => {
-    if (!user || !usertype) {
-      return router.push('/login')
-    }
- 
-    const dashboardPath =
-      usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard";
-    router.push(`${dashboardPath}/product/${product_id}`);
-  };
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+
+ const navigateToproductDetails = (product) => {
+  if (!user || !usertype || !product) {
+    return router.push('/login');
+  }
+
+  const slug = slugify(product.title);
+
+  // 🔑 SAME GLOBAL PATTERN
+  sessionStorage.setItem(
+    "selected_product_id",
+    product.product_id
+  );
+
+  const dashboardPath =
+    usertype === "users"
+      ? "/user-dashboard"
+      : usertype === "company"
+      ? "/company-dashboard"
+      : "/admin-dashboard";
+
+  router.push(`${dashboardPath}/product/${slug}`);
+};
+
 
 
   if (!loading && product?.length === 0) {
@@ -144,7 +166,7 @@ function CompanyProducts({ company_id }) {
     return (
       <div
         className="border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
-        onClick={() => navigateToproductDetails(item.product_id)}
+        onClick={() => navigateToproductDetails(item)}
       >
         <img
           src={imageUrl || setDefaultImage(item?.fileKey)}

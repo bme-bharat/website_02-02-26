@@ -1195,7 +1195,11 @@ const getMediaDimensions = (file) => {
       };
     }, []);
 
-
+    const titleSlug = item?.title
+    ?.slice(0, 25)
+    .trim()
+    .replace(/\s+/g, "-");
+    
     const urlPattern = /https?:\/\/[^\s]+/;
 
     return (
@@ -1333,7 +1337,7 @@ const getMediaDimensions = (file) => {
               <div className="flex space-x-2 items-center justify-center">
                 <FaShareAlt
                   onClick={() => {
-                    const postUrl = `${window.location.origin}/Resource/${item.resource_id}`;
+                    const postUrl = `${window.location.origin}/Resource/${item.resource_id}/${titleSlug}`;
                     navigator.clipboard.writeText(postUrl).then(() => {
                       toast.info("Link copied to clipboard!"); // Or use a toast notification
                     }).catch((error) => {

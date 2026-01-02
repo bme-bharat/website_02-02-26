@@ -5,8 +5,9 @@ import RootHelper from "./RootHelper";
 import { RouteHistoryProvider } from "./context/RouteHistoryContext";
 import { FetchMoreProvider } from "./context/FetchMoreContext";
 import { DarkModeProvider } from "./context/DarkModeContext";
-import NetworkStatusProvider from "./context/NetworkStatusProvider";
 import NetworkStatusBanner from "./components/Modals/NetworkStatusBanner";
+import Script from "next/script";
+
 
 export const metadata = {
   title: "BME Bharat",
@@ -68,45 +69,41 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <head>
         {/* Google Tag Manager */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','GTM-WQW4GSXW');
-            `,
-          }}
-        />
-        {/* End Google Tag Manager */}
+        <Script id="gtm" strategy="afterInteractive">
+          {`
+            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer','GTM-WQW4GSXW');
+          `}
+        </Script>
       </head>
-      <AuthProvider>
-        <RouteHistoryProvider>
-          <TrialProvider>
-            <DarkModeProvider>
-              <FetchMoreProvider>
-                <body className="bg-bme_grey">
-                  {/* Google Tag Manager (noscript) */}
-                  <noscript>
-                    <iframe
-                      src="https://www.googletagmanager.com/ns.html?id=GTM-WQW4GSXW"
-                      height="0"
-                      width="0"
-                      style={{ display: "none", visibility: "hidden" }}
-                    />
-                  </noscript>
-                  {/* End Google Tag Manager (noscript) */}
-
-                  <RootHelper />
-                  <NetworkStatusBanner />
-                  {children}
-                </body>
-              </FetchMoreProvider>
-            </DarkModeProvider>
-          </TrialProvider>
-        </RouteHistoryProvider>
-      </AuthProvider>
+      <body className="bg-bme_grey">
+        <AuthProvider>
+          <RouteHistoryProvider>
+            <TrialProvider>
+              <DarkModeProvider>
+                <FetchMoreProvider>
+                    {/* Google Tag Manager (noscript) */}
+                    <noscript>
+                      <iframe
+                        src="https://www.googletagmanager.com/ns.html?id=GTM-WQW4GSXW"
+                        height="0"
+                        width="0"
+                        style={{ display: "none", visibility: "hidden" }}
+                      />
+                    </noscript>
+                    {/* End Google Tag Manager (noscript) */}
+                    <RootHelper />
+                    <NetworkStatusBanner />
+                    {children}
+                </FetchMoreProvider>
+              </DarkModeProvider>
+            </TrialProvider>
+          </RouteHistoryProvider>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

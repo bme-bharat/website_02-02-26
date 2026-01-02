@@ -19,16 +19,13 @@ import LoaderButton from "@/app/components/LoaderButton";
 import Disclaimer from "@/app/components/Desclimer/Desclimer";
 import ImagePreviewModal from "@/app/utils/ImagePreviewModal";  
 
-const ProductDetailsCompanyDup = () => {
+const ProductDetailsDup = () => {
   const router = useRouter();
   const params = useParams()
   const product_id = params.product_id
   const [imageUrls, setImageUrls] = useState([]);
-  const [relatedProductsImageUrls, setRelatedProductsImageUrls] = useState([]);
-  const [filteredRelatedProducts, setFilteredRelatedProducts] = useState([]);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [relatedProductLoading, setRelatedProductLoading] = useState(false);
 
   const [product, setProduct] = useState([])
 
@@ -51,6 +48,12 @@ const ProductDetailsCompanyDup = () => {
   };
   const urlPattern = /https?:\/\/[^\s]+/;
 
+  useEffect(() => {
+  if (!product_id) return;
+
+  fetchproduct(product_id);
+}, [product_id]);
+
   const fetchproduct = async (product_id) => {
     setLoading(true);
     try {
@@ -72,68 +75,6 @@ const ProductDetailsCompanyDup = () => {
     }
   };
 
-  useEffect(() => {
-    fetchproduct(product_id)
-  }, [])
-
-  const fetchRelatedProducts = async (product) => {
-
-    if (lastEvaluatedKey) {
-      setIsFetchingMore(true);
-    } else {
-      setRelatedProductLoading(true)
-    }
-
-    try {
-      const res = await apiClient.post("/getRelatedProductsByProductId", {
-        command: "getRelatedProductsByProductId",
-        product_id: product?.product_id,
-        limit: 8,
-        lastEvaluatedKey,
-
-      });
-      const productData = res.data.response || [];
-      const sortedproducts = productData.sort((a, b) => {
-        return new Date(b.created_at) - new Date(a.created_at);
-      });
-
-      setFilteredRelatedProducts((prev) => ([...prev, ...sortedproducts]))
-      setLastEvaluatedKey(res.data?.lastEvaluatedKey ? res.data?.lastEvaluatedKey : null);
-
-      const urlsObject = {};
-
-      await Promise.all(
-        productData.map(async (product) => {
-          if (product.images[0]) {
-            try {
-              const res = await apiClient.post(
-                process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
-                {
-                  command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-                  key: product.images[0],
-                }
-              );
-              const img_url = await res.data;
-              if (img_url) {
-                urlsObject[product.product_id] = img_url;
-              }
-
-              setRelatedProductsImageUrls((prev) => ({ ...prev, ...urlsObject }));
-            } catch (error) {
-              console.error("Error fetching image URL:", error);
-            }
-          }
-        })
-      );
-
-    } catch (error) {
-      console.error("Error fetching products:", error);
-
-    } finally {
-      setIsFetchingMore(false);
-      setRelatedProductLoading(false)
-    }
-  };
 
   const fetchImageUrls = async (product) => {
     // setLoading(true);
@@ -156,7 +97,7 @@ const ProductDetailsCompanyDup = () => {
       );
       setImageUrls(urls);
       setSelectedMedia(urls[0] || null);
-      fetchRelatedProducts(product);
+
     } catch (error) {
       console.error("Error fetching image URLs:", error);
       setImageUrls([]);
@@ -177,7 +118,6 @@ const ProductDetailsCompanyDup = () => {
           window.innerHeight + document.documentElement.scrollTop + 500 >=
           document.documentElement.offsetHeight
         ) {
-          fetchRelatedProducts(product);
         }
       }, 100);
     };
@@ -361,7 +301,7 @@ const ProductDetailsCompanyDup = () => {
                   e.target.style.display = "none";
                 }} />
               ) : (
-                <img src={selectedMedia} onContextMenu={(e) => e.preventDefault()} alt="Selected" onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'} />
+                <img src={selectedMedia} onContextMenu={(e) => e.preventDefault()} alt="Selected" onClick={() => router.push("/login")} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'} />
               )}
             </div>
           </div>
@@ -373,7 +313,7 @@ const ProductDetailsCompanyDup = () => {
           <div className="flex justify-between items-center">
 
             <div className="flex flex-col justify-start mb-2 cursor-pointer">
-              <span className="font-bold">{product?.company_name?.slice(0, 35) || "N/A"} {product?.company_name?.length > 35 && ".."}</span>
+              <span onClick={() => router.push("/login")} className="font-bold">{product?.company_name?.slice(0, 35) || "N/A"} {product?.company_name?.length > 35 && ".."}</span>
               <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
             </div>
             <div className="relative group">
@@ -477,36 +417,58 @@ const ProductDetailsCompanyDup = () => {
 
           {/* Specifications */}
           <div className="my-4">
-            <h3 className="font-semibold mb-2">Specifications:</h3>
-            <div className="overflow-hidden rounded-lg border border-gray-300">
-              <table className="w-full text-left border-collapse">
-                <tbody>
-                  {Object.entries(product.specifications || {})
-                    .sort(([a], [b]) => {
-                      const preferredOrder = [
-                        "brand", "model_name", "application", "operation_mode", "types",
-                        "weight", "dimensions", "power_supply", "certifications",
-                        "warranty", "country_of_origin", "package_contents", "regulatory_and_compliance", "after_sales_service"
-                      ];
-                      return preferredOrder.indexOf(a) - preferredOrder.indexOf(b);
-                    })
-                    .filter(([_, value]) => value)
-                    .map(([key, value], index) => (
-                      <tr key={key + value} className={index % 2 === 0 ? "bg-bme_white" : "bg-bme_grey"}>
-                        <td className="px-4 py-2 font-medium border border-gray-300 w-[200px] capitalize">
-                          {key
-                            .replace(/_/g, " ")
-                            .replace(/\b\w/g, (char) => char.toUpperCase())}
-                        </td>
-                        <td className="px-4 py-2 border border-gray-300 ">
-                          {value}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+  <h3 className="font-semibold mb-2">Specifications:</h3>
+
+  {/* Wrapper */}
+  <div className="relative overflow-hidden rounded-lg border border-gray-300 max-h-[260px]">
+
+    {/* TABLE */}
+    <table className="w-full text-left border-collapse">
+      <tbody>
+        {Object.entries(product.specifications || {})
+          .sort(([a], [b]) => {
+            const preferredOrder = [
+              "brand", "model_name", "application", "operation_mode", "types",
+              "weight", "dimensions", "power_supply", "certifications",
+              "warranty", "country_of_origin", "package_contents",
+              "regulatory_and_compliance", "after_sales_service"
+            ];
+            return preferredOrder.indexOf(a) - preferredOrder.indexOf(b);
+          })
+          .filter(([_, value]) => value)
+          .map(([key, value], index) => (
+            <tr
+              key={key + value}
+              className={index % 2 === 0 ? "bg-bme_white" : "bg-bme_grey"}
+            >
+              <td className="px-4 py-2 font-medium border border-gray-300 w-[200px] capitalize">
+                {key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
+              </td>
+              <td className="px-4 py-2 border border-gray-300">
+                {value}
+              </td>
+            </tr>
+          ))}
+      </tbody>
+    </table>
+
+    {/* GRADIENT OVERLAY */}
+    <div
+        className="absolute bottom-0 left-0 w-full h-40 
+                    bg-gradient-to-t from-white via-white/90 to-transparent 
+                    flex items-end justify-center pb-2"
+        >
+        <span
+            onClick={() => router.push("/login")}
+            className="text-md font-medium text-bme_blue cursor-pointer pointer-events-auto"
+        >
+            View more
+        </span>
+        </div>
+
+  </div>
+</div>
+
 
 
           <div className="flex justify-start items-center gap-2">
@@ -528,112 +490,10 @@ const ProductDetailsCompanyDup = () => {
 
             ))}
 
-            {product?.company_id && (
-              <button
-                type="button"
-                className={`custom-btn hover:bg-bme_blue hover:text-white`}
-              
-              >
-                Contact supplier
-              </button>
-            )}
-          </div>
-          <Disclaimer />
-
-        </div>
-      </div>
-
-      {/* related products */}
-      <div className="bg-bme_white p-6 shadow rounded-lg" >
-        <div className="flex items-center justify-start mb-4">
-          <h2 className="text-h1 font-bold">Related products</h2>
-        </div>
-        {/* <hr className="my-4 border-gray-300" /> */}
-
-        {relatedProductLoading && (
-          <Loader />
-        )}
-
-        {filteredRelatedProducts?.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredRelatedProducts?.map((product) => (
-                <div
-                  key={product.product_id}
-                  className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer border"
-                
-                >
-                  <img
-                    src={relatedProductsImageUrls[product.product_id] || setDefaultImage(product?.images[0])}
-                    alt={product?.title}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'}
-                    className="w-full h-48 object-contain mb-4 p-2"
-                  />
-                  <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" >
-                      <span className="font-bold">{product?.company_name?.slice(0, 25) || "N/A"} {product?.company_name?.length > 25 && ".."}</span>
-                      <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
-                    </div>
-                    <h4 className="text-h1 font-semibold">{product?.title?.slice(0, 25) || "N/A"} {product?.title?.length > 25 && ".."} </h4>
-                    <p className="text-text_grey mb-4">({product.category?.slice(0, 25) || "N/A"} {product.category?.length > 25 && ".."})</p>
-                    <p className="text-text_grey mb-4">{product.description.slice(0, 30)}...</p>
-
-                    {product?.status === "Available" ? (
-                      <div className="flex gap-2 items-end h-[17px]">
-                        {product?.price ? (
-                          <span className="flex font-semibold text-xl items-center justify-center leading-none">
-                            <FaRupeeSign /> {product.price}
-                          </span>
-                        ) : (
-                          <button type="button" className="flex items-center justify-center gap-1 hover:underline"><MdContactPhone className="w-5 h-5" /> Contact supplier </button>
-                        )
-                        }
-                      </div>
-                    ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
-                      <p className="text-red-500 font-semibold text-xl">{product.status}</p>
-                    ) : null}
-
-                    <div className="flex justify-start space-x-3 mt-3">
-                      <button
-                        className="custom-btn"
-                       
-                      >
-                        View more
-                      </button>
-                                            {product?.company_id && (
-                        <button
-                          type="button"
-                          className={`custom-btn`}
-                         
-                        >
-                          Contact
-                        </button>
-                      )}
-
-                    </div>
-                  </div>
-
-
-                </div>
-              ))}
-            </div>
-            {lastEvaluatedKey && isFetchingMore && (
-              <div className="text-center mt-6">
-                <LoaderButton />
-                <p className="text-text_grey">Loading more related products...</p>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="flex justify-center items-center ">
-            {!relatedProductLoading && (
-              <p className="text-text_grey">No related products found</p>
-            )}
+            
           </div>
 
-        )}
-
+        </div>
       </div>
 
       {isModalOpen && (
@@ -698,16 +558,9 @@ const ProductDetailsCompanyDup = () => {
 
 
       <CustomToastContainer />
-           <div className="w-full flex justify-center mt-4">
-  <button
-    onClick={() => router.back()}
-    className="custom-btn"
-  >
-    Back
-  </button>
-</div>
+           
     </div>
   );
 };
 
-export default ProductDetailsCompanyDup;
+export default ProductDetailsDup;

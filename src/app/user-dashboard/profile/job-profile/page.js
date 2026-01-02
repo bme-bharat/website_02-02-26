@@ -336,12 +336,31 @@ const JobProfile = () => {
             </div>
 
             {/* Right Section - 70% (Details) */}
-            <div className="lg:w-[70%]">
-              <div className="p-6">
+            <div className="
+              lg:w-[70%]
+              h-auto
+              md:h-[70vh]
+              lg:h-[75vh]
+              xl:h-[80vh]
+              2xl:h-[85vh]
+              flex flex-col
+            ">
+
+              <div className="
+  overflow-y-auto
+  p-3 sm:p-4 md:p-5 lg:p-6
+  text-sm sm:text-sm md:text-base lg:text-[15px] xl:text-base
+">
+
 
                 {/* Education Qualification */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
+
                     <div className="grid grid-cols-12 gap-2 items-baseline">
                       <div className="col-span-3 flex justify-between items-baseline">
                         <span className="font-medium text-gray-900 dark:text-white">Education</span>
@@ -356,7 +375,11 @@ const JobProfile = () => {
 
                 {/* Experience */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                     <div className="grid grid-cols-12 gap-2 items-baseline">
                       <div className="col-span-3 flex justify-between items-baseline">
                         <span className="font-medium text-gray-900 dark:text-white">Experience</span>
@@ -371,7 +394,11 @@ const JobProfile = () => {
 
                 {/* Domain Strength */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                     <div className="grid grid-cols-12 gap-2 items-baseline">
                       <div className="col-span-3 flex justify-between items-baseline">
                         <span className="font-medium text-gray-900 dark:text-white">Domain Strength</span>
@@ -386,7 +413,11 @@ const JobProfile = () => {
 
                 {/* Location */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                     <div className="grid grid-cols-12 gap-2">
                       {/* Label Section - Fixed width */}
                       <div className="col-span-3 flex items-start">
@@ -408,7 +439,11 @@ const JobProfile = () => {
 
                 {/* Preferred Cities */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                     <div className="grid grid-cols-12 gap-2 items-baseline">
                       <div className="col-span-3 flex justify-between items-baseline">
                         <span className="font-medium text-gray-900 dark:text-white">Preferred Cities</span>
@@ -423,7 +458,11 @@ const JobProfile = () => {
 
                 {/* Expected Salary */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                     <div className="grid grid-cols-12 gap-2 items-baseline">
                       <div className="col-span-3 flex justify-between items-baseline">
                         <span className="font-medium text-gray-900 dark:text-white">Expected Salary</span>
@@ -438,7 +477,11 @@ const JobProfile = () => {
 
                 {/* Industry Type */}
                 <div className="mb-4">
-                  <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                  <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                     <div className="grid grid-cols-12 gap-2 items-baseline">
                       <div className="col-span-3 flex justify-between items-baseline">
                         <span className="font-medium text-gray-900 dark:text-white">Industry Type</span>
@@ -454,7 +497,11 @@ const JobProfile = () => {
                 {/* Skills Section */}
                 {profile.expert_in && (
                   <div className="mb-4">
-                    <div className="bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg">
+                    <div className="
+  bg-gray-50 dark:bg-gray-700/50
+  p-2 sm:p-2 lg:p-2 2xl:p-4
+  rounded-md lg:rounded-lg
+">
                       <div className="grid grid-cols-12 gap-2 items-baseline">
                         <div className="col-span-3 flex justify-between items-baseline">
                           <span className="font-medium text-gray-900 dark:text-white">Skills</span>

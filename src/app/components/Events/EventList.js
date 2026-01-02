@@ -54,6 +54,38 @@ const EventList = () => {
     //pagination 
     const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
     const [isFetchingMore, setIsFetchingMore] = useState(false);
+    
+
+    const getEventLastDate = (event) => {
+  return new Date(event.end_date || event.start_date).getTime();
+};
+
+const isExpired = (event) => {
+  const today = Date.now();
+  return getEventLastDate(event) < today;
+};
+
+
+const sortEvents = (events) => {
+  return [...events].sort((a, b) => {
+    const aExpired = isExpired(a);
+    const bExpired = isExpired(b);
+
+    // Active events first
+    if (aExpired !== bExpired) {
+      return aExpired ? 1 : -1;
+    }
+
+    // Both expired → latest expired first
+    if (aExpired && bExpired) {
+      return getEventLastDate(b) - getEventLastDate(a);
+    }
+
+    // Both active → upcoming first (optional)
+    return getEventLastDate(a) - getEventLastDate(b);
+  });
+};
+
 
 
     const fetchMoreEvents = async () => {
@@ -82,8 +114,11 @@ setFilteredevents((prevevents) => {
   const unique = events.filter(
     (event) => !prevevents.some((e) => e.event_id === event.event_id)
   );
-  return [...prevevents, ...unique];
+
+  const merged = [...prevevents, ...unique];
+  return sortEvents(merged);
 });
+
 
                 await getImageUrls(events)
                 getExpiredEvents(events)

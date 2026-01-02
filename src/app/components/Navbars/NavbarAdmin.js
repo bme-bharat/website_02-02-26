@@ -473,7 +473,7 @@ const NavbarAdmin = () => {
 
         {/* Second Row - Navigation Links */}
         <div className={secondNavClass}>
-          <div className=" flex justify-between items-center">
+          <div className=" flex justify-between items-center px-2.5">
             <div className="hidden lg:flex justify-start ">
 
               {/* Home */}

@@ -110,13 +110,35 @@ function Client_UserHomeProductsSection() {
     return "/assets/images/defaultImage.jpg";
   };
 
-  const navigateToproductDetails = (product_id) => {
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
 
-    const dashboardPath =
-      usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard";
 
-    router.push(`${dashboardPath}/product/${product_id}`);
-  };
+  const navigateToproductDetails = (product) => {
+  if (!product) return;
+
+  const slug = slugify(product.title);
+
+  // 🔑 SAME PATTERN AS OTHER PAGES
+  sessionStorage.setItem(
+    "selected_product_id",
+    product.product_id
+  );
+
+  const dashboardPath =
+    usertype === "users"
+      ? "/user-dashboard"
+      : usertype === "company"
+      ? "/company-dashboard"
+      : "/admin-dashboard";
+
+  router.push(`${dashboardPath}/product/${slug}`);
+};
+
   const renderproductCard = (item) => {
   const imageUrl = productsImageUrls[item.product_id];
 
@@ -134,7 +156,7 @@ function Client_UserHomeProductsSection() {
         transition-transform duration-300
         hover:scale-[1.02]
       "
-      onClick={() => navigateToproductDetails(item.product_id)}
+      onClick={() => navigateToproductDetails(item)}
     >
       {/* IMAGE */}
       <div className="h-[45%] overflow-hidden">

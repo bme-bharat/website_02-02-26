@@ -116,27 +116,56 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
     }
   };
 
-  const navigateToUserDetails = (user_id, user_type_commentor) => {
-    if (user_type) {
-      if (user_type === 'users') {
-        const path = user_type_commentor === 'company'
-          ? `/user-dashboard/company/${user_id}`
-          : `/user-dashboard/users/${user_id}`;
-        return router.push(path)
-      } else if (user_type === 'company') {
-        const path = user_type_commentor === 'company'
-          ? `/company-dashboard/company/${user_id}`
-          : `/company-dashboard/users/${user_id}`;
-        return router.push(path)
-      } else {
-        const path = user_type_commentor === 'company'
-          ? `/admin-dashboard/company/${user_id}`
-          : `/admin-dashboard/users/${user_id}`;
-        return router.push(path)
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';
-  };
+  const slugify = (text = "") => {
+  if (typeof text !== "string") return "";
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+};
+
+const navigateToUserDetails = (item, user_type_commentor) => {
+  if (!item) return;
+
+  const userId = item?.user_id;
+  const authorName =
+    typeof item?.author === "string"
+      ? item.author
+      : item?.author?.name || "";
+
+  if (!userId || !authorName) {
+    console.error("Navigation failed: missing userId or authorName", item);
+    return;
+  }
+
+  const slug = slugify(authorName);
+
+  // ✅ SAVE ID LOCALLY (same like companies)
+  localStorage.setItem("USER_PROFILE_ID", userId);
+
+  let path = "";
+
+  if (user_type === "users") {
+    path =
+      user_type_commentor === "company"
+        ? `/user-dashboard/company/${slug}`
+        : `/user-dashboard/users/${slug}`;
+  } else if (user_type === "company") {
+    path =
+      user_type_commentor === "company"
+        ? `/company-dashboard/company/${slug}`
+        : `/company-dashboard/users/${slug}`;
+  } else {
+    path =
+      user_type_commentor === "company"
+        ? `/admin-dashboard/company/${slug}`
+        : `/admin-dashboard/users/${slug}`;
+  }
+
+  return router.push(path);
+};
+
 
 
 
@@ -209,12 +238,7 @@ const [isLoading, setIsLoading] = useState(false);
     });
 
 
-
-
-  
     const [imageUrl, setImageUrl] = useState('')
-
-  
 
    
    const [isFetchLoading, setIsFetchLoading] = useState(false)
@@ -233,11 +257,6 @@ const [isLoading, setIsLoading] = useState(false);
       body: ''
     });
   
-
-
-
-
-
   
  const handleCloseModal = () => {
   setIsModalOpen(false);

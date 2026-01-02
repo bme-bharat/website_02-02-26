@@ -5,8 +5,6 @@ import LoaderButton from "@/app/components/LoaderButton";
 import { AuthContext } from "@/app/context/AuthContext";
 import { FetchMoreContext } from "@/app/context/FetchMoreContext";
 import apiClient from "@/app/utils/apiClient";
-import Highlighter from "@/app/utils/SearchQueryHighlighter";
-
 import { FaSearch, FaEdit, FaRupeeSign, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { MdDelete, MdContactPhone } from "react-icons/md";
 import { ImCross } from "react-icons/im";
@@ -14,7 +12,6 @@ import { TiInfo } from "react-icons/ti";
 import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 import { product_category } from "@/app/constants/Data";
 import { ChevronDown, ChevronUp } from "lucide-react";
-
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
 
@@ -408,18 +405,29 @@ const ServiceList = () => {
     setFilteredServices([]); 
   }, [user]);
 
-  const navigateToServiceDetails = (service_id) => {
-    
-      sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-      sessionStorage.setItem("serviceListScroll", window.scrollY); 
-      sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls)); // Changed from productImageUrls
+   const navigateToServiceDetails = (service) => {
+
+    const slug = service.title
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
+
+  sessionStorage.setItem(
+  "selected_service_id",
+  service.service_id
+);
+
+
+    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
+    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem("serviceListScroll", window.scrollY);
+    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
     if (user_type === 'company') {
-      router.push(`/company-dashboard/service/${service_id}`);
+      router.push(`/company-dashboard/service/${slug}`);
     } else if (user_type === 'users') {
-      router.push(`/user-dashboard/service/${service_id}`);
+      router.push(`/user-dashboard/service/${slug}`);
     } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/service/${service_id}`);
+      router.push(`/admin-dashboard/service/${slug}`);
     }
   };
 
@@ -843,7 +851,7 @@ return (
 
                   {/* Buttons */}
                   <div className="flex justify-start space-x-3 mt-3">
-                    <button className="custom-btn" onClick={() => navigateToServiceDetails(service.service_id)}> 
+                    <button className="custom-btn" onClick={() => navigateToServiceDetails(service)}> 
                       View more
                     </button>
                     {(user.user_type === "BME_ADMIN" || service.company_id === user_id) ? (

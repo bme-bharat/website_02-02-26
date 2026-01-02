@@ -117,7 +117,7 @@ const NavbarHome = () => {
   };
 
   if (loading) {
-    return <Loader />;
+    return null;
   }
 
   return (

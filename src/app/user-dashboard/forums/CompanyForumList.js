@@ -18,10 +18,6 @@ import { v4 as uuidv4 } from 'uuid';
 import axios from 'axios';
 
 
-
-
-
-
 import { FaCloudUploadAlt, FaFileAlt, FaTimes } from 'react-icons/fa';
 import compressImage from '@/app/components/ImageCompressor';
 import { FiImage, FiVideo } from 'react-icons/fi';
@@ -242,14 +238,6 @@ const fetchPosts = useCallback(async (initialLoad = false) => {
         body: '',
         conclusion: '',
     });
-
-
-
-
-
-
-
-
 
   
  const handleCloseModal = () => {
@@ -763,14 +751,30 @@ useEffect(() => {
   }, [isLoading, fetchPosts]);
 
   // Navigate to user profile
-  const navigateToUserDetails = (user_id, user_type) => {
-    if (user_type) {
-      const path = user_type === 'company'
-        ? `/user-dashboard/company/${user_id}`
-        : `/user-dashboard/users/${user_id}`;
-      router.push(path);
-    }
-  };
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+
+const navigateToUserDetails = (item) => {
+  const { user_id, user_type, author } = item;
+
+  const slug = slugify(author);
+
+  // 🔥 SAME AS COMPANIES – SAVE ID LOCALLY
+  localStorage.setItem("USER_PROFILE_ID", user_id);
+
+  const path =
+    user_type === "company"
+      ? `/user-dashboard/company/${slug}`
+      : `/user-dashboard/users/${slug}`;
+
+  router.push(path);
+};
+
+
 
   // Increment view count
   const incrementViewCount = async (forumId) => {

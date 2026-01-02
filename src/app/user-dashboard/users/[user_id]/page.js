@@ -1,54 +1,58 @@
-import React, { Suspense } from 'react'
-import Loader from '@/app/components/Loader';
-import apiClient from '@/app/utils/apiClient';
-import AdminUserDetails from './UserDetails';
+'use client';
 
-const fetchUserData = async (user_id) => {
-    let profile = ''
-    let imgUrl = ''
-    try {
-        const response = await apiClient.post(
-            '/getUserDetails',
-            { command: 'getUserDetails', user_id: user_id }
-        );
-        profile = response.data.status_message;
-        const profileKey = response.data.status_message.fileKey
-        const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
-            command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-            key: profileKey,
-        });
-        if (res.data) {
-            imgUrl = res.data
-        } else {
-            imgUrl = ''
-        }
+import React, { useEffect, useState } from "react";
+import Loader from "@/app/components/Loader";
+import apiClient from "@/app/utils/apiClient";
+import AdminUserDetails from "./UserDetails";
 
-        return {
-            profile,
-            imgUrl
-        }
-    } catch (error) {
-        console.error('Error fetching user details:', error);
-        return {
-            profile: '',
-            imgUrl: ''
-        }
+const Page = () => {
+  const [profile, setProfile] = useState(null);
+  const [imgUrl, setImgUrl] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const user_id = localStorage.getItem("USER_PROFILE_ID");
+
+    if (!user_id) {
+      setLoading(false);
+      return;
     }
+
+    const fetchUserData = async () => {
+      try {
+        const response = await apiClient.post("/getUserDetails", {
+          command: "getUserDetails",
+          user_id,
+        });
+
+        const profileData = response.data.status_message;
+        setProfile(profileData);
+
+        const profileKey = profileData?.fileKey;
+        if (profileKey) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
+              command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+              key: profileKey,
+            }
+          );
+          setImgUrl(res.data || "");
+        }
+      } catch (error) {
+        console.error("Error fetching user details:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+
+  if (loading) return <Loader />;
+  if (!profile) return <div>User not found</div>;
+
+  return <AdminUserDetails profile={profile} imgurl={imgUrl} />;
 };
 
-const page = async ({ params }) => {
-    const user_id = decodeURIComponent(params.user_id);
-
-    const { profile, imgUrl } = await fetchUserData(user_id);
-
-    return (
-        <Suspense fallback={<><Loader /></>}>
-            <AdminUserDetails
-                profile={profile}
-                imgurl={imgUrl}
-            />
-        </Suspense>
-    )
-}
-
-export default page
+export default Page;

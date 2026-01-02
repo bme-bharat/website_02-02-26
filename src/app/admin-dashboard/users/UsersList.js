@@ -184,12 +184,26 @@ const UsersList = ({
 
   }, [fetchCandidates]);
 
+  const slugify = (text) =>
+  text.toLowerCase().replace(/\s+/g, '-');
+
   // Handle user navigation
-  const navigateToDetails = useCallback((candidateId) => {
-    if (user_type === "BME_ADMIN" || user_type === "BME_EDITOR") {
-      router.push(`/admin-dashboard/users/${candidateId}`);
-    }
-  }, [user_type, router]);
+  const navigateToDetails = useCallback((user) => {
+  if (!user) return;
+
+  const slug = slugify(`${user.first_name}-${user.last_name}`);
+
+  if (user_type === "BME_ADMIN" || user_type === "BME_EDITOR") {
+    // 🔑 store user data for details page
+    sessionStorage.setItem(
+      'admin_selected_user',
+      JSON.stringify(user)
+    );
+
+    // 🚀 navigate using slug (no state param)
+    router.push(`/admin-dashboard/users/${slug}`);
+  }
+}, [user_type, router]);
 
   // Handle edit
   const handleEditPress = useCallback((user) => {
@@ -326,7 +340,7 @@ const UsersList = ({
             <div
               key={user.user_id}
               className="p-4 bg-bme_white bme-card-border rounded-lg shadow-sm hover:shadow-lg cursor-pointer transition-all duration-300"
-              onClick={() => navigateToDetails(user.user_id)}
+              onClick={() => navigateToDetails(user)}
             >
               <div className="flex justify-center items-center mx-auto relative">
                 {user_type === "BME_ADMIN" && (
@@ -371,7 +385,7 @@ const UsersList = ({
                     className="custom-btn flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigateToDetails(user.user_id);
+                      navigateToDetails(user);
                     }}
                   >
                     View More

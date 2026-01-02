@@ -246,16 +246,29 @@ const closeModal = () => {
     }
   };
 
+  const slugify = (text = "") =>
+  text.toLowerCase().replace(/\s+/g, "-");
 
-  const navigateToCompanyDetails = (company_id) => {
+  const navigateToCompanyDetails = (job) => {
+    if (!job) return;
+
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: job.company_id,
+      company_name: job.company_name,
+    })
+  );
+
+  const slug = slugify(job.company_name);
 
     if (user_type) {
       if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${company_id}`)
+        return router.push(`/user-dashboard/company/${slug}`)
       } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${company_id}`)
+        return router.push(`/company-dashboard/company/${slug}`)
       } else {
-        return router.push(`/admin-dashboard/company/${company_id}`)
+        return router.push(`/admin-dashboard/company/${slug}`)
       }
     }
     return window.location.href = 'https://bmebharat.com/login';
@@ -492,7 +505,7 @@ return (
           className="inline-flex flex-col items-center md:items-start cursor-pointer group"
           onClick={(e) => {
             e.stopPropagation()
-            navigateToCompanyDetails(job.company_id)
+            navigateToCompanyDetails(job)
           }}
         >
           <span className="text-2xl font-semibold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">

@@ -22,11 +22,16 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, im
   const videoExtensions = [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".webm", ".quicktime"];
   const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp'];
   const documentExtensions = ['.pdf', '.msword', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.txt', '.csv', '.vnd.openxmlformats-officedocument.presentationml.presentation', '.vnd.openxmlformats-officedocument.wordprocessingml.document', '.vnd.ms-excel', '.plain'];
-
+    const titleSlug = item?.title
+    ?.slice(0, 25)
+    .trim()
+    .replace(/\s+/g, "-");
   const isVideo = item.fileKey && videoExtensions.some(ext => item.fileKey.endsWith(ext));
   const isImage = item.fileKey && imageExtensions.some(ext => item.fileKey.endsWith(ext));
   const isDocument = item.fileKey && documentExtensions.some(ext => item.fileKey.endsWith(ext));
-  const postUrl = `${window.location.origin}/Resource/${item.resource_id}`;
+  const postUrl = `${window.location.origin}/Resource/${item.resource_id}/${titleSlug}`;
+
+
 
   const getFileIcon = (fileKey) => {
     if (fileKey) {
@@ -113,7 +118,7 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, im
               <span
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigateToUserDetails(item?.user_id, item?.user_type);
+                  navigateToUserDetails(item);
                 }}
                 className="font-bold text-base"
               >
@@ -122,7 +127,7 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, im
               <span
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigateToUserDetails(item?.user_id, item?.user_type);
+                  navigateToUserDetails(item);
                 }}
                 className="text-sm text-text_grey -mt-1"
               >

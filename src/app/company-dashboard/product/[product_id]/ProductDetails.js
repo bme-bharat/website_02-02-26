@@ -23,7 +23,10 @@ import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
 const ProductDetails = () => {
   const router = useRouter();
   const params = useParams()
-  const product_id = params.product_id
+  const product_id =
+  typeof window !== "undefined"
+    ? sessionStorage.getItem("selected_product_id")
+    : null;
   const [imageUrls, setImageUrls] = useState([]);
   const [relatedProductsImageUrls, setRelatedProductsImageUrls] = useState([]);
   const [filteredRelatedProducts, setFilteredRelatedProducts] = useState([]);
@@ -237,34 +240,53 @@ const ProductDetails = () => {
     );
   };
 
-  const navigateToCompanyDetails = (company_id) => {
+  const slugify = (text = "") =>
+  text.toLowerCase().trim().replace(/\s+/g, "-");
+
+
+  const navigateToCompanyDetails = (product) => {
+    if (!product) return;
+
+      // 🔑 store selected company
+      sessionStorage.setItem(
+        "admin_selected_company",
+        JSON.stringify({
+          company_id: product.company_id,
+          company_name: product.company_name,
+        })
+      );
+
+      const slug = slugify(product.company_name);
 
     if (user_type) {
       if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${company_id}`)
+        return router.push(`/user-dashboard/company/${slug}`)
       } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${company_id}`)
+        return router.push(`/company-dashboard/company/${slug}`)
       } else {
-        return router.push(`/admin-dashboard/company/${company_id}`)
+        return router.push(`/admin-dashboard/company/${slug}`)
       }
     }
     return window.location.href = 'https://bmebharat.com/login';
   };
 
-  const navigateToProductDetails = (product_id) => {
-    if (user_type) {
-    
+  const navigateToProductDetails = (product) => {
+  const slug = product.title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
 
-      if (user_type === 'users') {
-        return router.push(`/user-dashboard/product/${product_id}`)
-      } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/product/${product_id}`)
-      } else {
-        return router.push(`/admin-dashboard/product/${product_id}`)
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';
-  };
+  sessionStorage.setItem("selected_product_id", product.product_id);
+
+  if (user_type === 'users') {
+    router.push(`/user-dashboard/product/${slug}`);
+  } else if (user_type === 'company') {
+    router.push(`/company-dashboard/product/${slug}`);
+  } else {
+    router.push(`/admin-dashboard/product/${slug}`);
+  }
+};
 
   const navigateToAllProducts = () => {
     if (user_type) {
@@ -450,7 +472,7 @@ const ProductDetails = () => {
           <div className="flex justify-between items-center">
 
             <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-              navigateToCompanyDetails(product?.company_id)
+              navigateToCompanyDetails(product)
             }}>
               <span className="font-bold">{product?.company_name?.slice(0, 35) || "N/A"} {product?.company_name?.length > 35 && ".."}</span>
               <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
@@ -643,7 +665,7 @@ const ProductDetails = () => {
                   key={product.product_id}
                   className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer border"
                   onClick={() => {
-                    navigateToProductDetails(product.product_id)
+                    navigateToProductDetails(product)
                   }}
                 >
                   <img
@@ -654,7 +676,7 @@ const ProductDetails = () => {
                     className="w-full h-48 object-contain mb-4 p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product?.company_id)}>
+                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product)}>
                       <span className="font-bold">{product?.company_name?.slice(0, 25) || "N/A"} {product?.company_name?.length > 25 && ".."}</span>
                       <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
                     </div>
@@ -683,7 +705,7 @@ const ProductDetails = () => {
                     <div className="flex justify-start space-x-3 mt-3">
                       <button
                         className="custom-btn"
-                        onClick={() => navigateToProductDetails(product.product_id)}
+                        onClick={() => navigateToProductDetails(product)}
                       >
                         View more
                       </button>

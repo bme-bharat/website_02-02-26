@@ -116,27 +116,43 @@ const Client_GlobalForumPage = ({ forum, forum_id, post_image_url, author_image_
     }
   };
 
-  const navigateToUserDetails = (user_id, user_type_commentor) => {
-    if (user_type) {
-      if (user_type === 'users') {
-        const path = user_type_commentor === 'company'
-          ? `/user-dashboard/company/${user_id}`
-          : `/user-dashboard/users/${user_id}`;
-        return router.push(path)
-      } else if (user_type === 'company') {
-        const path = user_type_commentor === 'company'
-          ? `/company-dashboard/company/${user_id}`
-          : `/company-dashboard/users/${user_id}`;
-        return router.push(path)
-      } else {
-        const path = user_type_commentor === 'company'
-          ? `/admin-dashboard/company/${user_id}`
-          : `/admin-dashboard/users/${user_id}`;
-        return router.push(path)
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';
-  };
+  const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+
+const navigateToUserDetails = (item) => {
+  const { user_id: profileId, user_type: profileType, author } = item;
+  if (!profileId || !profileType) return;
+
+  const slug = slugify(author);
+
+  // ✅ store ID locally
+  localStorage.setItem("USER_PROFILE_ID", profileId);
+
+  if (user_type === 'users') {
+    router.push(
+      profileType === 'company'
+        ? `/user-dashboard/company/${slug}`
+        : `/user-dashboard/users/${slug}`
+    );
+  } else if (user_type === 'company') {
+    router.push(
+      profileType === 'company'
+        ? `/company-dashboard/company/${slug}`
+        : `/company-dashboard/users/${slug}`
+    );
+  } else {
+    router.push(
+      profileType === 'company'
+        ? `/admin-dashboard/company/${slug}`
+        : `/admin-dashboard/users/${slug}`
+    );
+  }
+};
+
 
 
 

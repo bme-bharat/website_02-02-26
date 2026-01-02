@@ -78,8 +78,6 @@ export default function BlogList() {
 
             <main className="bg-bme_grey min-h-screen max-w-bme mx-auto">
                 {/* Hero Section */}
-
-
                 <section className="mt-10 text-white">
                     <div className="mx-auto text-center">
                         <h1 className="text-2xl font-bold mb-3">BME Bharat Insights</h1>

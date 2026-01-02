@@ -5,7 +5,7 @@ import apiClient from '@/app/utils/apiClient';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
-const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
+const CompanyGetJobseekerDetails = () => {
 
 
   const router = useRouter();
@@ -13,6 +13,9 @@ const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
   const [contactDetails, setContactDetails] = useState([])
   const [showImageModal, setShowImageModal] = useState(false);
   const [openDiv, setOpenDiv] = useState(false)
+  const [posts, setPosts] = useState(null);
+  const [imageUrl, setImageUrl] = useState("");
+
 
   const setDefaultImage = (user_type, gender, fileKey) => {
     if (fileKey) {
@@ -70,6 +73,42 @@ const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
     }
   };
 
+  useEffect(() => {
+  const stored = sessionStorage.getItem("selected_job_seeker");
+  if (!stored) return;
+
+  const { user_id } = JSON.parse(stored);
+  fetchCandidateDetails(user_id);
+}, []);
+
+const fetchCandidateDetails = async (user_id) => {
+  try {
+    const response = await apiClient.post("/getJobProfiles", {
+      command: "getJobProfiles",
+      user_id,
+    });
+
+    const profile = response?.data?.response?.[0];
+    if (!profile) return;
+
+    setPosts(profile);
+
+    if (profile.fileKey) {
+      const imgRes = await apiClient.post(
+        process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+        {
+          command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+          key: profile.fileKey,
+        }
+      );
+      setImageUrl(imgRes.data || "");
+    }
+  } catch (err) {
+    console.error("Candidate fetch failed:", err);
+  }
+};
+
+
 
   // if (!posts) {
   //   return (
@@ -79,6 +118,15 @@ const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
   //     </div>
   //   );
   // }
+
+  if (!posts) {
+  return (
+    <div className="flex justify-center items-center min-h-screen">
+      <p>Loading candidate details...</p>
+    </div>
+  );
+}
+
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-6 transition-colors duration-300">

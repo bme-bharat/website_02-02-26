@@ -239,7 +239,7 @@ export const RenderPostItem = ({ item, user, user_id, user_type, userProfileImag
     <span
       onClick={(e) => {
         e.stopPropagation();
-        navigateToUserDetails(item?.user_id, item?.user_type);
+        navigateToUserDetails(item);
       }}
       className="font-bold text-base"
     >
@@ -257,7 +257,7 @@ export const RenderPostItem = ({ item, user, user_id, user_type, userProfileImag
   <span
     onClick={(e) => {
       e.stopPropagation();
-      navigateToUserDetails(item?.user_id, item?.user_type);
+      navigateToUserDetails(item);
     }}
     className="text-sm text-text_grey -mt-1"
   >
