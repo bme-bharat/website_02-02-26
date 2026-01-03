@@ -96,7 +96,7 @@ function UserForums({ user_id }) {
   if (!loading && forums?.length === 0) {
   return (
     <div className="min-h-[450px] flex items-center justify-center">
-    <div className="max-w-bme mx-auto mt-4 p-8 text-center">
+    <div className="max-w-bme mx-auto p-8 text-center">
       <div >
 
         <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">

@@ -1,5 +1,4 @@
 'use client'
-
 import React, { useState, useEffect, useContext } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthContext } from '@/app/context/AuthContext';
@@ -112,50 +111,20 @@ const slugify = (text = "") =>
     .replace(/[^a-z0-9-]/g, "");
 
 const navigateToUserDetails = (item) => {
-  // ✅ CASE 1: item is just user_id string
-  if (typeof item === "string") {
-    localStorage.setItem("USER_PROFILE_ID", item);
-    router.push(`/admin-dashboard/users/profile`);
+  const userId =
+    typeof item === "string"
+      ? item
+      : item?.user_id;
+
+  if (!userId) {
+    console.error("User ID missing", item);
     return;
-  }
+  } 
 
-  // ✅ CASE 2: full object
-  const userId = item?.user_id;
-  const commentorType = item?.user_type;
-  const authorName =
-    typeof item?.author === "string"
-      ? item.author
-      : item?.author?.name || "profile";
-
-  if (!userId || !commentorType) {
-    console.error("Navigation failed: missing data", item);
-    return;
-  }
-
-  localStorage.setItem("USER_PROFILE_ID", userId);
-  const slug = slugify(authorName);
-
-  let path = "";
-
-  if (user_type === "users") {
-    path =
-      commentorType === "company"
-        ? `/user-dashboard/company/${slug}`
-        : `/user-dashboard/users/${slug}`;
-  } else if (user_type === "company") {
-    path =
-      commentorType === "company"
-        ? `/company-dashboard/company/${slug}`
-        : `/company-dashboard/users/${slug}`;
-  } else {
-    path =
-      commentorType === "company"
-        ? `/admin-dashboard/company/${slug}`
-        : `/admin-dashboard/users/${slug}`;
-  }
-
-  router.push(path);
+  // 🔥 ONLY THIS
+  router.push(`/admin-dashboard/users/${userId}`);
 };
+
 
 
 
@@ -270,7 +239,7 @@ const navigateToUserDetails = (item) => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:justify-center bg-bme_grey mx-auto min-h-screen max-w-bme max-w-bme ">
+      <div className="flex flex-col sm:flex-row sm:justify-center bg-bme_grey mx-auto min-h-screen ">
 
         {/* Sidebar*/}
         <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 rounded-lg sticky top-32 space-y-6 hidden lg:block border border-gray-300">
@@ -351,7 +320,7 @@ const navigateToUserDetails = (item) => {
 
 
         {/* Posts Feed */}
-      <div className="w-full md:w-7/12 p-3 pt-0 md:p-4 md:pt-0 md:mt-3 min-h-screen pb-36">
+      <div className="w-full md:w-7/12 p-3 pt-0 md:p-2 md:pt-0 md:mt-3 min-h-screen pb-36">
           {/* Logo and welcome for small screen */}
           <div className="text-center md:hidden">
             {!user_id && (

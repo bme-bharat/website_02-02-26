@@ -842,7 +842,7 @@ const ProductList = () => {
                     key={product.product_id}
                     onClick={() => navigateToProductDetails(product)}
                     className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
-                              border h-52  border-gray-100 flex flex-col lg:flex-row group cursor-pointer group hover:scale-[1.015] hover:z-5"
+                              border min-h-56  border-gray-100 flex flex-col lg:flex-row group cursor-pointer group hover:scale-[1.015] hover:z-5"
                   >
                     {/* Column 1: Image */}
                     <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">

@@ -15,6 +15,24 @@ function Client_UserHomeForumSection() {
   const router = useRouter();
   const [usertype, setUserType] = useState(null)
   const { user } = useContext(AuthContext)
+  const [sliceCount, setSliceCount] = useState(8);
+
+  useEffect(() => {
+  const updateSliceCount = () => {
+    if (window.innerWidth >= 1536) {
+      setSliceCount(7); // ✅ 2xl
+    } else {
+      setSliceCount(8); // ✅ others
+    }
+  };
+
+  updateSliceCount(); // initial run
+  window.addEventListener("resize", updateSliceCount);
+
+  return () => window.removeEventListener("resize", updateSliceCount);
+}, []);
+
+
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
       router.push('/');
@@ -202,7 +220,7 @@ function Client_UserHomeForumSection() {
 
 
             {Array.isArray(forums) &&
-              forums.slice(0, 8).map((forum) => (
+              forums.slice(0, sliceCount).map((forum) => (
                 <div key={forum.forum_id} className="company-card">
                   {renderForumCard(forum)}
                 </div>

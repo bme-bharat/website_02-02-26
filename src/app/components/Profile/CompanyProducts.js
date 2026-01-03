@@ -204,7 +204,7 @@ function CompanyProducts({ company_id }) {
   return (
     <>
     <div className="min-h-[450px]">
-      <div className="max-w-bme  md:pt-0 pt-0 mt-4  mx-auto">
+      <div className="max-w-bme  md:pt-0 pt-0  mx-auto">
         {/* product Cards Starts Here */}
         <div className="relative">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">

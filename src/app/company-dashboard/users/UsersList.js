@@ -39,9 +39,25 @@ const AdminUserList = ({ allPosts, imageUrls }) => {
     );
   };
 
-  const navigateToDetails = (user_id) => {
-    router.push(`/admin-dashboard/users/${user_id}`)
-  };
+ const navigateToDetails = useCallback((user) => {
+  if (!user) return;
+
+  const slug = `${user.first_name}-${user.last_name}`
+    .toLowerCase()
+    .replace(/\s+/g, '-');
+
+  // ✅ ALWAYS update storage before navigation
+  sessionStorage.setItem(
+    'admin_selected_user',
+    JSON.stringify({
+      user_id: user.user_id,
+      slug
+    })
+  );
+
+  router.push(`/admin-dashboard/users/${slug}`);
+}, [router]);
+
 
   const filteredPosts = handleSearch();
 

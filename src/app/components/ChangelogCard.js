@@ -20,9 +20,9 @@ export default function Changelog() {
                     <div className="hidden md:block h-32 w-px bg-gradient-to-b from-transparent via-blue-500 to-transparent"></div>
                     <div>
                         <h1 className="text-xl text-left font-bold text-gray-900 dark:text-white mb-">Release note</h1>
-                        <p className="text-gray-600 dark:text-white text-sm">
+                        {/* <p className="text-gray-600 dark:text-white text-sm">
                             Version history following <a href="https://semver.org" className="text-bme_blue hover:underline font-medium text-sm">Semantic Versioning</a>
-                        </p>
+                        </p> */}
 
                     </div>
                 </div>

@@ -1139,7 +1139,7 @@ const handleEditSubmission = async (event) => {
 };
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:justify-center bg-bme_grey mx-auto min-h-screen max-w-bme max-w-bme ">
+      <div className="flex flex-col sm:flex-row sm:justify-center bg-bme_grey mx-auto min-h-screen ">
 
         {/* Sidebar*/}
         <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 rounded-lg sticky top-32 space-y-6 hidden lg:block border border-gray-300">
@@ -1221,7 +1221,7 @@ const handleEditSubmission = async (event) => {
 
 
         {/* Posts Feed */}
-        <div className="w-full sm:w-7/12 p-3 md:p-4 md:pt-0 mt-3 ">
+        <div className="w-full sm:w-7/12 p-3 md:p-2 md:pt-0 mt-3 ">
           {/* Logo and welcome for small screen */}
           <div className="text-center md:hidden">
             {!user_id && (

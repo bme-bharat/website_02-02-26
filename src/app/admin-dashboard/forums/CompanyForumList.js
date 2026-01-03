@@ -291,32 +291,28 @@ const CompanyForumList = () => {
     };
   }, [isLoading, fetchPosts]);
 
-  const slugify = (text = "") => {
-  if (typeof text !== "string") return "";
-  return text
+   // Navigate to user profile
+  const slugify = (text = "") =>
+  text
     .toLowerCase()
     .trim()
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
-};
 
 const navigateToUserDetails = (item) => {
-  if (!item?.user_id) return;
+  const { user_id, user_type, author } = item;
 
-  const slug = slugify(item.author || "");
+  const slug = slugify(author);
 
-  sessionStorage.setItem(
-    "admin_selected_user",
-    JSON.stringify({ user_id: item.user_id })
-  );
+  // 🔥 SAME AS COMPANIES – SAVE ID LOCALLY
+  localStorage.setItem("USER_PROFILE_ID", user_id);
 
-  const isCompany = item.author_type === "company";
+  const path =
+    user_type === "company"
+      ? `/company-dashboard/company/${slug}`
+      : `/company-dashboard/users/${slug}`;
 
-  router.push(
-    isCompany
-      ? `/admin-dashboard/company/${slug}`
-      : `/admin-dashboard/users/${slug}`
-  );
+  router.push(path);
 };
 
 

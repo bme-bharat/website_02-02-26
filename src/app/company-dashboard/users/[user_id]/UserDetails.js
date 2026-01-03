@@ -36,6 +36,7 @@ const AdminUserDetails = ({ profile, imgurl }) => {
   const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
   const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
   const [imgurls, setImgUrl] = useState()
+  const [activeTab, setActiveTab] = useState('posts');
   useLayoutEffect(() => {
     if (isModalOpen) {
       // Save the current scroll position
@@ -153,12 +154,32 @@ const InfoRow = ({ label, value, icon }) => (
   }
 
   return (
-<div className='bg-gradient-to-br from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/20 min-h-screen p-4 transition-colors duration-300'>
-  <div className="max-w-6xl mx-auto">
-    {/* Enhanced Header Section */}
-    <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100/80 dark:border-gray-700/80 p-8 mb-8 backdrop-blur-sm bg-white/95 dark:bg-gray-800/95 transition-colors duration-300">
-      <div className="flex flex-col md:flex-row items-center gap-8">
-        {/* Enhanced Profile Image */}
+ <div className='bg-gradient-to-br from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/20 transition-colors duration-300'>
+  <div className="w-full">
+    
+    <div className="bg-white dark:bg-gray-800
+            w-full max-w-[1600px] mx-auto
+            overflow-hidden transition-colors duration-300
+            min-h-[calc(100vh-64px)]
+            relative">
+  <div className="flex flex-col lg:flex-row ">
+  <div className="hidden lg:block absolute top-0 bottom-0 left-[35%] w-px bg-gray-300" />
+    
+    {/* Left Column - 35% - Profile Information */}
+    <div className="w-full lg:w-[35%] p-6 border-b lg:border-b-0 border-gray-200 dark:border-gray-700">
+      <button
+        onClick={() => router.back()}
+        className="mb-6 flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-200"
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Back</span>
+      </button>
+      
+      {/* Profile Header Section */}
+      <div className="flex flex-col items-center gap-6 pt-6">
+        {/* Profile Image */}
         <div className="relative group">
           <div 
             className="relative cursor-pointer transition-all duration-500 hover:scale-105"
@@ -169,146 +190,129 @@ const InfoRow = ({ label, value, icon }) => (
                 fileKey={profile.fileKey}
                 imageUrl={imgurls}
                 name={profile.first_name}
-                size={140}
-                fontSize={56}
+                size={120}
+                fontSize={48}
                 className="ring-4 ring-white dark:ring-gray-800 shadow-2xl rounded-3xl transition-all duration-300 group-hover:ring-blue-100 dark:group-hover:ring-blue-900"
               />
-              {/* Online Status Indicator */}
-
             </div>
-
           </div>
-          
-          {/* Enhanced View Icon */}
-
         </div>
         
-        {/* Enhanced User Info */}
-        <div className="flex-1 text-center md:text-left">
-          <div className="mb-6">
-            <div className="flex items-center justify-center md:justify-start gap-3 mb-3">
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white bg-gradient-to-r from-gray-900 to-gray-700 dark:from-gray-100 dark:to-gray-300 bg-clip-text text-transparent">
+        {/* User Info */}
+        <div className="flex-1 w-full text-center ">
+          <div>
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white bg-gradient-to-r from-gray-900 to-gray-700 dark:from-gray-100 dark:to-gray-300 bg-clip-text text-transparent">
                 {profile?.first_name} {profile?.last_name}
               </h1>
-              {/* Verification Badge */}
-              <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded-full transition-colors duration-300">
-                <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
             </div>
             
-            {/* Enhanced Profile Badge */}
-            <div className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 px-4 py-3 rounded-2xl border border-blue-200/60 dark:border-blue-700/60 shadow-sm transition-colors duration-300">
+            {/* Profile Badge */}
+            <div className="inline-flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 px-4 py-2 rounded-2xl border border-blue-200/60 dark:border-blue-700/60 shadow-sm transition-colors duration-300 mb-4">
               <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                 {profile?.select_your_profile}
               </span>
             </div>
           </div>
-          
-          {/* Enhanced Contact Info */}
-          <div className="flex flex-wrap gap-6 justify-center md:justify-start">
-            <div className="flex items-center gap-3 group cursor-pointer">
-              <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-xl group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 transition-colors duration-200">
-                <svg className="w-5 h-5 text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-              </div>
-              <span className="text-gray-700 dark:text-gray-300 font-medium">{profile?.gender || 'Not specified'}</span>
-            </div>
-            
-            <div className="flex items-center gap-3 group cursor-pointer">
-              <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-xl group-hover:bg-green-100 dark:group-hover:bg-green-900/30 transition-colors duration-200">
-                <svg className="w-5 h-5 text-gray-600 dark:text-gray-400 group-hover:text-green-600 dark:group-hover:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <span className="text-gray-700 dark:text-gray-300 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
-                {profile?.user_email_id.replace(/(.{2}).+(@.+)/, "$1****$2")}
-              </span>
-            </div>
+        </div>
+      </div>
 
-      
+      {/* Profile Details Sections */}
+      <div className='bg-gray-50 dark:bg-gray-700 rounded-lg p-5 transition-colors duration-300 '>
+        <div>
+          <div className="pl-3 py-1">
+            <InfoRow label="Gmail" value={profile?.user_email_id} />
+            {/* Add more personal info fields here */}
+          </div>
+        </div>
+        <div>
+          <div className="pl-3 py-1">
+            <InfoRow label="Gender" value={profile?.gender} />
+            {/* Add more personal info fields here */}
+          </div>
+        </div>
+
+
+        {/* Academic Background Section */}
+        {profile?.college && (
+          <div>
+            <div className="pl-3 py-1">
+              <InfoRow label="Institute / Company" value={profile?.college} />
+            </div>
+          </div>
+        )}
+        <div>
+          <div className="pl-3 py-1">
+            <InfoRow label="Category" value={profile?.category} />
+            {/* Add more personal info fields here */}
+          </div>
+        </div>
+
+
+        {/* Location Section */}
+        <div>
+          <div className="pl-3 py-1">
+            <InfoRow label="City" value={profile?.city} />
+          </div>
+        </div>
+        <div>
+          <div className="pl-3 py-1">
+            <InfoRow label="State" value={profile?.state} />
           </div>
         </div>
       </div>
     </div>
 
-    {/* Enhanced Information Grid */}
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-      {/* Personal Information Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 hover:shadow-md transition-all duration-300">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl transition-colors duration-300">
-            <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-          </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Personal Information</h3>
-        </div>
-        <div className="space-y-4">
-          <InfoRow label="Gender" value={profile?.gender} />
-
-        </div>
-      </div>
-
-      {/* Academic Background Card */}
-      {profile?.college && (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 hover:shadow-md transition-all duration-300">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-green-50 dark:bg-green-900/30 rounded-xl transition-colors duration-300">
-              <svg className="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Academic Background</h3>
-          </div>
-          <div className="space-y-4">
-            <InfoRow label="Institute / Company" value={profile?.college} />
-
-          </div>
-        </div>
-      )}
-
-      {/* Location Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 hover:shadow-md transition-all duration-300">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-purple-50 dark:bg-purple-900/30 rounded-xl transition-colors duration-300">
-            <svg className="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            </svg>
-          </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Location</h3>
-        </div>
-        <div className="space-y-4">
-          <InfoRow label="City" value={profile?.city} />
-          <InfoRow label="State" value={profile?.state} />
-
-        </div>
-      </div>
-    </div>
-
-    {/* Stats Overview */}
- 
-
-    {/* Content Section */}
-    <div className={`transition-all duration-500 ${loading ? 'opacity-0 min-h-[600px]' : 'opacity-100'}`}>
-      <UserForums user_id={profile?.user_id} />
-      <UserResources user_id={profile?.user_id} />
-
-      {/* Enhanced Action Button */}
-      <div className="flex justify-center mt-12">
+    {/* Right Column - 65% - Content Section */}
+    <div className="w-full lg:w-[65%]">
+  <div className={`transition-all duration-500 ${loading ? 'opacity-0 min-h-[600px]' : 'opacity-100'}`}>
+    
+    {/* Navigation Tabs - "Posts" and "Resources" */}
+    <div>
+      <div className="flex space-x-1">
         <button
-          onClick={() => router.back()}
-          className="group flex items-center gap-3 px-8 py-4 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-xl hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-300 font-semibold hover:-translate-y-0.5"
+          className={`flex flex-col items-center  px-4 py-3 transition-all duration-200 group relative 
+                     ${activeTab === 'posts' 
+                       ? 'text-blue-600 dark:text-blue-400' 
+                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                     }`}
+          onClick={() => setActiveTab('posts')}
         >
-          <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back to Previous
+          <span className="font-medium px-6 text-md">Posts</span>
+          {activeTab === 'posts' && (
+            <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
+          )}
+        </button>
+        
+        <button
+          className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative 
+                     ${activeTab === 'resources' 
+                       ? 'text-blue-600 dark:text-blue-400' 
+                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                     }`}
+          onClick={() => setActiveTab('resources')}
+        >
+          <span className="font-medium px-6 text-md">Resources</span>
+          {activeTab === 'resources' && (
+            <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
+          )}
         </button>
       </div>
+      <div className="h-px bg-gray-200 dark:bg-gray-700 -mt-px"></div>
     </div>
+
+    {/* Content Area */}
+    <div className="min-h-[500px] ">
+      {activeTab === 'posts' ? (
+        <UserForums user_id={profile?.user_id} />
+      ) : (
+        <UserResources user_id={profile?.user_id} />
+      )}
+    </div>
+  </div>
+</div>
+  </div>
+</div>
 
     {/* Enhanced Modal */}
     {isModalOpen && (

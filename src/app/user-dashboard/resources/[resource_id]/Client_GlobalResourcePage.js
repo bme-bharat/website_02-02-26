@@ -1402,7 +1402,7 @@ const getMediaDimensions = (file) => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row justify-center bg-bme_grey mx-auto max-w-bme min-h-screen">
+      <div className="flex flex-col sm:flex-row justify-center bg-bme_grey mx-auto w-full min-h-screen">
 
         {/*right side search and post */}
         <div className="w-full md:w-2/12 bg-bme_white rounded-lg mt-3 mb-6 border border-gray-300 p-3 h-screen sticky top-32 space-y-6 hidden lg:block">
@@ -1447,7 +1447,7 @@ const getMediaDimensions = (file) => {
 
 
         {/*1 Main Content: Post Details */}
-        <div className="w-full sm:w-6/12 p-3 md:p-6 md:pt-0 space-y-3">
+        <div className="w-full sm:w-7/12 p-3 md:p-2 md:pt-0 space-y-3">
 
           <div className="text-center md:hidden">
             {!user_id && (
@@ -1695,10 +1695,7 @@ const getMediaDimensions = (file) => {
             </div>
           </div>
         )}
-        
-        
-        
-        
+      
         
         {isModalOpen1 && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-2 sm:px-4">

@@ -11,7 +11,6 @@ import Loader from "@/app/components/Loader";
 import { FetchMoreContext } from "@/app/context/FetchMoreContext";
 import LoaderButton from "@/app/components/LoaderButton";
 import SearchComponent from "@/app/utils/searchComponent";
-import RichTextDisplay from "@/app/components/textEditor/RichTextDisplay";
 import { RenderPostItem } from "@/app/components/Resource/RenderPostItem";
 import { FaFileCsv, FaFileExcel, FaFileImage, FaFileImport, FaFilePdf, FaFilePowerpoint, FaFileVideo, FaFileWord, FaPlus, FaTrash } from "react-icons/fa6";
 import RichTextEditor from "../textEditor/RichTextEditor";
@@ -42,6 +41,9 @@ const ResourceList = () => {
   const [file, setFile] = useState(null);
   const [fileType, setFileType] = useState('');
   const [fileKey, setFileKey] = useState(null);
+  const [error, setError] = useState(null);
+  const [profile, setProfile] = useState(null);
+
 
   const [loading, setLoading] = useState(false);
   const [compressing, setCompressing] = useState(false);

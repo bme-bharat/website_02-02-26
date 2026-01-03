@@ -295,16 +295,24 @@ const CompanyDetails = ({ company_id }) => {
   };
 
   return (
-    <div className="min-h-screen bg-bme_grey dark:bg-gray-900 py-8 transition-colors duration-300">
-      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="relative">
+      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-0">
+        <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-0">
         {/* Main Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-colors duration-300">
-          {/* Main Content with Two Columns */}
-          <div className="flex flex-col lg:flex-row">
-            {/* Left Column - 30% with all company info */}
-            <div className="w-full lg:w-[35%] p-5 pt-1 border-b lg:border-b-0 lg:border-r border-gray-300">
-              {/* Top Header with Back and Share */}
-              <div className="flex justify-between items-center mb-6 pb-2">
+       <div className="bg-white dark:bg-gray-800
+            w-full max-w-[1600px] mx-auto
+            overflow-hidden transition-colors duration-300
+            min-h-[calc(100vh-64px)]
+            relative">
+            {/* Vertical Divider */}
+          <div className="hidden lg:block absolute top-0 bottom-0 left-[35%] w-px bg-gray-300" />
+
+            {/* Main Content with Two Columns */}
+            <div className="flex flex-col lg:flex-row items-stretch">
+              {/* Left Column - 30% with all company info */}
+              <div className="w-full lg:w-[35%] h-full p-5 pt-1 border-b lg:border-b-0">
+                {/* Top Header with Back and Share */}
+                <div className="flex justify-between items-center mb-6 pb-2">
                 {/* Back Button - Left */}
                 <button 
                   className="flex items-center gap-2 text-gray-600 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-1.5 rounded-md transition-all duration-200 group"
@@ -536,7 +544,7 @@ const CompanyDetails = ({ company_id }) => {
             <div className="w-full lg:w-[65%] flex flex-col">
               {/* Navigation Tabs */}
               <div className="border-b border-gray-200 dark:border-gray-700">
-                <nav className="flex space-x-4 px-6 pt-4" aria-label="Tabs">
+                <nav className="flex gap-2 px-4 pt-4 overflow-x-auto whitespace-nowrap scrollbar-hide" aria-label="Tabs">
                   <button
                     onClick={() => setActiveTab('products')}
                     className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'products'
@@ -548,7 +556,7 @@ const CompanyDetails = ({ company_id }) => {
                   </button>
                   <button
                     onClick={() => setActiveTab('services')}
-                    className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'services'
+                    className={`shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'services'
                       ? '   border-b-2 border-blue-500'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                       }`}
@@ -557,7 +565,7 @@ const CompanyDetails = ({ company_id }) => {
                   </button>
                   <button
                     onClick={() => setActiveTab('forums')}
-                    className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'forums'
+                    className={`shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'forums'
                       ? '  border-b-2 border-blue-500'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                       }`}
@@ -566,7 +574,7 @@ const CompanyDetails = ({ company_id }) => {
                   </button>
                   <button
                     onClick={() => setActiveTab('jobs')}
-                    className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'jobs'
+                    className={`shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'jobs'
                       ? '  border-b-2 border-blue-500'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                       }`}
@@ -575,7 +583,7 @@ const CompanyDetails = ({ company_id }) => {
                   </button>
                   <button
                     onClick={() => setActiveTab('resources')}
-                    className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'resources'
+                    className={`shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors duration-200 ${activeTab === 'resources'
                       ? '  border-b-2 border-blue-500'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                       }`}
@@ -737,6 +745,7 @@ const CompanyDetails = ({ company_id }) => {
       )}
 
       <CustomToastContainer />
+    </div>
     </div>
   );
 };

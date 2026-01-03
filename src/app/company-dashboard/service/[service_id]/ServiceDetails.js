@@ -158,7 +158,7 @@ const ServiceDetails = () => {
     }
   };
 
-  const fetchRelatedServices = async (service) => {
+  const fetchRelatedServices = async (service, isLoadMore=true) => {
     if (lastEvaluatedKey) {
       setIsFetchingMore(true);
     } else {
@@ -176,7 +176,14 @@ const ServiceDetails = () => {
       const sortedservices = serviceData.sort((a, b) => {
         return new Date(b.created_at) - new Date(a.created_at);
       });
-      setFilteredRelatedServices((prev) => ([...prev, ...sortedservices]));
+      setFilteredRelatedServices(prev => {
+  const combined = isLoadMore ? [...prev, ...sortedservices] : sortedservices;
+
+  return Array.from(
+    new Map(combined.map(item => [item.service_id, item])).values()
+  );
+});
+
       setLastEvaluatedKey(res.data?.lastEvaluatedKey ? res.data?.lastEvaluatedKey : null);
 
       const urlsObject = {};
@@ -234,7 +241,6 @@ const ServiceDetails = () => {
   useEffect(() => {
     if (service_id) {
       fetchservice(service_id)
-      fetchImageUrls();
     }
 
   }, []);
@@ -580,7 +586,7 @@ const ServiceDetails = () => {
         </div>
 
         {/* Right: Service Details */}
-        <div className="md:w-[60%] w-full bg-bme_white p-6 shadow rounded-lg h-[80vh] overflow-auto">
+        <div className="md:w-[60%] w-full bg-bme_white p-6 shadow rounded-lg overflow-auto">
           <div className="flex justify-between items-center">
             <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
               navigateToCompanyDetails(service);

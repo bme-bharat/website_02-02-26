@@ -116,7 +116,7 @@ const UserProfileScreen = () => {
   };
 
   const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to logout?");
+    const confirmLogout = window.confirm("Are you sure you want to Signout?");
 
     if (confirmLogout) {
       handleLogoutUserSession()
@@ -240,7 +240,7 @@ const UserProfileScreen = () => {
               <div className="bg-white">
                 {/* User Navigation Bar */}
                 <div className="px-6">
-                  <div className="flex flex-wrap items-center gap-8">
+                  <div className="flex gap-2 px-4 pt-4 overflow-x-auto whitespace-nowrap scrollbar-hide">
                     <button
                       onClick={() => setActiveSection('myPosts')}
                       className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative ${

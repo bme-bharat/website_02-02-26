@@ -2307,6 +2307,28 @@ Download BME Bharat now and start building your biomedical career with verified 
 // data/changelog.js
 export const changelogData = [
 
+  {
+  "date": "03/01/2026",
+  "major": [
+    "Navigation URLs improved by replacing internal IDs with readable entity names for companies, users, products, and services",
+    "Significant performance improvements applied across multiple pages",
+    "SEO structure enhanced by identifying unindexed pages and addressing sitemap-related issues"
+  ],
+  "minor": [
+    "Dynamic sitemap implementation completed and analyzed to improve search engine indexing",
+    "Resolved SEO-related redirect issues and optimized page routing behavior",
+    "Improved event listing logic so active events appear first, followed by expired events",
+    "Enhanced navigation slugs to display meaningful names instead of IDs for better SEO and UX"
+  ],
+  "patch": [
+    "Fixed page redirect issues that were affecting SEO crawlability",
+    "Optimized performance on selected pages after detailed analysis",
+    "Resolved inconsistencies in navigation behavior when accessing company and user profiles",
+    "Improved stability and accuracy of admin dashboard data rendering"
+  ]
+},
+
+
 {
   "date": "13/11/2025",
   "major": [

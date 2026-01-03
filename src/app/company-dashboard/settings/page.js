@@ -74,7 +74,7 @@ export default function SettingsPage() {
   }
 
   const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to logout?");
+    const confirmLogout = window.confirm("Are you sure you want to Signout?");
 
     if (confirmLogout) {
       handleLogoutUserSession()

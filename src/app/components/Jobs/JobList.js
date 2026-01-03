@@ -51,6 +51,35 @@ const JobList = () => {
     }
   };
 
+  const alphabetColors = {
+    'A': '#075cab',
+    'B': '#083763',
+    'C': '#115f6d',
+    'D': '#495eb8',
+    'E': '#124436',
+    'F': '#2f3f08',
+    'G': '#055a2c',
+    'H': '#150a6d',
+    'I': '#0e5a67',
+    'J': '#730e4c',
+    'K': '#422b71',
+    'L': '#7a1433',
+    'M': '#7a551d',
+    'N': '#075cab',
+    'O': '#083763',
+    'P': '#115f6d',
+    'Q': '#495eb8',
+    'R': '#124436',
+    'S': '#2f3f08',
+    'T': '#055a2c',
+    'U': '#150a6d',
+    'V': '#0e5a67',
+    'W': '#730e4c',
+    'X': '#422b71',
+    'Y': '#7a1433',
+    'Z': '#7a551d'
+};
+
   const getTimeAgo = (timestamp) => {
     if (!timestamp) return "Not Specified";
 
@@ -188,6 +217,13 @@ const JobList = () => {
     }
   };
 
+  const getAlphabetBgColor = (name) => {
+  if (!name || typeof name !== "string") return "#e5e7eb"; // fallback gray
+  const firstChar = name.charAt(0).toUpperCase();
+  return alphabetColors[firstChar] || "#e5e7eb";
+};
+
+
   // Fetch job images
   const fetchJobImages = async (jobsList) => {
     const newUrls = { ...jobImageUrls };
@@ -295,14 +331,21 @@ const JobList = () => {
   }
 
   useEffect(() => {
-    const handleFocus = () => {
+  const handleVisibilityChange = () => {
+    // Runs only when tab becomes active again
+    if (document.visibilityState === "visible") {
       sessionStorage.removeItem("jobList"); // clear cached list
       fetchJobs(true); // fetch fresh jobs from API
-    };
+    }
+  };
 
-    window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
-  }, []);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  return () => {
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+  };
+}, []);
+
 
   const handleEditPress = (post) => {
     sessionStorage.setItem("jobList", JSON.stringify(jobs));
@@ -601,11 +644,17 @@ const JobList = () => {
                           className="w-20 h-20 rounded-lg object-contain border"
                         />
                       ) : (
-                        <div className="w-14 h-14 rounded-lg bg-gray-100 border flex items-center justify-center">
-                          <span className="text-gray-500 text-lg font-bold">
-                            {job.company_name?.charAt(0) || "C"}
+                        <div
+                          className="w-20 h-20 rounded-lg  border flex items-center justify-center"
+                          style={{
+                            backgroundColor: getAlphabetBgColor(job.company_name),
+                          }}
+                        >
+                          <span className="text-white text-3xl font-bold">
+                            {job.company_name?.charAt(0)?.toUpperCase() || "C"}
                           </span>
                         </div>
+
                       )}
                     </div>
 
@@ -622,47 +671,37 @@ const JobList = () => {
                   {/* Action buttons row */}
                   <div className="mt-auto flex justify-between items-center">
                     {/* Left side - Apply/Edit buttons */}
-                    <div className="flex items-center space-x-3">
-                      {user_type === "users" && !appliedJobs?.includes(job.post_id) ? (
-                        <button
-                          type="button"
-                          disabled={isApplying}
-                          className={`px-6 py-1 border border-black text-black font-semibold rounded-lg 
-                          hover:bg-blue-50 hover:text-blue-700 hover:border-blue-500 transition-colors
-                          ${isApplying ? "opacity-50 cursor-not-allowed" : ""}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (isApplying) return;
-                            setIsApplying(true);
-                            applyForJob(job).finally(() => setIsApplying(false));
-                          }}
-                        >
-                          {isApplying ? "Apply Job" : "Apply Job"}
-                        </button>
-                      ) : user_type === "users" && appliedJobs?.includes(job.post_id) ? (
-                        <button
-                          type="button"
-                          className="px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRevoke(job);
-                          }}
-                        >
-                          Revoke
-                        </button>
-                      ) : user_type === "company" && job.company_id === user_id ? (
-                        <button
-                          className="px-6 py-1 border border-blue-600 text-black font-semibold rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors"
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditPress(job);
-                          }}
-                        >
-                          Edit
-                        </button>
-                      ) : null}
-                    </div>
+                   <div className="flex items-center space-x-3">
+  {/* COMPANY OWNER */}
+  {user_type === "company" && job.company_id === user_id && (
+    <>
+      {/* EDIT */}
+      <button
+        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+        title="Edit Job"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleEditPress(job);
+        }}
+      >
+        <FiEdit className="text-gray-600" />
+      </button>
+
+      {/* DELETE (RIGHT SIDE OF EDIT) */}
+      <button
+        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+        title="Delete Job"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleDelete(job);
+        }}
+      >
+        <MdDeleteOutline className="text-red-600" />
+      </button>
+    </>
+  )}
+</div>
+
 
                     {/* Right side - Admin buttons or View More */}
                     <div className="flex items-center space-x-3">

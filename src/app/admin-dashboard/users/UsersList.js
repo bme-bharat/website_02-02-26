@@ -189,21 +189,10 @@ const UsersList = ({
 
   // Handle user navigation
   const navigateToDetails = useCallback((user) => {
-  if (!user) return;
+  if (!user?.user_id) return;
 
-  const slug = slugify(`${user.first_name}-${user.last_name}`);
-
-  if (user_type === "BME_ADMIN" || user_type === "BME_EDITOR") {
-    // 🔑 store user data for details page
-    sessionStorage.setItem(
-      'admin_selected_user',
-      JSON.stringify(user)
-    );
-
-    // 🚀 navigate using slug (no state param)
-    router.push(`/admin-dashboard/users/${slug}`);
-  }
-}, [user_type, router]);
+  router.push(`/admin-dashboard/users/${user.user_id}`);
+}, [router]);
 
   // Handle edit
   const handleEditPress = useCallback((user) => {
