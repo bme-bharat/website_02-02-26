@@ -78,7 +78,7 @@ const JobList = () => {
     'X': '#422b71',
     'Y': '#7a1433',
     'Z': '#7a551d'
-};
+  };
 
   const getTimeAgo = (timestamp) => {
     if (!timestamp) return "Not Specified";
@@ -132,19 +132,19 @@ const JobList = () => {
   };
 
   const slugify = (text = "") =>
-  text.toLowerCase().replace(/\s+/g, "-");
+    text.toLowerCase().replace(/\s+/g, "-");
 
   const navigateToCompanyDetails = (job) => {
     if (!job) return;
 
-     // 🔑 store selected company (IMPORTANT)
-  sessionStorage.setItem(
-    "admin_selected_company",
-    JSON.stringify({
-      company_id: job.company_id,
-      company_name: job.company_name,
-    })
-  );
+    // 🔑 store selected company (IMPORTANT)
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: job.company_id,
+        company_name: job.company_name,
+      })
+    );
 
     sessionStorage.setItem("jobList", JSON.stringify(jobs));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
@@ -218,10 +218,10 @@ const JobList = () => {
   };
 
   const getAlphabetBgColor = (name) => {
-  if (!name || typeof name !== "string") return "#e5e7eb"; // fallback gray
-  const firstChar = name.charAt(0).toUpperCase();
-  return alphabetColors[firstChar] || "#e5e7eb";
-};
+    if (!name || typeof name !== "string") return "#e5e7eb"; // fallback gray
+    const firstChar = name.charAt(0).toUpperCase();
+    return alphabetColors[firstChar] || "#e5e7eb";
+  };
 
 
   // Fetch job images
@@ -331,20 +331,20 @@ const JobList = () => {
   }
 
   useEffect(() => {
-  const handleVisibilityChange = () => {
-    // Runs only when tab becomes active again
-    if (document.visibilityState === "visible") {
-      sessionStorage.removeItem("jobList"); // clear cached list
-      fetchJobs(true); // fetch fresh jobs from API
-    }
-  };
+    const handleVisibilityChange = () => {
+      // Runs only when tab becomes active again
+      if (document.visibilityState === "visible") {
+        sessionStorage.removeItem("jobList"); // clear cached list
+        fetchJobs(true); // fetch fresh jobs from API
+      }
+    };
 
-  document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
-  return () => {
-    document.removeEventListener("visibilitychange", handleVisibilityChange);
-  };
-}, []);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
 
 
   const handleEditPress = (post) => {
@@ -670,90 +670,124 @@ const JobList = () => {
 
                   {/* Action buttons row */}
                   <div className="mt-auto flex justify-between items-center">
-                    {/* Left side - Apply/Edit buttons */}
-                   <div className="flex items-center space-x-3">
-  {/* COMPANY OWNER */}
-  {user_type === "company" && job.company_id === user_id && (
-    <>
-      {/* EDIT */}
-      <button
-        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-        title="Edit Job"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleEditPress(job);
-        }}
-      >
-        <FiEdit className="text-gray-600" />
-      </button>
+  {/* LEFT SIDE */}
+  <div className="flex items-center space-x-3">
 
-      {/* DELETE (RIGHT SIDE OF EDIT) */}
+    {/* USER – APPLY / REVOKE */}
+    {user_type === "users" && !appliedJobs?.includes(job.post_id) && (
       <button
-        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-        title="Delete Job"
+        type="button"
+        disabled={isApplying}
+        className={`px-6 py-1 border border-black text-black font-semibold rounded-lg
+        hover:bg-blue-50 hover:text-blue-700 hover:border-blue-500 transition-colors
+        ${isApplying ? "opacity-50 cursor-not-allowed" : ""}`}
         onClick={(e) => {
           e.stopPropagation();
-          handleDelete(job);
+          if (isApplying) return;
+          setIsApplying(true);
+          applyForJob(job).finally(() => setIsApplying(false));
         }}
       >
-        <MdDeleteOutline className="text-red-600" />
+        Apply Now
       </button>
-    </>
-  )}
+    )}
+
+    {user_type === "users" && appliedJobs?.includes(job.post_id) && (
+      <button
+        type="button"
+        className="px-6 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleRevoke(job);
+        }}
+      >
+        Revoke
+      </button>
+    )}
+
+    {/* COMPANY OWNER – EDIT + DELETE */}
+    {user_type === "company" && job.company_id === user_id && (
+      <>
+        <button
+          className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          title="Edit Job"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleEditPress(job);
+          }}
+        >
+          <FiEdit className="text-gray-600" />
+        </button>
+
+        <button
+          className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          title="Delete Job"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDelete(job);
+          }}
+        >
+          <MdDeleteOutline className="text-red-600" />
+        </button>
+      </>
+    )}
+  </div>
+
+  {/* RIGHT SIDE */}
+  <div className="flex items-center space-x-3">
+
+    {/* ADMIN */}
+    {user_type === "BME_ADMIN" && (
+      <>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            sessionStorage.setItem("jobList", JSON.stringify(jobs));
+            sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+            sessionStorage.setItem("jobListScroll", window.scrollY);
+            sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
+            router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
+          }}
+          className="px-4 py-2 border border-black font-semibold rounded-lg hover:bg-blue-50"
+        >
+          All applications
+        </button>
+
+        <button
+          className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleEditPress(job);
+          }}
+        >
+          <FiEdit className="text-gray-600" />
+        </button>
+
+        <button
+          className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDelete(job);
+          }}
+        >
+          <MdDeleteOutline className="text-red-600" />
+        </button>
+      </>
+    )}
+
+    {/* VIEW MORE – ALWAYS */}
+    <button
+      type="button"
+      className="text-blue-600 hover:text-blue-800 font-medium text-md"
+      onClick={(e) => {
+        e.stopPropagation();
+      }}
+    >
+      view more...
+    </button>
+  </div>
 </div>
 
-
-                    {/* Right side - Admin buttons or View More */}
-                    <div className="flex items-center space-x-3">
-                      {user_type === "BME_ADMIN" ? (
-                        <>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              sessionStorage.setItem("jobList", JSON.stringify(jobs));
-                              sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-                              sessionStorage.setItem("jobListScroll", window.scrollY);
-                              sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
-                              router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
-                            }}
-                            className="px-4 py-2 border border-black text-black font-semibold rounded-lg hover:text-blue-500 hover:border-blue-500 hover:bg-blue-50 transition-colors"
-                          >
-                            All applications
-                          </button>
-
-                          <button
-                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditPress(job);
-                            }}
-                          >
-                            <FiEdit className="text-gray-600" />
-                          </button>
-
-                          <button
-                            className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(job);
-                            }}
-                          >
-                            <MdDeleteOutline className="text-red-600" />
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="text-blue-600 hover:text-blue-800 font-medium text-md mt-4 transition-colors"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                          }}
-                        >
-                          view more...
-                        </button>
-                      )}
-                    </div>
-                  </div>
                 </div>
               </div>
             ))}

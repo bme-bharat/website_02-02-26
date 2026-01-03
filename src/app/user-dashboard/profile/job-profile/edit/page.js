@@ -270,7 +270,7 @@ const MyJobProfileEdit = () => {
   };
 
   return (
-    <div className="max-w-bme w-full mt-0 p-4 mx-auto">
+    <div className="bg-bme_grey min-h-[calc(100vh-64px)] flex flex-col">
   <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center my-6 md:my-8">Edit Your Job Profile</h1>
 
   <form className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 md:w-[80%] mx-auto" onSubmit={handlePostSubmission}>
