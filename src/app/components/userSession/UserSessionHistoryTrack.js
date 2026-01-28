@@ -1,4 +1,6 @@
 // app/dashboard/sessions/page.tsx
+'use client'
+
 import apiClientAdmin from '@/app/utils/ApiClientAdmin';
 import { format } from 'date-fns';
 import { X } from 'lucide-react';
@@ -33,8 +35,14 @@ export default function UserSessionHistoryTrack({ setTrackHistoryModalOpen, user
         }
     };
     useEffect(() => {
-        fetchSessionData()
-    }, [])
+  if (user_id) {
+    fetchSessionData();
+  } else {
+    setLoading(false); // 🔥 IMPORTANT
+  }
+}, [user_id]);
+
+
     if (loading) return <LoaderButton />
 
     if (!loading && !sessionsData) {
@@ -56,10 +64,11 @@ export default function UserSessionHistoryTrack({ setTrackHistoryModalOpen, user
 
                 {/* Scrollable Content */}
                 <div className="overflow-y-auto flex-1 px-5 py-4">
-                    <div className="space-y-4">
+                    <div className="space-y-4">      
                         {sessionsData?.map((session) => (
                             <div
-                                key={session.createdAt}
+                                key={`${session.createdAt}-${session.lastAccessedAt}`}
+
                                 className={`
                                 rounded-xl p-4 transition-all border
                                 ${session.isActive

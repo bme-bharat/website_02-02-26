@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
         openGraph: {
             title: blog.title,
             description: blog.excerpt,
-            url: `https://www.bmebharat.com/blog/${blog.slug}`,
+            url: `https://www.bmebharat.com/blog/${blog.slug}/`,
             type: 'article',
             publishedTime: blog.publishedAt,
             authors: [blog.author],

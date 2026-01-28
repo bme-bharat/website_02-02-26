@@ -90,7 +90,7 @@ const MySubscriptionList = () => {
   }
 
   return (
-    <div className="mx-auto p-4 bg-bme_grey min-h-screen">
+    <div className="mx-auto p-4 bg-[#f5f5f5] min-h-screen">
 
       {transactions?.length === 0 ? (
         <div className="h-[70vh] flex flex-col justify-center items-center">

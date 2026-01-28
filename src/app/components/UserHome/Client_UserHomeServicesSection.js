@@ -109,20 +109,21 @@ function Client_UserHomeServicesSection() {
     .replace(/\s+/g, "-");
 
   const navigateToServiceDetails = (service) => {
-    if (!service) return;
+  if (!service) return;
 
   const slug = slugify(service.title);
 
-  sessionStorage.setItem(
-    "selected_service_id",
-    service.service_id
-  );
+  const dashboardPath =
+    usertype === "users"
+      ? "/user-dashboard"
+      : usertype === "company"
+      ? "/company-dashboard"
+      : "/admin-dashboard";
 
-    const dashboardPath =
-      usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard";
+  // ✅ SID IN URL
+  router.push(`${dashboardPath}/service/${slug}?sid=${service.service_id}`);
+};
 
-    router.push(`${dashboardPath}/service/${slug}`);
-  };
   const renderserviceCard = (item) => {
   const imageUrl = servicesImageUrls[item.service_id];
 

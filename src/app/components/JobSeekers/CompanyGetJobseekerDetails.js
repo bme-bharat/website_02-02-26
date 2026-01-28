@@ -3,12 +3,9 @@ import { CustomToastContainer } from '@/app/components/CustomToastContainer';
 import UserProfileImage from '@/app/components/UI/UserProfileImage';
 import { AuthContext } from '@/app/context/AuthContext';
 import apiClient from '@/app/utils/apiClient';
-import { Rss } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useEffect, useState } from 'react';
-import { ImCross } from 'react-icons/im';
-import { IoAttachSharp } from 'react-icons/io5';
-import { TiInfo } from 'react-icons/ti';
+
 
 const CompanyGetJobseekerDetails = ({ imageUrl, posts }) => {
   const { user } = useContext(AuthContext)
@@ -132,7 +129,7 @@ const extractSalaryRange = (salaryText) => {
 const [showImageModal, setShowImageModal] = useState(false);
 
   return (
-<div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-6 transition-colors duration-300">
+<div className="min-h-screen bg-[#f5f5f5] py-6 transition-colors duration-300">
   <div className="container mx-auto px-4 max-w-7xl">
     
     {/* Single Card Container */}

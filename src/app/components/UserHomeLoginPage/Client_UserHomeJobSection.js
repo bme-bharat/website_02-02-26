@@ -19,7 +19,7 @@ function Client_UserHomeJobSection() {
 
   const videoRef = useRef(null);
 
-  const navigateToJobDetails = () => {
+  const navigateToJobDetails = (post_id) => {
     router.push(`/login`);
   };
 

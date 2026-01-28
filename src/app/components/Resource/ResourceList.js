@@ -1,5 +1,6 @@
 
 'use client'
+import dynamic from "next/dynamic";
 import React, { useEffect, useState, useContext, useRef } from "react";
 import { FaCloudUploadAlt, FaEdit, FaFileAlt, FaImages, FaPencilAlt, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
@@ -14,10 +15,12 @@ import SearchComponent from "@/app/utils/searchComponent";
 import { RenderPostItem } from "@/app/components/Resource/RenderPostItem";
 import { FaFileCsv, FaFileExcel, FaFileImage, FaFileImport, FaFilePdf, FaFilePowerpoint, FaFileVideo, FaFileWord, FaPlus, FaTrash } from "react-icons/fa6";
 import RichTextEditor from "../textEditor/RichTextEditor";
-import compressImage from '@/app/components/ImageCompressor';
 import axios from "axios";
-import AdvertisementsComp from "../Advertisement/AdvertisementsComp";
 import { v4 as uuidv4 } from 'uuid';
+const AdvertisementsComp = dynamic(
+  () => import("../Advertisement/AdvertisementsComp"),
+  { ssr: false }
+);
 const POSTS_PER_PAGE = 10;
 
 const ResourceList = () => {
@@ -140,42 +143,15 @@ const ResourceList = () => {
         if (!selectedFile) return;
 
         const fileType = selectedFile.type;
-        const isImage = fileType.startsWith("image");
-        const isVideo = fileType.startsWith("video");
         const isDocument = fileType === "application/pdf" ||
             fileType === "application/msword" ||
             fileType.startsWith("application/vnd.openxmlformats-officedocument") ||
             fileType === "text/plain" ||
             fileType === "application/rtf";
 
-        if (!isImage && !isVideo && !isDocument) {
-            toast.error("Invalid file type. Please upload an image, video, or document (PDF, DOC, DOCX, TXT, RTF).");
+        if (!isDocument) {
+            toast.error("Only documents are allowed (PDF, DOC, DOCX, XLSX, PPTX, TXT, RTF).");
             return;
-        }
-
-        if (isVideo) {
-            const videoElement = document.createElement("video");
-            videoElement.preload = "metadata";
-
-            videoElement.onloadedmetadata = () => {
-                window.URL.revokeObjectURL(videoElement.src); // Clean up
-                const durationInSeconds = videoElement.duration;
-
-                if (durationInSeconds > 1800) {
-                    toast.error("Video duration exceeds 30 minutes.");
-                    setSelectedFile(null);
-                } else {
-                    setSelectedFile(selectedFile);
-                    setSelectedFileType(selectedFile.type);
-                }
-            };
-
-            videoElement.onerror = () => {
-                toast.error("Invalid video file.");
-                setSelectedFile(null);
-            };
-
-            videoElement.src = URL.createObjectURL(selectedFile);
         }
 
         setSelectedFile(selectedFile);
@@ -183,274 +159,56 @@ const ResourceList = () => {
         setIsFileRemoved(false);
     };
 
-    const compressSelectedFile = async (originalFile, type) => {
-        if (type.startsWith("image/")) {
-            setIsCompressing(true);
-            try {
-                const compressedFile = await compressImage(originalFile);
-                return compressedFile;
-            } catch (error) {
-                console.error("Image compression failed:", error);
-                toast.error("Failed to compress image.");
-                return null;
-            } finally {
-                setIsCompressing(false);
-            }
-        }
-        return originalFile;
-    };
-
-    const createVideoThumbnail = (videoFile) => {
-        return new Promise((resolve, reject) => {
-            const video = document.createElement("video");
-            video.src = URL.createObjectURL(videoFile);
-            video.crossOrigin = "anonymous";
-            video.muted = true;
-            video.currentTime = 2;
-
-            video.onloadeddata = () => {
-                const width = video.videoWidth;
-                const height = video.videoHeight;
-
-                const canvas = document.createElement("canvas");
-                canvas.width = width;
-                canvas.height = height;
-
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(video, 0, 0, width, height);
-
-                const playButtonSize = Math.min(width, height) * 0.20;
-                const centerX = width / 2;
-                const centerY = height / 2;
-                const triangleOffset = playButtonSize * 0.03;
-
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, playButtonSize / 2, 0, 2 * Math.PI);
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
-                ctx.shadowBlur = 5;
-                ctx.shadowOffsetY = 2;
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-                ctx.fill();
-
-                // Draw rounded play triangle (shifted left)
-                const triangleSize = playButtonSize * 0.4;
-                const triangleLeft = centerX - triangleSize / 3 + 2 - triangleOffset;
-                const triangleRight = centerX + triangleSize * 2 / 3 + 2 - triangleOffset;
-                const triangleTop = centerY - triangleSize / 2;
-                const triangleBottom = centerY + triangleSize / 2;
-
-                // Create rounded triangle path
-                ctx.beginPath();
-                ctx.moveTo(triangleLeft, triangleTop);
-                ctx.lineTo(triangleRight, centerY);
-                ctx.lineTo(triangleLeft, triangleBottom);
-                ctx.closePath();
-
-                // Round the corners
-                const cornerRadius = triangleSize * 0.1;
-                ctx.lineJoin = "round";
-                ctx.lineWidth = cornerRadius;
-
-                ctx.shadowColor = 'rgba(0, 0, 0, 0)';
-                ctx.fillStyle = '#ffffff';
-                ctx.fill();
-                ctx.strokeStyle = '#ffffff';
-                ctx.stroke();
-
-                canvas.toBlob((blob) => {
-                    resolve(blob);
-                }, "image/jpeg", 0.85);
-            };
-
-            video.onerror = () => reject("Error loading video");
-        });
-    };
-
-    const getMediaProperties = (file) => {
-        return new Promise((resolve) => {
-            console.log("getMediaProperties called for:", file);
-
-            if (file.type.startsWith("image/")) {
-                const img = new Image();
-                img.onload = () => {
-                    const aspectRatio = img.width / img.height;
-                    const data = {
-                        width: img.width,
-                        height: img.height,
-                        aspectRatio,
-                        type: file.type,
-                        fileName: file.name,
-                        size: file.size,
-                    };
-                    resolve(data);
-                };
-                img.src = URL.createObjectURL(file);
-
-            } else if (file.type.startsWith("video/")) {
-                const video = document.createElement("video");
-                video.onloadedmetadata = () => {
-                    const aspectRatio = video.videoWidth / video.videoHeight;
-                    const data = {
-                        width: video.videoWidth,
-                        height: video.videoHeight,
-                        aspectRatio,
-                        duration: video.duration,
-                        type: file.type,
-                        fileName: file.name,
-                        size: file.size,
-                    };
-                    resolve(data);
-                    URL.revokeObjectURL(video.src);
-                };
-                video.src = URL.createObjectURL(file);
-
-            } else {
-                // For documents, just return basic info
-                const data = {
-                    type: file.type,
-                    fileName: file.name,
-                    size: file.size,
-                };
-                resolve(data);
-            }
-        });
-    };
+    
 
     const uploadFileToServer = async (uploadFile, uploadFileType) => {
-        if (!uploadFile) return null;
+  if (!uploadFile) return null;
 
-        if (fileKey1) {
-            await deleteS3File(fileKey1)
-        }
-        if (thumbnailFileKey) {
-            await deleteS3File(thumbnailFileKey)
-        }
-        if (fileMetadata) {
-            setFileMetadata([])
-        }
+  const isDocument =
+    uploadFileType === "application/pdf" ||
+    uploadFileType === "application/msword" ||
+    uploadFileType.startsWith("application/vnd.openxmlformats-officedocument") ||
+    uploadFileType === "text/plain" ||
+    uploadFileType === "application/rtf";
 
-        const isImage = uploadFileType.startsWith("image");
-        const isVideo = uploadFileType.startsWith("video");
-        const isDocument =
-            uploadFileType === "application/pdf" ||
-            uploadFileType === "application/msword" ||
-            uploadFileType.startsWith("application/vnd.openxmlformats-officedocument");
+  if (!isDocument) {
+    toast.error("Only documents are allowed");
+    return null;
+  }
 
-        const sizeLimit = isImage ? 5 * 1024 * 1024 : isVideo ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
+  setIsUploading(true);
+  try {
+    const res = await apiClient.post("/uploadFileToS3", {
+      command: "uploadFileToS3",
+      headers: {
+        "Content-Type": uploadFileType,
+        "Content-Length": uploadFile.size,
+      },
+    });
 
-        if ((isImage && uploadFile.size > 5 * 1024 * 1024) || (isVideo && uploadFile.size > 25 * 1024 * 1024)) {
-            toast.error(
-                isImage
-                    ? "Image size limit exceeds 5 MB"
-                    : "Video size limit exceeds 25 MB"
-            );
-            setSelectedFile(null);
-            return;
-        }
-        // get media data for fileMetadata
-        const mediaProperties = await getMediaProperties(uploadFile);
+    if (res.data.status === "success") {
+      await axios.put(res.data.url, uploadFile, {
+        headers: { "Content-Type": uploadFileType },
+      });
 
-        if (isVideo) {
-            setIsUploading(true);
-            const uuid = uuidv4();
+      return {
+        fileKey: res.data.fileKey,
+        extraData: {
+          type: uploadFileType,
+          fileName: uploadFile.name,
+          size: uploadFile.size,
+        },
+      };
+    }
+  } catch (e) {
+    toast.error("File upload failed");
+  } finally {
+    setIsUploading(false);
+  }
 
-            const videoFileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
-            try {
-                // Step 1: Getting preSigned url for video
-                const res = await apiClient.post("/uploadFileToS3", {
-                    command: "uploadFileToS3",
-                    fileKey: videoFileKey,
-                    headers: {
-                        "Content-Type": uploadFileType,
-                        "Content-Length": uploadFile.size,
-                    },
-                });
+  return null;
+};
 
-                if (res.data.status === "success") {
-                    let finalVideoFileKey = res.data.fileKey;
-                    let videoUrl = res.data.url;
-
-                    // uploading video to s3
-                    const putResponse = await axios.put(videoUrl, uploadFile, {
-                        headers: { "Content-Type": uploadFileType },
-                    });
-
-                    if (putResponse.status === 200) {
-                        let finalThumbnailFileKey;
-
-                        if (isVideo) {
-                            const thumbnailBlob = await createVideoThumbnail(uploadFile);
-                            if (thumbnailBlob) {
-                                const thumbnailRes = await apiClient.post("/uploadFileToS3", {
-                                    command: "uploadFileToS3",
-                                    fileKey: "thumbnail-" + finalVideoFileKey,
-                                    headers: {
-                                        "Content-Type": "image/jpeg",
-                                        "Content-Length": thumbnailBlob.size,
-                                    },
-                                });
-                                if (thumbnailRes.data.status === "success") {
-                                    finalThumbnailFileKey = thumbnailRes.data.fileKey;
-                                    let thumbnailUrl = thumbnailRes.data.url;
-
-                                    await axios.put(thumbnailUrl, thumbnailBlob, {
-                                        headers: { "Content-Type": "image/jpeg" },
-                                    });
-                                }
-                            }
-                        }
-
-                        return {
-                            fileKey: finalVideoFileKey,
-                            thumbnail_fileKey: finalThumbnailFileKey,
-                            extraData: mediaProperties
-
-                        };
-                    }
-                } else {
-                    toast.error(res.data.errorMessage);
-                }
-            } catch (error) {
-              console.log(error)
-                toast.error("An error occurred during file upload.");
-            } finally {
-                setIsUploading(false);
-            }
-        } else {
-            setIsUploading(true);
-            try {
-                const res = await apiClient.post("/uploadFileToS3", {
-                    command: "uploadFileToS3",
-                    headers: {
-                        "Content-Type": uploadFileType,
-                        "Content-Length": uploadFile.size,
-                    },
-                });
-
-                if (res.data.status === "success") {
-                    let url = res.data.url;
-                    const putResponse = await axios.put(url, uploadFile, {
-                        headers: { "Content-Type": uploadFileType },
-                    });
-
-                    if (putResponse.status === 200) {
-                        return {
-                            fileKey: res.data.fileKey,
-                            extraData: mediaProperties
-                        };
-                    }
-                } else {
-                    toast.error(res.data.errorMessage);
-                }
-            } catch (error) {
-                toast.error("An error occurred during file upload.");
-            } finally {
-                setIsUploading(false);
-            }
-        }
-
-        return null;
-    };
 
     const deleteS3File = async (key) => {
         try {
@@ -525,16 +283,16 @@ const ResourceList = () => {
             };
 
             if (selectedFile) {
-                finalFile = await compressSelectedFile(selectedFile, selectedFileType);
-                if (!finalFile) return;
-                finalFileType = finalFile.type;
+    finalFile = selectedFile;
+    finalFileType = selectedFile.type;
 
-                uploadedFileData = await uploadFileToServer(finalFile, finalFileType);
-                if (!uploadedFileData) {
-                    toast.error("File upload failed.");
-                    return;
-                }
-            } else if (!selectedFile && isFileRemoved) {
+    uploadedFileData = await uploadFileToServer(finalFile, finalFileType);
+    if (!uploadedFileData) {
+        toast.error("File upload failed.");
+        return;
+    }
+}
+ else if (!selectedFile && isFileRemoved) {
                 await deleteS3File(uploadedFileData?.fileKey);
                 await deleteS3File(uploadedFileData?.thumbnail_fileKey);
                 uploadedFileData.fileKey = "";
@@ -584,18 +342,11 @@ const ResourceList = () => {
             router.back();
         }
     };
-
-
- 
-
-
   const handleFileChange = async (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
 
     const fileType = selectedFile.type;
-    const isImage = fileType.startsWith("image");
-    const isVideo = fileType.startsWith("video");
 
     const isDocument = fileType === "application/pdf" ||
       fileType === "application/msword" ||
@@ -603,35 +354,9 @@ const ResourceList = () => {
       fileType === "text/plain" ||
       fileType === "application/rtf";
 
-    if (!isImage && !isVideo && !isDocument) {
-      toast.error("Invalid file type. Please upload an image, video, or document (PDF, DOC, DOCX, TXT, RTF).");
+    if (!isDocument) {
+      toast.error("Only documents are allowed (PDF, DOC, DOCX, XLSX, PPTX, TXT, RTF).");
       return;
-    }
-
-
-    if (isVideo) {
-      const videoElement = document.createElement("video");
-      videoElement.preload = "metadata";
-
-      videoElement.onloadedmetadata = () => {
-        window.URL.revokeObjectURL(videoElement.src); // Clean up
-        const durationInSeconds = videoElement.duration;
-
-        if (durationInSeconds > 1800) {
-          toast.error("Video duration exceeds 30 minutes.");
-          setFile(null);
-        } else {
-          setFile(selectedFile);
-          setFileType(selectedFile.type);
-        }
-      };
-
-      videoElement.onerror = () => {
-        toast.error("Invalid video file.");
-        setFile(null);
-      };
-
-      videoElement.src = URL.createObjectURL(selectedFile);
     }
 
     setFile(selectedFile);
@@ -646,88 +371,7 @@ const ResourceList = () => {
   };
 
 
-  const compressFile = async (originalFile, type) => {
-    if (type.startsWith("image/")) {
-      setCompressing(true);
-      try {
-        const compressedFile = await compressImage(originalFile);
-        return compressedFile;
-      } catch (error) {
-        console.error("Image compression failed:", error);
-        toast.error("Failed to compress image.");
-        return null;
-      } finally {
-        setCompressing(false);
-      }
-    }
-    return originalFile;
-  };
-
-  const generateVideoThumbnail = (videoFile) => {
-    return new Promise((resolve, reject) => {
-      const video = document.createElement("video");
-      video.src = URL.createObjectURL(videoFile);
-      video.crossOrigin = "anonymous";
-      video.muted = true;
-      video.currentTime = 2;
-
-      video.onloadeddata = () => {
-        const width = video.videoWidth;
-        const height = video.videoHeight;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(video, 0, 0, width, height);
-
-        const playButtonSize = Math.min(width, height) * 0.20;
-        const centerX = width / 2;
-        const centerY = height / 2;
-        const triangleOffset = playButtonSize * 0.03;
-
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, playButtonSize / 2, 0, 2 * Math.PI);
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
-        ctx.shadowBlur = 5;
-        ctx.shadowOffsetY = 2;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-        ctx.fill();
-
-        // Draw rounded play triangle (shifted left)
-        const triangleSize = playButtonSize * 0.4;
-        const triangleLeft = centerX - triangleSize / 3 + 2 - triangleOffset; // Shift left
-        const triangleRight = centerX + triangleSize * 2 / 3 + 2 - triangleOffset; // Shift left
-        const triangleTop = centerY - triangleSize / 2;
-        const triangleBottom = centerY + triangleSize / 2;
-
-        // Create rounded triangle path
-        ctx.beginPath();
-        ctx.moveTo(triangleLeft, triangleTop);
-        ctx.lineTo(triangleRight, centerY);
-        ctx.lineTo(triangleLeft, triangleBottom);
-        ctx.closePath();
-
-        // Round the corners
-        const cornerRadius = triangleSize * 0.1;
-        ctx.lineJoin = "round";
-        ctx.lineWidth = cornerRadius;
-
-        ctx.shadowColor = 'rgba(0, 0, 0, 0)';
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        canvas.toBlob((blob) => {
-          resolve(blob);
-        }, "image/jpeg", 0.85);
-      };
-
-      video.onerror = () => reject("Error loading video");
-    });
-  };
+  
 
 const getMediaDimensions = (file) => {
   return new Promise((resolve) => {
@@ -784,132 +428,12 @@ const getMediaDimensions = (file) => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalOpen1, setIsModalOpen1] = useState(false);
-  const handleUploadFile = async (uploadFile, uploadFileType) => {
-    if (!uploadFile) return null;
 
-    const isImage = uploadFileType.startsWith("image");
-    const isVideo = uploadFileType.startsWith("video");
-    const isDocument =
-      uploadFileType === "application/pdf" ||
-      uploadFileType === "application/msword" ||
-      uploadFileType.startsWith("application/vnd.openxmlformats-officedocument");
 
-    const sizeLimit = isImage ? 5 * 1024 * 1024 : isVideo ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
+  const handleUploadFile = async (file, type) => {
+  return uploadFileToServer(file, type);
+};
 
-    if ((isImage && uploadFile.size > 5 * 1024 * 1024) || (isVideo && uploadFile.size > 25 * 1024 * 1024)) {
-      toast.error(
-        isImage
-          ? "Image size limit exceeds 5 MB"
-          : "Video size limit exceeds 25 MB"
-      );
-      setFile(null);
-      return;
-    }
-    // get media data for extraData
-    const mediaDimensions = await getMediaDimensions(uploadFile);
-
-    if (isVideo) {
-      setUploading(true);
-      const uuid = uuidv4();
-
-      const VideofileKey = "web-" + uuid + "." + uploadFileType.split("/")[1]
-      try {
-        // Step 1: Getting preSigned url for video
-        const res = await apiClient.post("/uploadFileToS3", {
-          command: "uploadFileToS3",
-          fileKey: VideofileKey,
-          headers: {
-            "Content-Type": uploadFileType,
-            "Content-Length": uploadFile.size,
-          },
-        });
-
-        if (res.data.status === "success") {
-          let videoFileKey = res.data.fileKey;
-          let videoUrl = res.data.url;
-
-          // uploading video to s3 (video uploaded)
-          const putResponse = await axios.put(videoUrl, uploadFile, {
-            headers: { "Content-Type": uploadFileType },
-          });
-
-          if (putResponse.status === 200) {
-            let thumbnailFileKey
-
-            if (isVideo) {
-              // Extract thumbnail for video using below function
-              const thumbnailBlob = await generateVideoThumbnail(uploadFile);
-              if (thumbnailBlob) {
-                // getting pre-signed url for thumbnail
-                const thumbnailRes = await apiClient.post("/uploadFileToS3", {
-                  command: "uploadFileToS3",
-                  fileKey: "thumbnail-" + videoFileKey, // add prefix thumbnail- to existing video filekey
-                  headers: {
-                    "Content-Type": "image/jpeg",
-                    "Content-Length": thumbnailBlob.size,
-                  },
-                });
-                if (thumbnailRes.data.status === "success") {
-                  thumbnailFileKey = thumbnailRes.data.fileKey;
-                  let thumbnailUrl = thumbnailRes.data.url;
-
-                  // uploading thumbanil image to s3 (thumbnail also uploaded uploaded)
-                  await axios.put(thumbnailUrl, thumbnailBlob, {
-                    headers: { "Content-Type": "image/jpeg" },
-                  });
-                }
-              }
-            }
-
-            return {
-              fileKey: videoFileKey,
-              thumbnail_fileKey: thumbnailFileKey,
-              extraData: mediaDimensions
-            };
-          }
-        } else {
-          toast.error(res.data.errorMessage);
-        }
-      } catch (error) {
-        toast.error("An error occurred during file upload.");
-      } finally {
-        setUploading(false);
-      }
-    } else {
-      setUploading(true);
-      try {
-        const res = await apiClient.post("/uploadFileToS3", {
-          command: "uploadFileToS3",
-          headers: {
-            "Content-Type": uploadFileType,
-            "Content-Length": uploadFile.size,
-          },
-        });
-
-        if (res.data.status === "success") {
-          let url = res.data.url;
-          const putResponse = await axios.put(url, uploadFile, {
-            headers: { "Content-Type": uploadFileType },
-          });
-
-          if (putResponse.status === 200) {
-            return {
-              fileKey: res.data.fileKey,
-              extraData: mediaDimensions
-            };
-          }
-        } else {
-          toast.error(res.data.errorMessage);
-        }
-      } catch (error) {
-        toast.error("An error occurred during file upload.");
-      } finally {
-        setUploading(false);
-      }
-    }
-
-    return null;
-  };
 
   const handlePostSubmission = async (event) => {
     event.preventDefault(); // Prevent default form submission
@@ -931,10 +455,10 @@ const getMediaDimensions = (file) => {
 
     try {
       if (file) {
-        finalFile = await compressFile(file, fileType);
-        if (!finalFile) return;
-        finalFileType = finalFile.type;
+        finalFile = file;
+        finalFileType = file.type;
       }
+
 
       const uploadedFileKey = await handleUploadFile(finalFile, finalFileType);
       // if (!uploadedFileKey) {
@@ -1092,51 +616,97 @@ const getMediaDimensions = (file) => {
 
   // Fetch images for posts
   const fetchImagesForPosts = async (posts) => {
-    const newImageUrls = {};
-    const newImageUrlsProfile = {};
-    const newImageUrlsThumbnail = {};
+  const cachedImages = JSON.parse(
+    sessionStorage.getItem("resource_imageUrls") || "{}"
+  );
+  const cachedProfiles = JSON.parse(
+    sessionStorage.getItem("resource_imageUrlsProfile") || "{}"
+  );
+  const cachedThumbs = JSON.parse(
+    sessionStorage.getItem("resource_imageUrlsThumbnail") || "{}"
+  );
 
-    await Promise.all(
-      posts.map(async (post) => {
-        
-        try {
-          // Fetch post image if exists
-          if (post.fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+  // Load cache first
+  setImageUrls(prev => ({ ...cachedImages, ...prev }));
+  setImageUrlsProfile(prev => ({ ...cachedProfiles, ...prev }));
+  setImageUrlsThumbnail(prev => ({ ...cachedThumbs, ...prev }));
+
+  const newImages = {};
+  const newProfiles = {};
+  const newThumbs = {};
+
+  await Promise.all(
+    posts.map(async (post) => {
+      try {
+        if (post.fileKey && !cachedImages[post.resource_id]) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.fileKey,
-            });
-            if (res.data) newImageUrls[post.resource_id] = res.data;
-          }
+            }
+          );
+          if (res.data) newImages[post.resource_id] = res.data;
+        }
 
-          // Fetch thumbnail if exists
-          if (post.thumbnail_fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+        if (
+          post.thumbnail_fileKey &&
+          !cachedThumbs[post.resource_id]
+        ) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.thumbnail_fileKey,
-            });
-            if (res.data) newImageUrlsThumbnail[post.resource_id] = res.data;
-          }
+            }
+          );
+          if (res.data) newThumbs[post.resource_id] = res.data;
+        }
 
-          // Fetch profile image if exists
-          if (post.author_fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+        if (
+          post.author_fileKey &&
+          !cachedProfiles[post.resource_id]
+        ) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.author_fileKey,
-            });
-            if (res.data) newImageUrlsProfile[post.resource_id] = res.data;
-          }
-        } catch (error) {
-          console.error("Error fetching images for post:", error);
+            }
+          );
+          if (res.data) newProfiles[post.resource_id] = res.data;
         }
-      })
-    );
+      } catch (e) {
+        console.error(e);
+      }
+    })
+  );
 
-    // Update state with new images
-    setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-    setImageUrlsProfile(prev => ({ ...prev, ...newImageUrlsProfile }));
-    setImageUrlsThumbnail(prev => ({ ...prev, ...newImageUrlsThumbnail }));
-  };
+  if (Object.keys(newImages).length) {
+    setImageUrls(prev => {
+      const u = { ...prev, ...newImages };
+      sessionStorage.setItem("resource_imageUrls", JSON.stringify(u));
+      return u;
+    });
+  }
+
+  if (Object.keys(newProfiles).length) {
+    setImageUrlsProfile(prev => {
+      const u = { ...prev, ...newProfiles };
+      sessionStorage.setItem("resource_imageUrlsProfile", JSON.stringify(u));
+      return u;
+    });
+  }
+
+  if (Object.keys(newThumbs).length) {
+    setImageUrlsThumbnail(prev => {
+      const u = { ...prev, ...newThumbs };
+      sessionStorage.setItem("resource_imageUrlsThumbnail", JSON.stringify(u));
+      return u;
+    });
+  }
+};
+
 
   // Fetch user profile image
   const fetchUserProfileImage = async () => {
@@ -1394,7 +964,7 @@ const fetchUserProfile = async (userId) => {
  
 
 
-  <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto max-w-full ">
+  <div className="flex flex-col sm:flex-row justify-center py-2 bg-[#f5f5f5] mx-auto max-w-full ">
 
       {/* Sidebar*/}
       <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">
@@ -1595,7 +1165,14 @@ const fetchUserProfile = async (userId) => {
               <input
                 id="file-upload"
                 type="file"
-                accept="image/*,video/*,application/*,text/*"
+                accept="
+                application/pdf,
+                application/msword,
+                application/vnd.openxmlformats-officedocument.*,
+                text/plain,
+                application/rtf
+                "
+
                 onChange={handleFileChange}
                 className="hidden"
               />
@@ -1752,7 +1329,14 @@ const fetchUserProfile = async (userId) => {
                         <input
                             id="file-upload"
                             type="file"
-                            accept="image/*,video/*,application/*,text/*"
+                            accept="
+                            application/pdf,
+                            application/msword,
+                            application/vnd.openxmlformats-officedocument.*,
+                            text/plain,
+                            application/rtf
+                            "
+
                             onChange={handleFileSelection}
                             className="hidden"
                         />

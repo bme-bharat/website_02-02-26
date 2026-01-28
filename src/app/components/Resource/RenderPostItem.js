@@ -216,6 +216,8 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, im
           ) : isImage && fileUrl && fileUrl !== '' ? (
             <img
               src={fileUrl}
+              loading="lazy"
+              decoding="async"
               alt={item.title}
               onContextMenu={(e) => e.preventDefault()}
               onClick={() => openModal(fileUrl, item.fileKey)}

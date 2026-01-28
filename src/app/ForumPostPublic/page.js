@@ -270,7 +270,7 @@ const ForumPostPublic = () => {
     <>
       <NavbarHome />
 
-      <div className="w-full mx-auto min-h-screen bg-bme_grey flex gap-4 p-3">
+      <div className="w-full mx-auto min-h-screen bg-[#f5f5f5] flex gap-4 p-3">
 
         {/* LEFT SIDEBAR */}
         <aside className="hidden lg:block w-2/12 bg-white border border-gray-200 rounded-xl p-4 h-fit sticky top-24 space-y-6">

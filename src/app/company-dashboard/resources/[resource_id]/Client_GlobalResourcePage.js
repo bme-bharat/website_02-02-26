@@ -1200,7 +1200,7 @@ const getMediaDimensions = (file) => {
 
     return (
       <div
-        className="w-full flex flex-col bg-bme_white rounded-lg shadow-md mb-6"
+        className="w-full flex flex-col bg-[#f5f5f5] rounded-lg shadow-md mb-6"
       >
         <div className="flex p-4 pb-1 border-b h-[60px]">
           {/* <img

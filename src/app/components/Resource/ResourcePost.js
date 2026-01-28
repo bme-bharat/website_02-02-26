@@ -457,7 +457,7 @@ const getMediaDimensions = (file) => {
 
 
   return (
-    <div className="w-full py-6 md:py-10 min-h-screen mx-auto bg-bme_grey">
+    <div className="w-full py-6 md:py-10 min-h-screen mx-auto bg-[#f5f5f5]">
       <div className="max-w-3xl w-[90%] md:w-full mx-auto bg-bme_white rounded-xl shadow-sm p-6 md:p-8">
         <h1 className="text-2xl md:text-2xl font-bold text-bme_blue mb-6">Share a resource</h1>
         <hr className="-mt-4 mb-6 border-gray-300" />

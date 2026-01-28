@@ -246,7 +246,7 @@ const NavbarHome = () => {
         {/* Second Row - Navigation Links */}
         <div className={secondNavClass}>
           <div className="max-w-bme flex mx-auto justify-end md:justify-between">
-            <div className="hidden lg:flex justify-start gap-2 whitespace-nowrap">
+            <div className="hidden lg:flex justify-start gap-6 whitespace-nowrap">
 
 
               {/* Home */}
@@ -268,7 +268,7 @@ const NavbarHome = () => {
               </Link>
 
 
-              {/* Companies Dropdown */}
+              {/* Jobs Dropdown */}
               <Link
                 href="/login"
                 onClick={() => {
@@ -285,7 +285,7 @@ const NavbarHome = () => {
               </Link>
 
               {/* Companies Dropdown */}
-              <Link
+              {/* <Link
                 href="/login"
                 onClick={() => {
                   navigateHardToLogin()
@@ -298,7 +298,7 @@ const NavbarHome = () => {
                     ? "fill-white dark:fill-bme_blue"
                     : "fill-white"
                     }`} />
-              </Link>
+              </Link> */}
 
               <Link
                 href="/login"
@@ -486,7 +486,7 @@ const NavbarHome = () => {
 
 
 
-              <div className="relative">
+              {/* <div className="relative">
                 <Link
                   href="/login"
                   onClick={() => {
@@ -498,7 +498,7 @@ const NavbarHome = () => {
                   <span className="flex items-center">Companies </span>
                   <IoIosArrowDown className="ml-1" />
                 </Link>
-              </div>
+              </div> */}
 
 
 

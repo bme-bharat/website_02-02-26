@@ -330,6 +330,9 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, us
                             ref={videoRef}
                             src={imageUrl}
                             alt={item.title}
+                            width={item.extraData?.width || 800}
+                            height={item.extraData?.height || 450}
+                            preload="metadata"
                             className="w-full  h-auto object-contain mb-3 sm:max-h-[400px]"
                             controls
                             controlsList="nodownload"
@@ -338,12 +341,17 @@ export const RenderPostItem = ({ item, user, searchQuery, user_id, user_type, us
                                 e.target.style.display = "none";
                             }}
                             muted
+                            playsInline
                             poster={imageUrlThumbnail}
                         />
                     ) : imageUrl ? (
                         <img
                             src={imageUrl}
                             alt={item.title}
+                            width={item.extraData?.width || 800}
+                            height={item.extraData?.height || 450}
+                            loading="lazy"
+                            decoding="async"
                             onContextMenu={(e) => e.preventDefault()}
                             onError={(e) => e.target.style.display = "none"}
                             onClick={() => { openModal(imageUrl, item.fileKey) }}

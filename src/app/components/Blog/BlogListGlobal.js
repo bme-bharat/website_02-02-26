@@ -13,7 +13,6 @@ export default function BlogListGlobal() {
     const [isLoading, setIsLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeCategory, setActiveCategory] = useState('All');
-
     const { user } = useContext(AuthContext);
     const router = useRouter();
 
@@ -64,31 +63,22 @@ export default function BlogListGlobal() {
         if (!user_type) {
             return `/blog/${slug}`;
         }
-
         if (user_type === 'users') {
             return `/user-dashboard/blog/${slug}`;
         }
-
         if (user_type === 'company') {
             return `/company-dashboard/blog/${slug}`;
         }
-
         if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
             return `/admin-dashboard/blog/${slug}`;
         }
-
         return `/blog/${slug}`;
     };
-
-
     return (
         <>
             <AccordianFAQ />
-
-            <main className="bg-bme_grey min-h-screen max-w-bme mx-auto">
+            <main className="bg-[#f5f5f5] min-h-screen max-w-bme mx-auto">
                 {/* Hero Section */}
-
-
                 <section className="mt-10 text-white">
                     <div className="mx-auto text-center">
                         <h1 className="text-2xl font-bold mb-3">BME Bharat Insights</h1>
@@ -116,7 +106,6 @@ export default function BlogListGlobal() {
                         </form>
                     </div>
                 </section>
-
                 {/* Blog List */}
                 <section className=" mx-auto px-4 sm:px-0 py-8">
                     {filteredBlogs.length === 0 ? (

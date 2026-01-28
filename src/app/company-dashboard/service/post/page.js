@@ -344,7 +344,7 @@ const ServicePostScreen = () => {
   };
 
   return (
-    <div className='max-w-bme w-full py-10 mx-auto'>
+    <div className='max-w-bme w-full bg-[#f5f5f5] py-10 mx-auto'>
       <div className="max-w-3xl w-[90%] md:w-full mx-auto bg-bme_white rounded-xl shadow-sm p-6 md:p-8">
         <h1 className="text-2xl md:text-2xl font-bold mb-6 text-bme_blue">Add sevice</h1>
         <hr className="-mt-4 mb-8 border-gray-300" />

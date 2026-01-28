@@ -212,7 +212,7 @@ const UserSubscription = () => {
   }
 
   return (
- <div className="min-h-screen w-full bg-bme_grey flex justify-center items-start px-4 sm:px-6 md:px-0">
+ <div className="min-h-screen w-full bg-[#f5f5f5] flex justify-center items-start px-4 sm:px-6 md:px-0">
   {/* Main Subscription Card */}
   <div className="bg-bme_white rounded-3xl md:max-w-lg w-full overflow-hidden border border-bme_blue shadow-black shadow-md my-10 transition-transform transform hover:scale-[1.015] hover:drop-shadow-2xl">
     

@@ -101,7 +101,29 @@ function Client_UserHomeLoginPage() {
   const handleMouseUp = () => {
     setIsDragging(false);
   };
+   useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      {
+        threshold: 0.5, // 50% visible ayithe autoplay
+      }
+    );
+
+    observer.observe(video);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <>
@@ -150,17 +172,20 @@ function Client_UserHomeLoginPage() {
           <div className="flex-1 text-center mx-3 ">
             <video
               ref={videoRef}
-              src="/assets/videos/introVideo01.mp4"
-              autoPlay
-              loop
+              preload="none" // ⭐ VERY IMPORTANT
               muted
-              onContextMenu={e => e.preventDefault()}
+              playsInline
+              loop
+              poster="/assets/videos/poster.webp"
+              onContextMenu={(e) => e.preventDefault()}
               controlsList="nodownload"
               className="sm:max-w-[75%] md:max-w-[95%] mx-auto w-auto h-auto rounded-lg cursor-pointer mt-12 md:mt-0"
-              onClick={() => {
-                openModal(`/assets/videos/introVideo01.mp4`)
-              }}
-            />
+            >
+              <source
+                src="/assets/videos/introVideo01.mp4"
+                type="video/mp4"
+              />
+            </video>
           </div>
         </div>
 

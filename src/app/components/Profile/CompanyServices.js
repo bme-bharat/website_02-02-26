@@ -113,12 +113,6 @@ function CompanyServices({ company_id }) {
 
   const slug = slugify(service.title);
 
-  // 🔑 SAME GLOBAL PATTERN
-  sessionStorage.setItem(
-    "selected_service_id",
-    service.service_id
-  );
-
   const dashboardPath =
     usertype === "users"
       ? "/user-dashboard"
@@ -126,7 +120,8 @@ function CompanyServices({ company_id }) {
       ? "/company-dashboard"
       : "/admin-dashboard";
 
-  router.push(`${dashboardPath}/service/${slug}`);
+  // ✅ SID IN URL (single source of truth)
+  router.push(`${dashboardPath}/service/${slug}?sid=${service.service_id}`);
 };
 
 

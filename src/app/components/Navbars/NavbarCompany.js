@@ -403,12 +403,12 @@ useEffect(() => {
 
     {/* Second Row - Navigation Links */}
     <div className={secondNavClass}>
-      <div className="mx-24 flex justify-between items-center">
-        <div className="hidden lg:flex justify-start gap-8">
+      <div className="mx-auto max-w-bme flex justify-end md:justify-between">
+        <div className="hidden lg:flex justify-start gap-14">
           {/* Home */}
           <Link
             href="/company-dashboard"
-            className={`px-4 py-1 transition duration-150 ease-in-out text-white hover:bg-white/20`}
+            className={`px-4 py-1 transition duration-150 ease-in-out  text-white hover:bg-white/20`}
           >
             Home
           </Link>
@@ -433,12 +433,12 @@ useEffect(() => {
           </div>
 
           {/* Companies Dropdown */}
-          <Link
+          {/* <Link
             href="/company-dashboard/company?reset=true"
             className={`flex items-center px-4 py-1 transition duration-150 ease-in-out ${isActive("/company-dashboard/company") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-white/20"}`}
           >
             Companies
-          </Link>
+          </Link> */}
 
           {/* Products Dropdown */}
           <div className="relative group">
@@ -568,13 +568,13 @@ useEffect(() => {
   </div>
 </div>
 
-    <Link
+    {/* <Link
       href="/company-dashboard/company?reset=true"
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
-      onClick={handleItemClick}  // ✅ closes the dropdown + menu
+      onClick={handleItemClick} 
     >
       Companies
-    </Link>
+    </Link> */}
 
 
           {/* Products Dropdown */}

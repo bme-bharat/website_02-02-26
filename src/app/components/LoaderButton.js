@@ -15,7 +15,7 @@ function LoaderButton() {
       <RingLoader
         visible={true}
         size={20}
-        ariaLabel="ring-loading"
+        aria-label="ring-loading"
         wrapperClass="color-ring-wrapper"
         color={isDarkMode ? "#ffffff" : "#075cab"}
       />

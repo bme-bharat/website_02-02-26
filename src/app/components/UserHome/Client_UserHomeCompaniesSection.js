@@ -1,15 +1,181 @@
 'use client'
-import React, { useContext, useEffect, useRef, useState } from "react";
-import { FaArrowCircleRight } from "react-icons/fa";
+import React, { useContext, useEffect, useRef, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/app/context/AuthContext";
 import apiClient from "@/app/utils/apiClient";
-import UserProfileImage from "../UI/UserProfileImage";
+import CompanyProfileImage from "../UI/CompanyProfileImage";
 
 function Client_UserHomeCompaniesSection() {
+  const trackRef = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const [companies, setCompanies] = useState([])
+  const [companyImageUrls, setCompanyImageUrls] = useState({})
+  const [isNavigating, setIsNavigating] = useState(false);
+  const visibleCards = 5;
+  const isResettingRef = useRef(false);
+  const isMountedRef = useRef(false);
+  
+
+
+  const sliderCompanies = useMemo(() => [
+    ...companies.slice(-visibleCards),
+    ...companies,
+    ...companies.slice(0, visibleCards)
+  ], [companies]);
+
+
   const router = useRouter();
   const [usertype, setUserType] = useState(null)
   const { user } = useContext(AuthContext)
+  const START_INDEX = visibleCards;
+  const [currentIndex, setCurrentIndex] = useState(START_INDEX);
+  const [cardWidth, setCardWidth] = useState(0);
+const [cardHeight, setCardHeight] = useState(240);
+
+const GAP = 8; // gap-2
+
+
+  const BUFFER = 3;
+
+
+
+
+
+  // const CARD_WIDTH = window.innerWidth /5 - 24; 
+
+
+  useEffect(() => {
+  const calc = () => {
+    setCardWidth(window.innerWidth / 5 - 24);
+  };
+  calc();
+  window.addEventListener("resize", calc);
+  return () => window.removeEventListener("resize", calc);
+}, []);
+
+const SLIDE_WIDTH = cardWidth + GAP - 1;
+
+useEffect(() => {
+  const calc = () => {
+    const { cards, height } = getConfigByScreen();
+    const availableWidth = window.innerWidth - 64; // padding adjust
+    const width = availableWidth / cards - GAP;
+
+    setCardWidth(width);
+    setCardHeight(height);
+  };
+
+  calc();
+  window.addEventListener("resize", calc);
+  return () => window.removeEventListener("resize", calc);
+}, []);
+
+
+
+
+
+
+  const visibleCompanyIds = sliderCompanies
+    .slice(
+      currentIndex - BUFFER,
+      currentIndex + visibleCards + BUFFER
+    )
+    .map(c => c.company_id);
+
+  const total = companies.length;
+
+
+
+
+  useEffect(() => {
+    if (paused || companies.length === 0 || isResettingRef.current) return;
+
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => prev + 1);
+    }, 2500);
+
+    return () => clearInterval(interval);
+  }, [paused, companies.length]);
+
+  useEffect(() => {
+  isMountedRef.current = true;
+}, []);
+
+
+
+
+  useEffect(() => {
+    if (!trackRef.current) return;
+
+    const maxIndex = companies.length + visibleCards;
+
+    // 👉 RIGHT END
+    if (currentIndex === maxIndex) {
+      isResettingRef.current = true;
+
+      // wait till animation completes
+      setTimeout(() => {
+        trackRef.current.style.transition = "none";
+        setCurrentIndex(visibleCards);
+
+        requestAnimationFrame(() => {
+          trackRef.current.style.transition =
+            "transform 0.7s ease-in-out";
+          isResettingRef.current = false;
+        });
+      }, 700); // ⬅ SAME as transition duration
+    }
+
+    // 👉 LEFT END (manual prev)
+    if (currentIndex === 0) {
+      isResettingRef.current = true;
+
+      setTimeout(() => {
+        trackRef.current.style.transition = "none";
+        setCurrentIndex(companies.length);
+
+        requestAnimationFrame(() => {
+          trackRef.current.style.transition =
+            "transform 0.7s ease-in-out";
+          isResettingRef.current = false;
+        });
+      }, 700);
+    }
+  }, [currentIndex, companies.length]);
+
+
+
+  useEffect(() => {
+    const loadVisibleImages = async () => {
+      const newUrls = { ...companyImageUrls };
+
+      await Promise.all(
+        companies.map(async (company) => {
+          if (
+            company.fileKey &&
+            visibleCompanyIds.includes(company.company_id) &&
+            !newUrls[company.company_id]
+          ) {
+            const imgRes = await apiClient.post(
+              process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+              {
+                command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+                key: company.fileKey,
+              }
+            );
+
+            newUrls[company.company_id] = imgRes.data;
+          }
+        })
+      );
+
+      setCompanyImageUrls(newUrls);
+    };
+
+    loadVisibleImages();
+  }, [currentIndex]);
+
+
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
       router.push('/');
@@ -21,8 +187,7 @@ function Client_UserHomeCompaniesSection() {
   }
 
 
-  const [companies, setCompanies] = useState([])
-  const [companyImageUrls, setCompanyImageUrls] = useState({})
+
 
   const getCategoryColor = (category, index) => {
     const colorSets = [
@@ -87,15 +252,44 @@ function Client_UserHomeCompaniesSection() {
     try {
       const res = await apiClient.post("/listAllCompanies", {
         command: "listAllCompanies",
-        limit: 9
+        limit: 40
       });
 
       const companies = res.data.response || [];
-      const sortedCompanies = companies.sort((a, b) => {
-        return new Date(b.company_created_on) - new Date(a.company_created_on); // Sort by createdAt descending
-      });
-      all_companies = sortedCompanies || [];
-      setCompanies(all_companies)
+
+      // 🔥 ONLY logo companies
+      const logoCompanies = companies.filter(
+        (company) => company.fileKey && company.fileKey.trim() !== ""
+      );
+
+      // Optional: latest first
+      const sortedCompanies = logoCompanies.sort(
+        (a, b) =>
+          new Date(b.company_created_on) -
+          new Date(a.company_created_on)
+      );
+
+      // 👉 slider ki ivvali
+      setCompanies(sortedCompanies);
+
+
+
+
+      // const companies = res.data.response || [];
+      // const sortedCompanies = companies.sort((a, b) => {
+      //   return new Date(b.company_created_on) - new Date(a.company_created_on);
+      // });
+      // all_companies = sortedCompanies || [];
+      // setCompanies(prev =>
+      //   prev.length === all_companies.length ? prev : all_companies
+      // );
+
+      if (sortedCompanies.length < visibleCards) {
+        setCompanies([]);
+        return;
+      }
+
+
       const urlsObject = {};
 
       await Promise.all(
@@ -119,6 +313,30 @@ function Client_UserHomeCompaniesSection() {
     }
   };
 
+  const getConfigByScreen = () => {
+  const w = window.innerWidth;
+
+  if (w < 640) {
+    return { cards: 1.5, height: 180 };   // mobile
+  }
+  if (w < 768) {
+    return { cards: 2.2, height: 200 };   // sm
+  }
+  if (w < 1024) {
+    return { cards: 3, height: 220 };     // md
+  }
+  if (w < 1280) {
+    return { cards: 4, height: 240 };     // lg
+  }
+  if (w < 1536) {
+    return { cards: 5, height: 220 };     // xl
+  }
+  return { cards: 6, height: 280 };       // 2xl
+};
+
+
+
+
   useEffect(() => {
     if (user) {
       setUserType(user?.user_type)
@@ -138,6 +356,20 @@ function Client_UserHomeCompaniesSection() {
     }
   };
 
+  const nextSlide = () => {
+    if (isNavigating) return;
+    setIsNavigating(true);
+    setCurrentIndex((prev) => prev + 1);
+    setTimeout(() => setIsNavigating(false), 700);
+  };
+
+  const prevSlide = () => {
+    if (isNavigating) return;
+    setIsNavigating(true);
+    setCurrentIndex((prev) => prev - 1);
+    setTimeout(() => setIsNavigating(false), 700);
+  };
+
   const setDefaultImage = (fileKey) => {
     if (fileKey) {
       return "/assets/images/bg-white.jpeg";
@@ -146,62 +378,38 @@ function Client_UserHomeCompaniesSection() {
     return "/assets/images/company-defaultImage.jpg";
   };
 
-  const renderCompanyCard = (item) => {
-    return (
-      <div
-        className="border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer bg-bme_white  transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
-        onClick={() => {
-          navigateToCompanyDetails(item.company_id);
-        }}
-      >
-        {/* <img
-          src={companyImageUrls[item.company_id] || setDefaultImage(item?.fileKey)}
-          alt={item.company_name}
-          onContextMenu={(e) => e.preventDefault()}
-          onError={(e) => e.target.src = '/assets/images/company-defaultImage.jpg'}
-          className="h-[200px] w-[280px] mx-auto object-contain rounded transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
-        /> */}
-        <div className="flex justify-center items-center">
-          <UserProfileImage fileKey={item.fileKey} imageUrl={companyImageUrls[item.company_id]} name={item.company_name} size={150} fontSize={70} list={true} className="rounded-none" />
-        </div>
+  const slugify = (text = "") =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-");
 
 
-        <div className="mt-2">
-          <div className="flex flex-col justify-start mb-2">
-            <span className="font-bold text-h1 truncate">{item.company_name?.slice(0, 20) || "N/A"} {item.company_name?.length > 25 && ".."}</span>
-            <span className="text-sm text-text_grey -mt-1 truncate">{item?.category}</span>
-          </div>
-          <div className="flex justify-start ">
-            <span className="font-medium w-20 truncate">Website</span>
-            <span className=" text-base truncate">: {item.Website?.slice(0, 23) || "N/A"} {item.Website?.length > 23 && ".."} </span>
-          </div>
 
-          <div className="flex justify-start truncate">
-            <span className="font-medium w-20 truncate" >City</span>
-            <span className=" text-base truncate">: {item.company_located_city || "N/A"}</span>
-          </div>
+  const navigateToCompanyDetails = (company) => {
+    if (!company) return;
 
-          <div className="flex justify-start mb-4 truncate">
-            <span className="font-medium w-20 truncate">State</span>
-            <span className=" text-base truncate">: {item.company_located_state?.value || item.company_located_state || "N/A"}</span>
-          </div>
-          <button
+    const slug = slugify(company.company_name);
 
-            className=" custom-btn-fill"
-          >
-            View more
-          </button>
-        </div>
-      </div>
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify(company)
     );
-  };
 
-  const navigateToCompanyDetails = (company_id) => {
+    sessionStorage.setItem(
+      "selected_company_id",
+      company.company_id
+    );
+    sessionStorage.setItem("companyImageUrls", JSON.stringify(companyImageUrls));
 
-    const dashboardPath =
-      usertype === "users" ? "/user-dashboard" : usertype === "company" ? "/company-dashboard" : "/admin-dashboard"
-
-    router.push(`${dashboardPath}/company/${company_id}`);
+    if (usertype) {
+      if (usertype === "company") router.push(`/company-dashboard/company/${slug}`);
+      else if (usertype === "users") router.push(`/user-dashboard/company/${slug}`);
+      else if (usertype === "BME_ADMIN" || usertype === "BME_EDITOR")
+        router.push(`/admin-dashboard/company/${slug}`);
+      else console.error("User type not recognized");
+    }
   };
 
 
@@ -215,188 +423,129 @@ function Client_UserHomeCompaniesSection() {
 
   return (
     <>
-      <div>
-        <div className="relative mt-6 mx-auto w-[70%] rounded-2xl overflow-hidden group">
-         <div className="relative w-full h-full">
-           {/* Explore Companies Image Card */}
-          <div
-            className="group relative cursor-pointer"
-            onClick={handlecompanyClick}
-          >
-            <div
-              className="
-                m-2
-                aspect-[3/1]
-                rounded-2xl
-                overflow-hidden
-                transition-all
-                duration-300
-              "
-            >
-              <img
-                src="/assets/images/Exp_comp.jpg"  
-                alt="Explore Companies"
-                className="
-                  w-full
-                  h-full
-                  object-cover
-                  transition-transform
-                  duration-500
-                "
-              />
+      <div className="relative w-full py-6 px-5 flex justify-center">
+        <div className="w-full  ">
 
-              {/* Overlay */}
-              <div
-                className="
-                  absolute inset-0
-                  
-                  flex items-center justify-center
-                "
-              >
-              </div>
-            </div>
-          </div>
-         </div>
-
-        </div>
-      </div>
-
-
-
-
-
-
-
-
-
-
-
-
-      {/* <div className="w-full min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+          {/* VIEWPORT */}
         
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {Array.isArray(companies) &&
-              companies?.slice(0, 9).map((company, index) => (
+           <div
+            className="relative overflow-hidden bg-gradient-to-r from-[#2a94ce] to-white rounded-lg"
+  style={{ height: cardHeight + 80 }}
+            onMouseEnter={() => {
+              if (!isMountedRef.current) return;
+              setPaused(true);
+            }}
+            onMouseLeave={() => {
+              if (!isMountedRef.current) return;
+              setPaused(false);
+            }}
+          >
+ 
+            <div className="absolute inset-0 px-6 py-10 ">
+              <div className="overflow-hidden h-full">
+                {/* TRACK */}
                 <div
-                  key={company.company_id}
-                  className="group relative"
+                  ref={trackRef}
+                  className="
+                    flex gap-2
+                    transition-transform duration-300 ease-linear
+                    will-change-transform
+                    transform-gpu 
+                  "
+                  style={{
+                    transform: `translateX(-${currentIndex * SLIDE_WIDTH}px)`
+                  }}
                 >
-                  <div className={`
+                  {sliderCompanies.map((company, index) => (
+                    <div
+  key={`${company.company_id}-${index}`}
+  style={{
+    minWidth: cardWidth,
+    height: cardHeight,
+  }}
+  className="group relative shrink-0"
+>
+
+                      {/* background glow */}
+                      <div
+                        className={`
               absolute inset-0 rounded-3xl transition-all duration-500
               ${getCategoryColor(company.category, index).background}
               ${getCategoryColor(company.category, index).shadow}
-              group-hover:opacity-90
-            `}></div>
+            
+              z-0
+            `}
+                      />
 
-                  <div className="
-              relative
-              h-[280px]
-              rounded-xl
-              p-6
-              flex
-              flex-col
-              justify-between
-              bg-white/95
-              backdrop-blur-sm
-              border border-white/50
-              shadow-xl
-              hover:shadow-2xl
+                      {/* card */}
+                      <div
+
+                        className="
+                          relative z-10
+                          h-full w-full
+                          rounded-2xl
+                          cursor-pointer
+                          overflow-hidden
+                          group
+                          flex items-center justify-center
+                        "
+                      >
+                        {/* ✅ CASE 1: Logo exists */}
+                        {companyImageUrls[company.company_id] ? (
+                          <>
+                            {/* background */}
+                            <div className="absolute inset-0 bg-white z-0" />
+
+                            {/* logo */}
+                            <CompanyProfileImage
+                              fileKey={company.fileKey}
+                              imageUrl={companyImageUrls[company.company_id]}
+                              name={company.company_name}
+                              size={200}
+                              list
+                              className="
+                                relative z-10
+                                w-full h-full pt-2
+                                object-contain
+                                transition-transform duration-500
+                                
+                              "
+                            />
+                          </>
+                        ) : (
+                          /* ✅ CASE 2: NO logo → full bg + initial */
+                          <div
+                            className="
+              absolute inset-0 z-10
+              flex items-center justify-center
+              bg-white
+              text-gray-500
+              font-bold
+              text-6xl
+            "
+                          >
+                            {company.company_name?.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+
+                        {/* hover overlay → always TOP */}
+                        <div
+                          className="
+              absolute inset-0 z-20
+              bg-black/0
               transition-all duration-300
-              cursor-pointer
-              group-hover:scale-[1.02]
-              overflow-hidden
-            " onClick={() => navigateToCompanyDetails(company.company_id)}>
-
-                    <div className="flex flex-col items-center">
-
-                      <div className="relative mb-4">
-                        <div className="absolute -inset-4 bg-gradient-to-br from-white/50 to-transparent rounded-2xl blur-md"></div>
-                        <div className="relative w-[100px] h-[80px] flex items-center justify-center">
-                          <UserProfileImage
-                            fileKey={company.fileKey}
-                            imageUrl={companyImageUrls[company.company_id]}
-                            name={company.company_name}
-                            size={100}
-                            fontSize={32}
-                            list={true}
-                            className="rounded-2xl border-4 border-white shadow-lg"
-                          />
-                        </div>
-                      </div>
-
-                      <h3 className="text-xl font-bold text-gray-900 text-center mb-2 line-clamp-2 min-h-[56px]">
-                        {company.company_name?.slice(0, 30)}
-                        {company.company_name?.length>30 && ".."}
-                      </h3>
-
-                      <span className={`
-                  inline-block px-4 py-1.5 rounded-full text-sm font-semibold
-                  ${getCategoryColor(company.category, index).text}
-                  ${getCategoryColor(company.category, index).badge}
-                  mb-4
-                `}>
-                        {company.category?.slice(0, 25) || "Technology"}
-                        {company.category?.length>25 && ".."}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <span className="text-sm text-gray-500 font-medium">
-                          View details
-                        </span>
-                      </div>
-                      <div className={`
-                  w-12 h-12 rounded-xl flex items-center justify-center
-                  ${getCategoryColor(company.category, index).arrowBg}
-                  group-hover:scale-110 transition-transform duration-300
-                `}>
-                        <svg
-                          className={`w-6 h-6 ${getCategoryColor(company.category, index).arrowText}`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
+              pointer-events-none
+            "
+                        />
                       </div>
                     </div>
-
-                    <div className="absolute bottom-0 right-0 w-32 h-32 opacity-10">
-                      <div className={`
-                  absolute inset-0 rounded-full
-                  ${getCategoryColor(company.category, index).pattern}
-                `}></div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
-          </div>
-        </div>
-      </div> */}
-
-       {/* Explore All Companies Card */}
-        {/* <div
-          className="group relative cursor-pointer"
-          onClick={handlecompanyClick}
-        >
-          <div className="company-card flex items-center justify-center p-6 w-[100%] h-[96%] m-2 cursor-pointer ">
-            <div className="flex flex-col items-center justify-center">
-              <div className="p-4 bg-bme_blue/10 rounded-full group-hover:bg-bme_blue/20 transition-all duration-300 group-hover:shadow-md">
-                <FaArrowCircleRight className="text-3xl text-bme_blue group-hover:rotate-90 group-hover:scale-110 transition-all duration-500" />
-              </div>
-              <div className="text-center">
-                <p className="m-0 text-2xl font-semibold text-bme_blue tracking-wide">
-                  View
-                </p>
-                <p className="m-0 text-xl font-semibold text-bme_blue">
-                  All Companies
-                </p>
               </div>
             </div>
           </div>
-        </div> */}
+        </div>
+      </div>
 
     </>
   );

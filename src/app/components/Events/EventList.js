@@ -1,5 +1,5 @@
 'use client'
-import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/app/context/AuthContext";
@@ -14,6 +14,25 @@ import SearchComponent from "@/app/utils/searchComponent";
 import SearchQueryHighlighter from "@/app/utils/SearchQueryHighlighter";
 import ImageZoomModal from "@/app/utils/ImageZoomModal";
 import { FetchMoreContext } from "@/app/context/FetchMoreContext";
+import Image from "next/image";
+
+const imageCache = new Map();
+
+const getSignedUrl = async (key) => {
+    if (imageCache.has(key)) return imageCache.get(key);
+
+    const res = await apiClient.post(
+        process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+        {
+            command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+            key,
+        }
+    );
+
+    imageCache.set(key, res.data);
+    return res.data;
+};
+
 
 const EventList = () => {
     const router = useRouter();
@@ -38,7 +57,7 @@ const EventList = () => {
     const [expiredEvents, setExpiredEvents] = useState([])
     const [searchQuery, setSearchQuery] = useState('')
 
-   const { setIsFetchingMoreContext } = useContext(FetchMoreContext)
+    const { setIsFetchingMoreContext } = useContext(FetchMoreContext)
     //search ends here 🏳️🏳️
     const getExpiredEvents = (events) => {
         const today = Math.floor(new Date().getTime() / 1000) // to unix
@@ -54,37 +73,37 @@ const EventList = () => {
     //pagination 
     const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
     const [isFetchingMore, setIsFetchingMore] = useState(false);
-    
+
 
     const getEventLastDate = (event) => {
-  return new Date(event.end_date || event.start_date).getTime();
-};
+        return new Date(event.end_date || event.start_date).getTime();
+    };
 
-const isExpired = (event) => {
-  const today = Date.now();
-  return getEventLastDate(event) < today;
-};
+    const isExpired = (event) => {
+        const today = Date.now();
+        return getEventLastDate(event) < today;
+    };
 
 
-const sortEvents = (events) => {
-  return [...events].sort((a, b) => {
-    const aExpired = isExpired(a);
-    const bExpired = isExpired(b);
+    const sortEvents = (events) => {
+        return [...events].sort((a, b) => {
+            const aExpired = isExpired(a);
+            const bExpired = isExpired(b);
 
-    // Active events first
-    if (aExpired !== bExpired) {
-      return aExpired ? 1 : -1;
-    }
+            // Active events first
+            if (aExpired !== bExpired) {
+                return aExpired ? 1 : -1;
+            }
 
-    // Both expired → latest expired first
-    if (aExpired && bExpired) {
-      return getEventLastDate(b) - getEventLastDate(a);
-    }
+            // Both expired → latest expired first
+            if (aExpired && bExpired) {
+                return getEventLastDate(b) - getEventLastDate(a);
+            }
 
-    // Both active → upcoming first (optional)
-    return getEventLastDate(a) - getEventLastDate(b);
-  });
-};
+            // Both active → upcoming first (optional)
+            return getEventLastDate(a) - getEventLastDate(b);
+        });
+    };
 
 
 
@@ -100,30 +119,27 @@ const sortEvents = (events) => {
                 limit: 40,
                 lastEvaluatedKey,
             });
-
             if (response.data.status === 'success') {
                 const { response: events } = response.data;
-        setAllevents((prevevents) => {
-  const unique = events.filter(
-    (event) => !prevevents.some((e) => e.event_id === event.event_id)
-  );
-  return [...prevevents, ...unique];
-});
+                setAllevents((prevevents) => {
+                    const unique = events.filter(
+                        (event) => !prevevents.some((e) => e.event_id === event.event_id)
+                    );
+                    return [...prevevents, ...unique];
+                });
 
-setFilteredevents((prevevents) => {
-  const unique = events.filter(
-    (event) => !prevevents.some((e) => e.event_id === event.event_id)
-  );
+                setFilteredevents((prevevents) => {
+                    const unique = events.filter(
+                        (event) => !prevevents.some((e) => e.event_id === event.event_id)
+                    );
 
-  const merged = [...prevevents, ...unique];
-  return sortEvents(merged);
-});
-
-
+                    const merged = [...prevevents, ...unique];
+                    return sortEvents(merged);
+                });
                 await getImageUrls(events)
                 getExpiredEvents(events)
                 setLastEvaluatedKey(response.data.lastEvaluatedKey || null);
-  setIsFetchingMoreContext(!!response.data.lastEvaluatedKey);
+                setIsFetchingMoreContext(!!response.data.lastEvaluatedKey);
             }
         } catch (error) {
             toast.error('Failed to load more events');
@@ -157,7 +173,7 @@ setFilteredevents((prevevents) => {
             }, 100);
         };
 
-        window.addEventListener('scroll', handleScroll);
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, [isFetchingMore, lastEvaluatedKey]);
 
@@ -220,33 +236,27 @@ setFilteredevents((prevevents) => {
 
     const handleEditPress = (post) => {
         router.push(`/admin-dashboard/events/edit/?event_id=${encodeURIComponent(JSON.stringify(post.event_id))}`);
-     
+
     };
 
 
     const getImageUrls = async (events) => {
         let urlsObject = {};
-        await Promise.all(events.map(async (event) => {
 
-            if (event?.fileKey) {
-                try {
-                    const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
-                        command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-                        key: event?.fileKey,
-                    });
-                    const img_url = await res.data;
-
+        await Promise.all(
+            events.map(async (event) => {
+                if (event?.fileKey) {
+                    const img_url = await getSignedUrl(event.fileKey);
                     if (img_url) {
                         urlsObject[event.event_id] = img_url;
-                        eventImageUrls[event.event_id] = img_url;
                     }
-                } catch (error) {
-                    console.error('Error fetching image URL:', error);
                 }
-            }
-        }));
-         seteventImageUrls((prev) => ({ ...prev, ...urlsObject }));
-    }
+            })
+        );
+
+        seteventImageUrls((prev) => ({ ...prev, ...urlsObject }));
+    };
+
 
     const handleSearchResults = async (results) => {
         setLastEvaluatedKey(null);
@@ -265,30 +275,39 @@ setFilteredevents((prevevents) => {
         }
     }, [searchQuery]);
 
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (searchQuery.trim().length === 0) {
+                fetchMoreEvents();
+            }
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
+
+
     // modal thing
     const [isModalOpen, setModalOpen] = useState(false);
     const [modalImage, setModalImage] = useState('');
-  useLayoutEffect(() => {
-    if (isModalOpen) {
-      // Save the current scroll position
-      const scrollY = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
-    } else {
-      // Restore the scroll position
-      const scrollY = document.body.style.top;
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      window.scrollTo(0, parseInt(scrollY || '0') * -1);
-    }
-  }, [isModalOpen]);
+    useEffect(() => {
+        if (isModalOpen) {
+            // Save the current scroll position
+            const scrollY = window.scrollY;
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${scrollY}px`;
+        } else {
+            // Restore the scroll position
+            const scrollY = document.body.style.top;
+            document.body.style.position = '';
+            document.body.style.top = '';
+            window.scrollTo(0, parseInt(scrollY || '0') * -1);
+        }
+    }, [isModalOpen]);
     const openModal = (imageUrl, fileKey) => {
         if (!imageUrl || !fileKey) {
             return
         }
-        setModalImage(imageUrl); // or any image URL you want to preview
+        setModalImage(imageUrl);
         setModalOpen(true);
     };
 
@@ -306,7 +325,7 @@ setFilteredevents((prevevents) => {
     };
 
     return (
-        <div className="w-full mx-auto min-h-screen px-4 py-6 bg-bme_grey">
+        <div className="w-full mx-auto min-h-screen px-4 py-6 bg-[#f5f5f5]">
             <div className="flex justify-center mb-0">
                 <div className="relative flex flex-col md:flex-row justify-between items-center w-full">
 
@@ -340,17 +359,21 @@ setFilteredevents((prevevents) => {
                         {filteredevents.map((event, index) => (
                             <div
                                 key={index}
-                                className={`p-4 flex flex-col justify-between ${expiredEvents.includes(event.event_id) ? 'bg-gray-300 cursor-not-allowed opacity-50' : 'bg-bme_white'} bme-card-border rounded-lg shadow-sm hover:shadow-lg  cursor-pointer transition-transform duration-500 ease-in-out transform hover:scale-[1.015]`}
+                                className={`p-4 flex flex-col justify-between ${expiredEvents.includes(event.event_id) ? 'bg-gray-300 cursor-not-allowed opacity-50' : 'bg-bme_white'} bme-card-border rounded-lg shadow-sm hover:shadow-lg  cursor-pointer transition-transform duration-500 ease-in-out transform md:hover:scale-[1.015]`}
                             >
                                 <div>
+                                    <div className="relative w-full h-48">
+                                        <Image
+                                            src={eventImageUrls[event.event_id] || setDefaultImage(event.fileKey)}
+                                            alt={event.event_title}
+                                            fill
+                                            sizes="(max-width: 768px) 100vw, 25vw"
+                                            className="object-contain"
+                                            loading="lazy"
+                                            onClick={() => openModal(eventImageUrls[event.event_id], event.fileKey)}
+                                        />
+                                    </div>
 
-                                    <img
-                                        src={eventImageUrls[event.event_id] || setDefaultImage(event.fileKey)}
-                                        alt={event.event_title}
-                                        onClick={() => openModal(eventImageUrls[event.event_id], event.fileKey)}
-                                        onContextMenu={(e) => e.preventDefault()}
-                                        className="w-full h-48 object-contain mb-3"
-                                    />
                                     <div className="flex flex-col">
                                         <div className="flex justify-start items-center mb-2 gap-2">
                                             <span className="font-semibold text-h1">

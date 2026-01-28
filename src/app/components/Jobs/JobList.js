@@ -41,6 +41,8 @@ const JobList = () => {
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("jobListScroll", window.scrollY);
     sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
+    sessionStorage.setItem("resultCount", resultCount);
+
 
     if (user_type) {
       if (user_type === "company") router.push(`/company-dashboard/jobs/${post_id}`);
@@ -202,7 +204,14 @@ const JobList = () => {
         setLastEvaluatedKey(nextKey);
         setIsFetchingMoreContext(!!nextKey); // only true if more data exists
 
-        if (reset) setResultCount(response.data.count || fetchedJobs.length);
+        if (reset) {
+  setResultCount(
+    typeof response.data.count === "number"
+      ? response.data.count
+      : fetchedJobs.length
+  );
+}
+
         fetchJobImages(updatedJobs);
       } else if (response.data.status === "error" && reset) {
         setJobs([]);
@@ -218,7 +227,7 @@ const JobList = () => {
   };
 
   const getAlphabetBgColor = (name) => {
-    if (!name || typeof name !== "string") return "#e5e7eb"; // fallback gray
+    if (!name || typeof name !== "string") return "#e5e7eb"; 
     const firstChar = name.charAt(0).toUpperCase();
     return alphabetColors[firstChar] || "#e5e7eb";
   };
@@ -232,7 +241,6 @@ const JobList = () => {
       jobsList.map(async (job) => {
         if (job?.fileKey && !newUrls[job.post_id]) {
           try {
-            console.log("👉 FILE KEY:", job.fileKey);
 
             const res = await apiClient.post(
               process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
@@ -242,14 +250,12 @@ const JobList = () => {
               }
             );
 
-            console.log("👉 SIGNED URL API RESPONSE:", res.data);
 
             const signedUrl =
               typeof res.data === "string"
                 ? res.data
                 : res.data?.url || res.data?.signedUrl;
 
-            console.log("✅ FINAL SIGNED URL:", signedUrl);
 
             if (signedUrl) {
               newUrls[job.post_id] = signedUrl;
@@ -261,7 +267,7 @@ const JobList = () => {
       })
     );
 
-    console.log("🖼️ FINAL jobImageUrls OBJECT:", newUrls);
+    // console.log("🖼️ FINAL jobImageUrls OBJECT:", newUrls);
     setJobImageUrls(newUrls);
   };
 
@@ -295,7 +301,11 @@ const JobList = () => {
       setJobs(jobsData);
       setLastEvaluatedKey(cachedKey || null);
       setJobImageUrls(cachedImages ? JSON.parse(cachedImages) : {});
-      setResultCount(jobsData.length);
+      const cachedCount = sessionStorage.getItem("resultCount");
+      if (cachedCount) {
+        setResultCount(Number(cachedCount));
+      }
+
 
       if (cachedScroll) {
         setTimeout(() => {
@@ -334,9 +344,13 @@ const JobList = () => {
     const handleVisibilityChange = () => {
       // Runs only when tab becomes active again
       if (document.visibilityState === "visible") {
-        sessionStorage.removeItem("jobList"); // clear cached list
-        fetchJobs(true); // fetch fresh jobs from API
+        sessionStorage.clear();
+        setJobs([]);
+        setResultCount(0);
+        setLastEvaluatedKey(null);
+        fetchJobs(true);
       }
+
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -497,12 +511,17 @@ const JobList = () => {
   };
 
   return (
-    <div className="w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+    <div className="w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] mb-20 pb-32 relative">
       {/* Top Search Bar Section */}
       <div className="mb-6">
         <div className="relative w-72 max-w-md mx-auto lg:mx-0">
+          <label htmlFor="job-search" className="sr-only">
+            Search jobs
+          </label>
           <input
             type="text"
+            id="job-search"
+            aria-label="Search jobs"
             placeholder="Search jobs..."
             value={searchQuery}
             onChange={(e) => handleSearchResults(e.target.value)}
@@ -558,7 +577,7 @@ const JobList = () => {
                 key={job.post_id}
                 className="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md  p-2 pt-0 pb-1
                  transition-shadow duration-300 cursor-pointer group hover:scale-[1.016] hover:z-5
-                 flex flex-col justify-between overflow-hidden h-[200px]"
+                 flex flex-col justify-between overflow-hidden h-[202px]"
                 onClick={() => navigateToJobDetails(job.post_id)}
               >
                 <div className=" flex flex-col h-full">
@@ -580,7 +599,7 @@ const JobList = () => {
                         />
                       </div>
                     </div>
-                    <span className="text-gray-500" style={{ fontSize: "0.75rem", marginTop: "4px" }}>
+                    <span className="text-gray-500 mr-5" style={{ fontSize: "0.75rem", marginTop: "4px" }}>
                       {getTimeAgo(job.job_post_created_on)}
                     </span>
                   </div>
@@ -641,19 +660,20 @@ const JobList = () => {
                         <img
                           src={jobImageUrls[job.post_id]}
                           alt={job.company_name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-20 h-20 rounded-lg object-contain border"
                         />
                       ) : (
                         <div
-                          className="w-20 h-20 rounded-lg  border flex items-center justify-center"
-                          style={{
-                            backgroundColor: getAlphabetBgColor(job.company_name),
-                          }}
+                          className="w-20 h-20 rounded-lg border flex items-center justify-center"
+                          style={{ backgroundColor: "#e7f0fa" }}
                         >
-                          <span className="text-white text-3xl font-bold">
+                          <span style={{ color: "#075cab" }} className="text-3xl font-bold">
                             {job.company_name?.charAt(0)?.toUpperCase() || "C"}
                           </span>
                         </div>
+
 
                       )}
                     </div>
@@ -678,9 +698,7 @@ const JobList = () => {
       <button
         type="button"
         disabled={isApplying}
-        className={`px-6 py-1 border border-black text-black font-semibold rounded-lg
-        hover:bg-blue-50 hover:text-blue-700 hover:border-blue-500 transition-colors
-        ${isApplying ? "opacity-50 cursor-not-allowed" : ""}`}
+        className="custom-btn flex-1 mb-1"
         onClick={(e) => {
           e.stopPropagation();
           if (isApplying) return;
@@ -720,6 +738,7 @@ const JobList = () => {
         </button>
 
         <button
+          aria-label="Delete job"
           className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
           title="Delete Job"
           onClick={(e) => {
@@ -748,7 +767,7 @@ const JobList = () => {
             sessionStorage.setItem("jobImageUrls", JSON.stringify(jobImageUrls));
             router.push(`/admin-dashboard/jobs/my-jobs-applied/${job.post_id}`);
           }}
-          className="px-4 py-2 border border-black font-semibold rounded-lg hover:bg-blue-50"
+          className="custom-btn flex-1 mb-1"
         >
           All applications
         </button>
@@ -778,7 +797,7 @@ const JobList = () => {
     {/* VIEW MORE – ALWAYS */}
     <button
       type="button"
-      className="text-blue-600 hover:text-blue-800 font-medium text-md"
+      className="text-blue-600 hover:text-blue-800 font-medium text-md mr-5"
       onClick={(e) => {
         e.stopPropagation();
       }}
@@ -803,6 +822,7 @@ const JobList = () => {
         {showScrollTop && (
           <button
             onClick={handleScrollButton}
+            aria-label="Scroll to top"
             className="fixed z-[100] rounded-full bg-gray-100 shadow-lg hover:scale-105 transition cursor-pointer 
          bottom-16 right-4 md:bottom-6 md:right-4"
             title="Scroll to Top"

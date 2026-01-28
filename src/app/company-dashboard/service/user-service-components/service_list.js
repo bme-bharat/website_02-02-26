@@ -1,4 +1,5 @@
 'use client'
+import dynamic from "next/dynamic";
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import LoaderButton from "@/app/components/LoaderButton";
@@ -15,10 +16,13 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { FaBuilding } from "react-icons/fa";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
+import { IoPaperPlaneSharp } from "react-icons/io5";
+
 
 
 const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear, handleSearchResults }) => {
   const [isOpen, setIsOpen] = useState(false);
+
   const handleCheckboxChange = (category) => {
     const updatedCategories = selectedCategories.includes(category)
       ? selectedCategories.filter((c) => c !== category)
@@ -165,7 +169,9 @@ const PromotionalSlider = () => {
       }
     };
 
-    fetchBanners();
+    const timer = setTimeout(fetchBanners, 300);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const handleImageError = (bannerId) => {
@@ -250,8 +256,8 @@ const PromotionalSlider = () => {
           <div
             key={banner.id}
             className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentSlide
-                ? 'opacity-100 transform translate-x-0'
-                : 'opacity-0 transform translate-x-4'
+              ? 'opacity-100 transform translate-x-0'
+              : 'opacity-0 transform translate-x-4'
               }`}
           >
             {/* Background Image */}
@@ -259,13 +265,14 @@ const PromotionalSlider = () => {
               {banner.mediaType === 'video' ? (
                 <video
                   src={getImageUrl(banner)}
-                  alt={banner.title}
                   className="w-full h-full object-cover"
                   autoPlay
                   loop
                   muted
                   playsInline
                   onError={() => handleImageError(banner.id)}
+                  poster={banner.fallbackImage}
+                  preload="none"
                 />
               ) : (
                 <img
@@ -274,6 +281,9 @@ const PromotionalSlider = () => {
                   className="w-full h-full object-cover"
                   onError={() => handleImageError(banner.id)}
                   onLoad={() => handleImageLoad(banner.id)}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
                 />
               )}
             </div>
@@ -361,14 +371,17 @@ const PromotionalSlider = () => {
 const ServiceList = () => {
   const { user } = useContext(AuthContext);
   const user_type = user?.user_type;
+  const isAdmin = ["BME_ADMIN", "BME_EDITOR", "ADMIN", "admin"].includes(user_type);
   const user_id = user?.company_id || user?.user_id;
+  const isServiceOwner = (serviceCompanyId) =>
+    user_type === "company" && user_id === serviceCompanyId;
   const { setIsFetchingMoreContext } = useContext(FetchMoreContext);
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [contactDetails, setContactDetails] = useState([]);
   const [openDiv, setOpenDiv] = useState(false);
-
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [serviceImageUrls, setServiceImageUrls] = useState({});
   const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -385,30 +398,24 @@ const ServiceList = () => {
   }, [user]);
 
   const navigateToServiceDetails = (service) => {
-
-    const slug = service.title
+  const slug = service.title
     .toLowerCase()
     .trim()
     .replace(/\s+/g, "-");
 
-  sessionStorage.setItem(
-  "selected_service_id",
-  service.service_id
-);
+  let url = "";
 
+  if (user_type === "company") {
+    url = `/company-dashboard/service/${slug}?sid=${service.service_id}`;
+  } else if (user_type === "users") {
+    url = `/user-dashboard/service/${slug}?sid=${service.service_id}`;
+  } else {
+    url = `/admin-dashboard/service/${slug}?sid=${service.service_id}`;
+  }
 
-    sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
-    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-    sessionStorage.setItem("serviceListScroll", window.scrollY);
-    sessionStorage.setItem("serviceImageUrls", JSON.stringify(serviceImageUrls));
-    if (user_type === 'company') {
-      router.push(`/company-dashboard/service/${slug}`);
-    } else if (user_type === 'users') {
-      router.push(`/user-dashboard/service/${slug}`);
-    } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/service/${slug}`);
-    }
-  };
+  // 🔥 EXACT PRODUCT BEHAVIOUR
+  window.open(url, "_blank", "noopener,noreferrer");
+};
 
 
   const getContactDetails = async (company_id) => {
@@ -625,20 +632,20 @@ const ServiceList = () => {
   const [selectedCategories, setSelectedCategories] = useState([]);
 
   const slugify = (text = "") =>
-  text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-");
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-");
 
   const navigateToCompanyDetails = (company) => {
     sessionStorage.setItem(
-    "admin_selected_company",
-    JSON.stringify({
-      company_id: company.company_id,
-      company_name: company.company_name,
-    })
-  );
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: company.company_id,
+        company_name: company.company_name,
+      })
+    );
 
     sessionStorage.setItem("serviceList", JSON.stringify(filteredServices));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
@@ -730,9 +737,9 @@ const ServiceList = () => {
 
 
   return (
-    <div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
+    <div className="w-full min-h-screen bg-[#f5f5f5] relative">
       {/* Banner Section - Full width without max-w-bme */}
-      <div className="w-full bg-bme_grey px-4">
+      <div className="w-full bg-[#f5f5f5] px-4">
         <div>
           <div>
             <PromotionalSlider />
@@ -740,82 +747,111 @@ const ServiceList = () => {
         </div>
       </div>
 
+      {/* TOP FILTER BAR (Sidebar version) */}
+      <div className="flex items-center gap-3 px-5 mt-4">
+
+        {/* CATEGORIES BUTTON */}
+        <button
+          onClick={() => setCategoryModalOpen(true)}
+          className="flex items-center justify-center gap-2 px-4 py-3
+          border border-gray-300 rounded-lg
+          text-md font-medium bg-white hover:bg-gray-50"
+        >
+          Categories
+        </button>
+
+        {/* SEARCH BAR */}
+        <div className="relative w-full sm:w-[360px] md:w-[420px]">
+          <input
+            type="text"
+            placeholder="Search services..."
+            value={searchQuery}
+            onChange={(e) => handleSearchResults(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSearchResults(searchQuery);
+              if (e.key === "Escape") handleSearchResults("");
+            }}
+            className="p-3 pl-10 border border-gray-300 rounded-lg
+            w-full focus:border-gray-400"
+          />
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        </div>
+
+        {/* RESULT COUNT */}
+        {/* {!loading && (
+        <p className="text-text_grey text-sm">
+          {resultCount > 0 ? `${resultCount} services found` : "No services found"}
+        </p>
+      )} */}
+      </div>
+
+      {/* SELECTED CATEGORY CHIPS */}
+      {selectedCategories.length > 0 && (
+        <div className="flex items-center gap-2 px-5 mt-2">
+          {selectedCategories.map((cat) => (
+            <div
+              key={cat}
+              className="flex items-center gap-1 bg-blue-100 text-blue-800
+              px-3 py-1 rounded-full text-sm font-medium"
+            >
+              <span>{cat}</span>
+              <button
+                onClick={() => {
+                  const updated = selectedCategories.filter(c => c !== cat);
+                  setSelectedCategories(updated);
+                  handleSearchResults(searchQuery, updated);
+                }}
+                className="text-blue-600 hover:text-red-500"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+
+
       {/* Content Section - WITH max-w-bme */}
       <div className="w-full mx-auto px-4 py-6">
         <div className="flex flex-col md:flex-row gap-2">
-          {/* Left Sidebar - Sticky on desktop */}
-          <div className="w-full md:w-64 lg:w-80 shrink-0 md:h-[calc(100vh-2rem)]">
-            <div className="sticky top-4 space-y-4">
-              {/* Search */}
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search services..."
-                  value={searchQuery}
-                  onChange={(e) => handleSearchResults(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleSearchResults(searchQuery);
-                    if (e.key === "Escape") handleSearchResults("");
-                  }}
-                  className="p-2 pl-10 border rounded w-full"
-                />
-                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-              </div>
-
-              {/* Result Count */}
-              {user_type !== "BME_ADMIN" && searchQuery && !loading && (
-                <p className="text-text_grey">
-                  {resultCount > 0 ? `${resultCount} services found` : "No services found"}
-                </p>
-              )}
-
-              {/* Show only admin count */}
-              {user_type === "BME_ADMIN" && !loading && (
-                <p className="text-text_grey">
-                  {resultCount > 0 ? `${resultCount} services found` : "No services found"}
-                </p>
-              )}
-
-              {/* Category Filter */}
-              <div className="bg-bme_white p-4 rounded-lg shadow-sm">
-                <CategoryFilter
-                  product_category_data={product_category_data}
-                  selectedCategories={selectedCategories}
-                  setSelectedCategories={(categories) => {
-                    setSelectedCategories(categories);
-                    handleSearchResults(searchQuery, categories);
-                  }}
-                  handleSearchResults={handleSearchResults}
-                  onClear={handleClearCategories}
-                />
-              </div>
-            </div>
-          </div>
-
           {/* Right Content - Services List */}
           <div className="flex-1">
             {loading && <Loader />}
 
             {filteredServices?.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-              >
+              <div className=" grid
+                grid-cols-1        
+                md:grid-cols-2     
+                lg:grid-cols-4
+                xl:grid-cols-4
+                2xl:grid-cols-5   
+                gap-2 sm:gap-3 md:gap-2 
+              ">
                 {filteredServices.map((service) => (
                   <div
                     key={service.service_id}
                     onClick={() => navigateToServiceDetails(service)}
-                    className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col lg:flex-row cursor-pointer
-                     min-h-64 group hover:scale-[1.015] hover:z-5"
+                    className="p-3 bg-bme_white rounded-xl shadow-sm hover:shadow-lg 
+               transition-all duration-300 border border-gray-100 h-[390px]
+               flex flex-col cursor-pointer 
+                w-full mx-auto"
                   >
 
                     {/* LEFT: IMAGE */}
-                    <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
-                      <div className="w-full h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
+                    <div className="w-full h-[55%] mb-2">
+                      <div className="w-full h-full bg-white rounded-lg overflow-hidden 
+                                      flex items-center justify-center">
                         {loading ? (
                           <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
                         ) : serviceImageUrls[service.service_id] ? (
                           <img
                             src={serviceImageUrls[service.service_id]}
                             alt={service.title}
+                            loading="lazy"
+                            decoding="async"
+                            width="320"
+                            height="192"
                             className="w-full h-full object-contain"
                           />
                         ) : (
@@ -825,134 +861,146 @@ const ServiceList = () => {
                     </div>
 
                     {/* RIGHT: DETAILS */}
-                    <div className="w-full lg:w-3/4 flex flex-col h-full">
 
-                      {/* TOP SECTION */}
+                    <div className="flex flex-col h-[45%]">
+
+                      {/* Title */}
+                      <h4 className="text-[13px] font-semibold text-gray-800 mb-1
+                        line-clamp-2 leading-[18px] min-h-[36px]">
+                        <SearchQueryHighlighter text={service.title} query={searchQuery} className="text-[13px]"
+                          nonHighlightClass="text-[13px]" />
+                      </h4>
+
+                      {/* PRICE OR CONTACT SUPPLIER */}
+                      <div className="flex items-center mb-2 h-6">
+                        {service?.price && service.price.trim() !== "" ? (
+                          <span className="flex items-center text-blue-600 text-lg font-semibold">
+                            <FaRupeeSign className="mr-1" /> {service.price}
+                          </span>
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              getContactDetails(service.company_id);
+                            }}
+                            className={`
+                              flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-md transition
+                              ${isServiceOwner(service.company_id)
+                                ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                                : "bg-[#075cab] text-white hover:bg-[#064a8c]"
+                              }
+                            `}
+                          >
+                            <IoPaperPlaneSharp className="text-sm fill-white" />
+                            Contact Supplier
+                          </button>
+                        )}
+                      </div>
                       <div>
-                        {/* Title */}
-                        <h4 className="text-lg font-bold text-gray-800">
-                          <SearchQueryHighlighter text={service.title} query={searchQuery} />
-                        </h4>
-
-                        {/* Category */}
-                        <p className="text-text_grey text-sm mb-1">
-                          ({service.category?.slice(0, 25) || "N/A"}
-                          {service.category?.length > 25 && ".."})
-                        </p>
-
                         {/* Description */}
-                        <p className="text-text_grey text-sm mb-1">
+                        <p className="text-text_grey h-11 text-sm mb-1 line-clamp-2">
                           <SearchQueryHighlighter
                             text={service.description}
                             query={searchQuery}
-                            maxLength={70}
-                            className="text-md"
-                            nonHighlightClass="text-md"
+                            className="text-[11px] font-normal"
+                            nonHighlightClass="text-[11px] font-normal"
                           />
                         </p>
+                      </div>
 
-                        {/* Company name */}
+                      {/* Company name */}
+                      <div className="flex flex-col gap-1 mt-auto">
+                        <hr />
                         <div
-                          className="flex items-center gap-1 cursor-pointer"
+                          className="flex items-center gap-1"
                           onClick={(e) => {
                             e.stopPropagation();
                             navigateToCompanyDetails(service);
                           }}
                         >
-                          <FaBuilding className="text-sm" />
                           <SearchQueryHighlighter
-                            text={service.company_name}
+                            // maxLength={35}
+                            text={service?.company_name}
                             query={searchQuery}
-                            className="text-sm text-gray-800 font-semibold"
-                            nonHighlightClass="text-sm text-gray-800 font-semibold"
+                            className="text-[11px] font-semibold text-gray-800 hover:text-[#075cab] line-clamp-1"
+                            nonHighlightClass="text-[11px] hover:text-[#075cab] line-clamp-1"
                           />
                         </div>
-                      </div>
-
-                      {/* BOTTOM SECTION — ALWAYS STAYS AT BOTTOM */}
-                      <div className="mt-auto">
-
-                        {/* PRICE OR CONTACT SUPPLIER */}
-                        <div className="flex items-center mb-2 h-6">
-                          {service?.price && service.price.trim() !== "" ? (
-                            <span className="flex items-center text-blue-600 text-lg font-semibold">
-                              <FaRupeeSign className="mr-1" /> {service.price}
-                            </span>
-                          ) : (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                getContactDetails(service.company_id);
-                              }}
-                              className="flex items-center gap-1 text-blue-600 hover:underline"
-                            >
-                              <MdContactPhone className="w-4 h-4" /> Contact supplier
-                            </button>
-                          )}
-                        </div>
-
-                        {/* CONTACT + VIEW MORE BUTTONS */}
-                        <div className="flex items-center justify-between gap-3 pt-3">
-
-                          {/* For non-admin users */}
-                          {!(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
-                            <button
-                              className="custom-btn py-1 px-3 text-sm w-24"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                getContactDetails(service.company_id);
-                              }}
-                            >
-                              Contact
-                            </button>
-                          )}
-
-                          {/* VIEW MORE */}
+                        {!isAdmin && !isServiceOwner(service.company_id) && (
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigateToServiceDetails(service);
+                              navigateToProductDetails(service);
                             }}
-                            className="text-blue-600 text-sm"
+                            className="text-blue-600 text-[11px] text-right -mb-3"
                           >
                             View More...
                           </button>
-                        </div>
-
-                        {/* Admin Buttons */}
-                        {(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
-                          <div className="flex space-x-3 mt-4 pt-3">
+                        )}
+                        {(isAdmin || isServiceOwner(service.company_id)) && (
+                          <div className="flex gap-2">
                             <button
-                              className="custom-btn"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleEditPress(service.service_id);
                               }}
+                              className="flex items-center gap-1 px-2 py-1 text-xs 
+                                                      border border-blue-500 rounded hover:bg-blue-50"
                             >
-                              <FaEdit />
+                              <FaEdit /> Edit
                             </button>
 
                             <button
-                              className="custom-btn"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleDelete(service);
+                                handleDelete(product);
                               }}
+                              className="flex items-center gap-1 px-2 py-1 text-xs 
+                                             border border-red-500 rounded hover:bg-red-50"
                             >
-                              <MdDelete />
+                              <MdDelete /> Delete
                             </button>
                           </div>
                         )}
                       </div>
+                    </div>
 
+                    {/* BOTTOM SECTION — ALWAYS STAYS AT BOTTOM */}
+                    <div className="mt-auto">
+
+                      {/* Admin Buttons */}
+                      {/* {(user.user_type === "BME_ADMIN" || service.company_id === user_id) && (
+                        <div className="flex space-x-3 mt-4 pt-3">
+                          <button
+                            className="custom-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditPress(service.service_id);
+                            }}
+                          >
+                            <FaEdit />
+                          </button>
+
+                          <button
+                            className="custom-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDelete(service);
+                            }}
+                          >
+                            <MdDelete />
+                          </button>
+                        </div>
+                      )} */}
                     </div>
 
                   </div>
+
                 ))}
               </div>
 
             ) : (
-              !loading && !searchQuery && <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-100">
+              !loading && !searchQuery && <div className="bg-white  min-h-[calc(100vh-64px)] rounded-xl p-8 text-center shadow-sm border border-gray-100">
                 <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
                   <FaSearch className="text-xl" />
                 </div>
@@ -962,6 +1010,65 @@ const ServiceList = () => {
             )}
           </div>
         </div>
+
+        {categoryModalOpen && (
+          <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
+
+            <div className="bg-white text-gray-800 w-full max-w-md rounded-xl shadow-lg p-4">
+
+              {/* MODAL HEADER */}
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-lg font-semibold">All Services Categories</h3>
+
+                {/* CLOSE ONLY */}
+                <button
+                  onClick={() => setCategoryModalOpen(false)}
+                  className="text-gray-500 hover:text-black"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* CATEGORY LIST */}
+              <div className="max-h-[60vh] overflow-y-auto space-y-2">
+
+                {product_category_data.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategories([cat]);
+                      handleSearchResults(searchQuery, [cat]);
+                      setCategoryModalOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-md
+              bg-white hover:bg-gray-100"
+                  >
+                    <span className="text-gray-800 text-sm block">
+                      {cat}
+                    </span>
+                  </button>
+                ))}
+
+              </div>
+
+              {/* CLEAR FILTER */}
+              <button
+                onClick={() => {
+                  setSelectedCategories([]);
+                  handleSearchResults(searchQuery, []);
+                  setCategoryModalOpen(false);
+                }}
+                className="mt-4 text-sm text-blue-600 hover:underline"
+              >
+                Clear filters
+              </button>
+
+            </div>
+          </div>
+        )}
+
+
 
         {/* Floating scroll-to-top button */}
         {showScrollTop && (

@@ -1,17 +1,24 @@
 'use client'
-
+import dynamic from "next/dynamic";
 import { CustomToastContainer } from '@/app/components/CustomToastContainer';
-import Loader from '@/app/components/Loader';
-import UserForums from '@/app/components/Profile/UserForums';
-import UserResources from '@/app/components/Profile/UserResources';
 import UserProfileImage from '@/app/components/UI/UserProfileImage';
 import { AuthContext } from '@/app/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import React, { useContext, useEffect, useLayoutEffect, useState } from 'react';
-import { GrPowerReset } from 'react-icons/gr';
+ const UserForums = dynamic(
+  () => import('@/app/components/Profile/UserForums'),
+  { ssr: false }
+);
+
+const UserResources = dynamic(
+  () => import('@/app/components/Profile/UserResources'),
+  { ssr: false }
+);
+
 
 const AdminUserDetails = ({ profile, imgurl }) => {
   const { user } = useContext(AuthContext);
+ 
 
   const router = useRouter();
   useEffect(() => {
@@ -62,10 +69,9 @@ const AdminUserDetails = ({ profile, imgurl }) => {
   }, [imgurl])
 
   useEffect(() => {
-    setTimeout(() => {
-      setLoading(false)
-    }, 1000);
-  }, [profile])
+  setLoading(false);
+}, [profile]);
+
 
   const handleResume = async (resumeKey) => {
     try {
@@ -165,7 +171,7 @@ const AdminUserDetails = ({ profile, imgurl }) => {
   }
 
   return (
-   <div className='bg-gradient-to-br from-gray-50 to-blue-50/30 dark:from-gray-900 dark:to-blue-900/20 transition-colors duration-300'>
+   <div className='bg-[#f5f5f5] transition-colors duration-300'>
   <div className="w-full">
     
     <div className="bg-white dark:bg-gray-800
@@ -330,21 +336,25 @@ const AdminUserDetails = ({ profile, imgurl }) => {
       <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 p-4">
         <div className="relative bg-white dark:bg-gray-800 rounded-3xl max-w-6xl w-full max-h-[95vh] overflow-hidden shadow-2xl transition-colors duration-300">
           <div className="relative">
-            <img
-              src={modalImage || setDefaultImage(user_type, gender, user.fileKey)}
-              alt="Enlarged view"
-              onContextMenu={(e) => e.preventDefault()}
-              onDragStart={(e) => e.preventDefault()}
-              style={{
-                transform: `scale(${zoomLevel})`,
-                transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                width: '100%',
-                height: '75vh',
-                objectFit: 'contain',
-              }}
-              className="cursor-grab active:cursor-grabbing select-none"
-              onMouseDown={handleMouseDown}
-            />
+            <div className="h-[75vh] flex items-center justify-center overflow-hidden">
+  <img
+    src={modalImage || setDefaultImage(user_type, gender, user.fileKey)}
+    fetchPriority="high"
+    alt="Profile image preview"
+    width={1200}
+    height={800}
+    loading="eager"
+    decoding="async"
+    onContextMenu={(e) => e.preventDefault()}
+    onDragStart={(e) => e.preventDefault()}
+    onMouseDown={handleMouseDown}
+    className="cursor-grab active:cursor-grabbing select-none object-contain transition-transform duration-300"
+    style={{
+      transform: `scale(${zoomLevel})`,
+    }}
+  />
+</div>
+
             
             {/* Enhanced Close Button */}
             <button

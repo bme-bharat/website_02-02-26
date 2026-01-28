@@ -220,7 +220,7 @@ const CompanySubscription = () => {
   }
 
   return (
-<div className="min-h-screen w-full bg-bme_grey flex justify-center items-start px-4 sm:px-6 md:px-0">
+<div className="min-h-screen w-full bg-[#f5f5f5] flex justify-center items-start px-4 sm:px-6 md:px-0">
       {/* Special Offer Modal */}
       {showRecommendedModal && (
         <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">

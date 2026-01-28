@@ -32,9 +32,6 @@ const JobSeekersList = () => {
   const [resultCount, setResultCount] = useState(0);
   const isMounted = useRef(false);
 
-  // ------------------------
-  // Fetch candidates
-  // ------------------------
   const fetchCandidates = async (reset = false, query = "") => {
     if (!reset && !lastEvaluatedKey) return [];
 
@@ -71,15 +68,17 @@ const JobSeekersList = () => {
       if (response?.data?.status === "success") {
         const newCandidates = response.data.response || [];
         const nextKey = response.data.lastEvaluatedKey || null;
-
-
-
         const updatedCandidates = reset ? newCandidates : [...candidates, ...newCandidates];
 
         setCandidates(updatedCandidates);
         setLastEvaluatedKey(nextKey);
         setIsFetchingMoreContext(!!nextKey);
-        if (reset) setResultCount(response.data.count || newCandidates.length);
+        if (reset) {
+          const totalCount = response.data.count || newCandidates.length;
+          setResultCount(totalCount);
+          sessionStorage.setItem("candidateTotalCount", totalCount);
+        }
+
 
         fetchImages(newCandidates);
 
@@ -123,7 +122,10 @@ const JobSeekersList = () => {
 
 
     sessionStorage.setItem("candidateList", JSON.stringify(candidates));
-    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+    sessionStorage.setItem(
+        "lastEvaluatedKey",
+        JSON.stringify(lastEvaluatedKey)
+      );
     sessionStorage.setItem("candidateListScroll", window.scrollY);
     sessionStorage.setItem("candidateImageUrls", JSON.stringify(imageUrls));
     const user_id = candidate.user_id
@@ -171,9 +173,6 @@ const JobSeekersList = () => {
     setImageUrls((prev) => ({ ...prev, ...urlsObject }));
   };
 
-  // ------------------------
-  // Get contact details
-  // ------------------------
   const getContactDetails = async (candidateId) => {
     try {
       const res = await apiClient.post("/getContactDetails", {
@@ -193,20 +192,16 @@ const JobSeekersList = () => {
     }
   };
 
-  // ------------------------
-  // Handle search
-  // ------------------------
   const handleSearchResults = async (query) => {
     setSearchQuery(query);
     setCandidates([]);
     setLastEvaluatedKey(null);
     setResultCount(0);
+    sessionStorage.removeItem("lastEvaluatedKey");
     fetchCandidates(true, query);
   };
 
-  // ------------------------
-  // Infinite scroll
-  // ------------------------
+
   useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 200);
@@ -223,9 +218,6 @@ const JobSeekersList = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isFetchingMore, lastEvaluatedKey, searchQuery]);
 
-  // ------------------------
-  // Session storage restore & fetch on mount
-  // ------------------------
   useEffect(() => {
     if (searchParams.get("reset") === "true") {
       sessionStorage.clear();
@@ -234,6 +226,12 @@ const JobSeekersList = () => {
       window.history.replaceState(null, "", window.location.pathname);
       return;
     }
+
+    const cachedCount = sessionStorage.getItem("candidateTotalCount");
+    if (cachedCount) {
+      setResultCount(Number(cachedCount));
+    }
+
 
     const cached = sessionStorage.getItem("candidateList");
     const cachedKey = sessionStorage.getItem("lastEvaluatedKey");
@@ -244,25 +242,26 @@ const JobSeekersList = () => {
       const savedCandidates = JSON.parse(cached);
       console.log("[Session] Restoring candidates:", savedCandidates.length);
       setCandidates(savedCandidates);
-      setLastEvaluatedKey(cachedKey || null);
+      setLastEvaluatedKey(cachedKey ? JSON.parse(cachedKey) : null);
       setImageUrls(cachedImages ? JSON.parse(cachedImages) : {});
-      setResultCount(savedCandidates.length);
       if (cachedScroll) window.scrollTo({ top: parseInt(cachedScroll), behavior: "smooth" });
       fetchImages(savedCandidates);
-    } else {
+    } else if (!cached) {
       fetchCandidates(true);
     }
+
 
     isMounted.current = true;
   }, [user_type, user_id, searchParams]);
 
-  // ------------------------
-  // Save to session storage before unload
-  // ------------------------
   useEffect(() => {
     const handleBeforeUnload = () => {
       sessionStorage.setItem("candidateList", JSON.stringify(candidates));
-      sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
+      sessionStorage.setItem(
+        "lastEvaluatedKey",
+        JSON.stringify(lastEvaluatedKey)
+      );
+
       sessionStorage.setItem("candidateListScroll", window.scrollY);
       sessionStorage.setItem("candidateImageUrls", JSON.stringify(imageUrls));
     };
@@ -270,9 +269,6 @@ const JobSeekersList = () => {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [candidates, lastEvaluatedKey, imageUrls]);
 
-  // ------------------------
-  // Scroll button
-  // ------------------------
   const handleScrollButton = () => {
     if (showScrollTop) {
       sessionStorage.clear();
@@ -290,7 +286,7 @@ const JobSeekersList = () => {
 
 
   return (
-    <div className=" w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+    <div className=" w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] mb-20 pb-32 relative">
       {/* Search */}
       <div className="relative mb-4 w-full md:w-80">
         <input
@@ -344,13 +340,13 @@ const JobSeekersList = () => {
               >
                 <div className="flex justify-center mb-4">
                   <UserProfileImage
-  name={(candidate.first_name || "") + " " + (candidate.last_name || "")}
+                  name={(candidate.first_name || "") + " " + (candidate.last_name || "")}
 
-  imageUrl={imageUrls[candidate.user_id || candidate.profile_created_on]}
-  fileKey={candidate.fileKey}
-  size={150}
-  fontSize={50}
-/>
+                  imageUrl={imageUrls[candidate.user_id || candidate.profile_created_on]}
+                  fileKey={candidate.fileKey}
+                  size={150}
+                  fontSize={50}
+                />
 
                 </div>
 

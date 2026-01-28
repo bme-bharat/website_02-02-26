@@ -31,11 +31,50 @@ const CompanyDashboardHelper = () => {
   const [formattedDate, setFormattedDate] = useState('');
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
-  useEffect(() => {
 
-    const checkUserSession = async () => {
-      const session_id = localStorage.getItem("session_id")
+  useEffect(() => {
+    if (sessionExpired) {
+      const timer = setTimeout(() => {
+        logout(); // Auto logout after 5 seconds
+      }, 5000);
+
+      return () => clearTimeout(timer); // cleanup
+    }
+  }, [sessionExpired, logout]);
+
+
+
+    const getUserDetails = async () => {
       try {
+        const response = await apiClient.post("/getCompanyDetails", {
+          command: "getCompanyDetails",
+          company_id: user?.company_id,
+        });
+
+        if (response.data.status !== "success") {
+          console.log("status",response.data)
+          console.log("data",response.data.status)
+          logout()
+          setAccountDeleted(true)
+        }
+
+        const subscriptionExpiresOn = response.data.status_message?.subscription_expires_on;
+        setFormattedDate(subscriptionExpiresOn);
+        const currentTime = Math.floor(Date.now() / 1000);
+
+
+        if (subscriptionExpiresOn && subscriptionExpiresOn < currentTime) {
+          setSubscriptionExpired(true);
+        }
+      } catch (error) {
+        console.error('Error fetching user details from API:', error);
+
+      }
+    };
+    const checkUserSession = async () => {
+      const session_id =  localStorage.getItem("session_id")
+      try {
+        
         const response = await apiClient.post("/checkUserSession", {
           command: "checkUserSession",
           session_id: session_id
@@ -51,13 +90,19 @@ const CompanyDashboardHelper = () => {
       }
     }
 
-    checkUserSession()
-    const intervalId = setInterval(() => {
-      checkUserSession();
-    }, 5000);
+const timerRef = React.useRef(null);
 
-    return () => clearInterval(intervalId);
-  }, [])
+  useEffect(() => {
+    timerRef.current = setInterval(() => {  
+      getUserDetails();
+      checkUserSession();
+    }, 5000); 
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }}
+  }, []);
+
 
 
   const handleSubscribe = () => {
@@ -69,6 +114,10 @@ const CompanyDashboardHelper = () => {
   const handleLogout = () => {
     logout()
   };
+
+  if (isLoggingOut) {
+    return <LogoutLoader />
+  }
 
 
   return (

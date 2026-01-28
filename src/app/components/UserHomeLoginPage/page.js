@@ -1,37 +1,13 @@
 import dynamic from 'next/dynamic';
-import Client_UserHomeLoginPage from "./Client_UserHomeLoginPage";
 
 import NavbarHome from '../Navbars/NavbarHome';
 import FooterAdmin from '../Footers/FooterHome';
 import { AccordianFAQ } from '../FAQ/AccordianFAQ';
 import BannerDummy from '../Banners/BannerDummy';
 import BannerDummy02 from '../Banners/BannerDummy02';
+import UserHomeClient from '../UserHomeClient';
 
-// Dynamically import components with loading states
-const Client_UserHomeProductsSection = dynamic(
-  () => import("./Client_UserHomeProductsSection"),
-  { loading: () => <p>Loading Products Section...</p> }
-);
 
-const Client_UserHomeCompaniesSection = dynamic(
-  () => import("./Client_UserHomeCompaniesSection"),
-  { loading: () => <p>Loading Companies Section...</p> }
-);
-
-const Client_UserHomeForumSection = dynamic(
-  () => import("./Client_UserHomeForumSection"),
-  { loading: () => <p>Loading Forum Section...</p> }
-);
-
-const Client_UserHomeJobSection = dynamic(
-  () => import("./Client_UserHomeJobSection"),
-  { loading: () => <p>Loading Job Section...</p> }
-);
-
-const Client_UserHomeServicesSection = dynamic(
-  () => import("./Client_UserHomeServicesSection"),
-  { loading: () => <p>Loading Services Section...</p> }
-);
 
 // Main component
 const UserHome = async () => {
@@ -40,20 +16,10 @@ const UserHome = async () => {
       <NavbarHome />
  <BannerDummy />
 
-      <Client_UserHomeLoginPage />
-      {/* <hr style={{ border: '1px solid #ccc', height: '1px' }} /> */}
+  <UserHomeClient />
 
-      <Client_UserHomeProductsSection />
- 
-
-      <Client_UserHomeCompaniesSection />
-
-      <Client_UserHomeForumSection />
 
   <BannerDummy02 />
-      <Client_UserHomeJobSection />
-
-      <Client_UserHomeServicesSection />
       <AccordianFAQ />
 
       <FooterAdmin />

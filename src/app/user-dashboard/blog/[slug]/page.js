@@ -287,8 +287,6 @@ export default function BlogPage({ params }) {
                         </div>
                     </section>
                 )}
-
-
             </div>
         </>
     );

@@ -122,8 +122,12 @@ function Client_UserHomeForumSection() {
             </p>
 
             <p className="text-md text-text_grey line-clamp-3 min-h-[60px]">
-              {item.forum_body?.replace(/<[^>]+>/g, "") || ""}
+              {item.forum_body
+                ?.replace(/<[^>]+>/g, "")   // remove tags
+                .replace(/&nbsp;/g, " ")   // 🔥 fix this
+                .trim() || ""}
             </p>
+
           </div>
 
           {/* RIGHT MEDIA */}

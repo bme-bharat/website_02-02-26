@@ -1,23 +1,20 @@
 'use client';
-import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
 import apiClient from "@/app/utils/apiClient";
-import { FaEdit, FaFilePdf, FaRupeeSign, FaShareSquare, FaShoppingCart } from "react-icons/fa";
+import { FaFilePdf, FaRupeeSign, FaShareSquare } from "react-icons/fa";
 import { TiInfo } from "react-icons/ti";
 import { ImCross } from "react-icons/im";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination } from "swiper/modules";
+import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
-import { MdContactPhone, MdDelete } from "react-icons/md";
-import LoaderButton from "@/app/components/LoaderButton";
-import Disclaimer from "@/app/components/Desclimer/Desclimer";
-import ImagePreviewModal from "@/app/utils/ImagePreviewModal";  
+import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
 
 const ProductDetailsDup = () => {
   const router = useRouter();
@@ -49,10 +46,10 @@ const ProductDetailsDup = () => {
   const urlPattern = /https?:\/\/[^\s]+/;
 
   useEffect(() => {
-  if (!product_id) return;
+    if (!product_id) return;
 
-  fetchproduct(product_id);
-}, [product_id]);
+    fetchproduct(product_id);
+  }, [product_id]);
 
   const fetchproduct = async (product_id) => {
     setLoading(true);
@@ -128,7 +125,8 @@ const ProductDetailsDup = () => {
 
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/product/${item?.company_id}/${item?.product_id}`;
+    const postUrl = `${window.location.origin}/publicPages/product/${item?.product_id}/${product?.title}`;
+
 
     return (
       <div className="flex space-x-2 items-center justify-center">
@@ -142,12 +140,12 @@ const ProductDetailsDup = () => {
           }}
           className="text-text_grey cursor-pointer w-5 h-5"
         />
-            <LinkedinShareButton url={postUrl} title={item?.title}>
+        <LinkedinShareButton url={postUrl} title={item?.title}>
           <LinkedinIcon size={22} round />
         </LinkedinShareButton>
 
 
-      <FacebookShareButton url={postUrl} quote={item?.title}>
+        <FacebookShareButton url={postUrl} quote={item?.title}>
           <FacebookIcon size={22} round />
         </FacebookShareButton>
 
@@ -157,7 +155,7 @@ const ProductDetailsDup = () => {
         <TwitterShareButton url={postUrl} title={item?.title}>
           <TwitterIcon size={22} round />
         </TwitterShareButton>
-    
+
 
       </div>
     );
@@ -184,7 +182,7 @@ const ProductDetailsDup = () => {
       window.scrollTo(0, parseInt(scrollY || '0') * -1);
     }
   }, [isModalOpen]);
-      const openModal = (imageUrl) => {
+  const openModal = (imageUrl) => {
     setModalImage(imageUrl); // or any image URL you want to preview
     setModalOpen(true);
   };
@@ -192,14 +190,6 @@ const ProductDetailsDup = () => {
   const closeModal = () => {
     setModalOpen(false);
     setModalImage('');
-  };
-
-
-  const setDefaultImage = (fileKey) => {
-    if (fileKey) {
-      return "/assets/images/bg-white.jpeg";
-    }
-    return '/assets/images/product-defaultImage.webp'
   };
 
   if (loading) return <Loader />;
@@ -274,7 +264,7 @@ const ProductDetailsDup = () => {
                           e.target.style.display = "none";
                         }} />
                       ) : (
-                        <img src={media} alt={`Media ${index}`} onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(selectedMedia )} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.jpg'}
+                        <img src={media} alt={`Media ${index}`} onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.jpg'}
                         />
                       )}
                   </SwiperSlide>
@@ -317,28 +307,28 @@ const ProductDetailsDup = () => {
               <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
             </div>
             <div className="relative group">
-                  {/* Default Share Icon */}
-                  <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                    <svg
-                      className="w-5 h-5 text-gray-600 dark:text-gray-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                      />
-                    </svg>
-                  </button>
+              {/* Default Share Icon */}
+              <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <svg
+                  className="w-5 h-5 text-gray-600 dark:text-gray-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                  />
+                </svg>
+              </button>
 
-                  {/* Hidden SharePost Component that appears on hover */}
-                  <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-                    <SharePost item={product} />
-                  </div>
-                </div>
+              {/* Hidden SharePost Component that appears on hover */}
+              <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                <SharePost item={product} />
+              </div>
+            </div>
           </div>
 
           <h1 className="text-h1 font-bold mb-2">{product?.title} <span className=" ">({product.category})</span></h1>
@@ -387,13 +377,6 @@ const ProductDetailsDup = () => {
               </span>
             )}
 
-            {/* Read less functionality */}
-            {/* {isExpanded && (
-              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
-                {" "}
-                .. Read less
-              </span>
-            )} */}
           </p>
           {product?.status === "Available" ? (
             <div className="flex gap-2 items-end">
@@ -402,14 +385,6 @@ const ProductDetailsDup = () => {
                   <FaRupeeSign /> {product.price}
                 </span>
               )}
-              {/* 
-              {product?.price && (
-                <span className="text-sm text-text_grey line-through flex items-center justify-center">
-                  <FaRupeeSign className="w-3 h-3 text-text_grey" /> {product.price}
-                </span>
-              )}
-
-              {product?.offer && <p className="text-sm">({product.offer}% off)</p>} */}
             </div>
           ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
             <p className="text-red-500 font-semibold text-2xl">{product.status}</p>
@@ -417,57 +392,57 @@ const ProductDetailsDup = () => {
 
           {/* Specifications */}
           <div className="my-4">
-  <h3 className="font-semibold mb-2">Specifications:</h3>
+            <h3 className="font-semibold mb-2">Specifications:</h3>
 
-  {/* Wrapper */}
-  <div className="relative overflow-hidden rounded-lg border border-gray-300 max-h-[260px]">
+            {/* Wrapper */}
+            <div className="relative overflow-hidden rounded-lg border border-gray-300 max-h-[260px]">
 
-    {/* TABLE */}
-    <table className="w-full text-left border-collapse">
-      <tbody>
-        {Object.entries(product.specifications || {})
-          .sort(([a], [b]) => {
-            const preferredOrder = [
-              "brand", "model_name", "application", "operation_mode", "types",
-              "weight", "dimensions", "power_supply", "certifications",
-              "warranty", "country_of_origin", "package_contents",
-              "regulatory_and_compliance", "after_sales_service"
-            ];
-            return preferredOrder.indexOf(a) - preferredOrder.indexOf(b);
-          })
-          .filter(([_, value]) => value)
-          .map(([key, value], index) => (
-            <tr
-              key={key + value}
-              className={index % 2 === 0 ? "bg-bme_white" : "bg-bme_grey"}
-            >
-              <td className="px-4 py-2 font-medium border border-gray-300 w-[200px] capitalize">
-                {key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
-              </td>
-              <td className="px-4 py-2 border border-gray-300">
-                {value}
-              </td>
-            </tr>
-          ))}
-      </tbody>
-    </table>
+              {/* TABLE */}
+              <table className="w-full text-left border-collapse">
+                <tbody>
+                  {Object.entries(product.specifications || {})
+                    .sort(([a], [b]) => {
+                      const preferredOrder = [
+                        "brand", "model_name", "application", "operation_mode", "types",
+                        "weight", "dimensions", "power_supply", "certifications",
+                        "warranty", "country_of_origin", "package_contents",
+                        "regulatory_and_compliance", "after_sales_service"
+                      ];
+                      return preferredOrder.indexOf(a) - preferredOrder.indexOf(b);
+                    })
+                    .filter(([_, value]) => value)
+                    .map(([key, value], index) => (
+                      <tr
+                        key={key + value}
+                        className={index % 2 === 0 ? "bg-bme_white" : "bg-bme_grey"}
+                      >
+                        <td className="px-4 py-2 font-medium border border-gray-300 w-[200px] capitalize">
+                          {key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}
+                        </td>
+                        <td className="px-4 py-2 border border-gray-300">
+                          {value}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
 
-    {/* GRADIENT OVERLAY */}
-    <div
-        className="absolute bottom-0 left-0 w-full h-40 
+              {/* GRADIENT OVERLAY */}
+              <div
+                className="absolute bottom-0 left-0 w-full h-40 
                     bg-gradient-to-t from-white via-white/90 to-transparent 
                     flex items-end justify-center pb-2"
-        >
-        <span
-            onClick={() => router.push("/login")}
-            className="text-md font-medium text-bme_blue cursor-pointer pointer-events-auto"
-        >
-            View more
-        </span>
-        </div>
+              >
+                <span
+                  onClick={() => router.push("/login")}
+                  className="text-md font-medium text-bme_blue cursor-pointer pointer-events-auto"
+                >
+                  View more
+                </span>
+              </div>
 
-  </div>
-</div>
+            </div>
+          </div>
 
 
 
@@ -490,7 +465,7 @@ const ProductDetailsDup = () => {
 
             ))}
 
-            
+
           </div>
 
         </div>
@@ -508,7 +483,7 @@ const ProductDetailsDup = () => {
         </>
       )}
 
-      {openDiv &&   contactDetails.target_user_id && (
+      {openDiv && contactDetails.target_user_id && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
           <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">
 
@@ -522,9 +497,7 @@ const ProductDetailsDup = () => {
 
               <div className="p-3  border rounded-lg mt-3 ">
                 <div className="">
-                  <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
-                    // navigateToCompanyDetails(contactDetails.company_id)
-                  }}>
+                  <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => router.push("/login")}>
                     <span className="font-bold text-lg">{contactDetails.target_user_name?.slice(0, 25) || "N/A"} {contactDetails.company_name?.length > 25 && ".."}</span>
                     <span className="text-sm text-text_grey -mt-1">{contactDetails?.target_user_category}</span>
                   </div>
@@ -558,7 +531,7 @@ const ProductDetailsDup = () => {
 
 
       <CustomToastContainer />
-           
+
     </div>
   );
 };

@@ -11,7 +11,7 @@ const About = () => {
 
   return (
     <>
-        <div className=" w-full min-h-screen mx-auto px-0 py-5 bg-bme_grey mb-20 pb-32">
+        <div className=" w-full min-h-screen mx-auto px-0 py-5 bg-[#f5f5f5]">
         {/* Main Container with full width */}
         <div className="bg-bme_white shadow-lg rounded-lg dark:rounded-none dark:shadow-none w-full px-8 lg:px-12 py-10">
           <div className="text-start pl-4">
@@ -150,7 +150,7 @@ const About = () => {
                 solutions, our directory is your one-stop resource for finding
                 trusted partners.
               </p>
-              <ul className="list-disc pl-5 text-text_grey">
+              <ul className=" pl-0 text-text_grey">
                 <li className="mb-2">
                   <strong>Browse Vendors:</strong> We've carefully selected a
                   diverse array of companies, from established industry leaders to
@@ -195,7 +195,7 @@ const About = () => {
                 research positions and project management roles to quality
                 assurance and regulatory affairs in biomedical engineering.
               </p>
-              <ul className="list-disc pl-5 text-text_grey mb-4">
+              <ul className=" pl-0 text-text_grey mb-4">
                 <li className="mb-2">
                   <strong>Search and Discover:</strong> Explore a vast database of
                   job listings, ranging from research positions and project
@@ -247,7 +247,7 @@ const About = () => {
                 biomedical engineering, this forum is the perfect place to ask
                 questions, share insights, and collaborate on innovative ideas.
               </p>
-              <ul className="list-disc pl-5 text-text_grey mb-4">
+              <ul className=" pl-0 text-text_grey mb-4">
                 <li className="mb-2">
                   <strong>Ask and Answer:</strong> Post your questions and receive
                   answers from a global community of professionals, researchers,

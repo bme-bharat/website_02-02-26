@@ -36,7 +36,7 @@ const UsersList = ({
 
   // Initialize with live data from server
   const [candidates, setCandidates] = useState(initialUsers);
-  const [imageUrls, setImageUrls] = useState(initialImageUrls);
+  const [imageUrls, setImageUrls] = useState({});
   const [lastEvaluatedKey, setLastEvaluatedKey] = useState(initiallastEvaluatedKey);
   const [resultCount, setResultCount] = useState(usersCount); // Live count from AWS
   const [loading, setLoading] = useState(false);
@@ -140,7 +140,6 @@ const UsersList = ({
         }
         
         setLastEvaluatedKey(nextKey);
-        await fetchImages(newCandidates);
 
       } else if (response?.data?.status === "error") {
         console.error('AWS API Error:', response.data);
@@ -267,6 +266,13 @@ const UsersList = ({
     }
   }, [initialUsers, usersCount]);
 
+  useEffect(() => {
+  if (candidates.length > 0) {
+    fetchImages(candidates);
+  }
+}, [candidates, fetchImages]);
+
+
   // Cleanup
   useEffect(() => {
     return () => {
@@ -279,7 +285,7 @@ const UsersList = ({
   }, []);
 
   return (
-    <div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+    <div className="max-w-bme w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] mb-20 pb-32 relative">
       {/* Header with live count */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>

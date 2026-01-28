@@ -1,12 +1,10 @@
 'use client';
-import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
 import apiClient from "@/app/utils/apiClient";
-import { FaEdit, FaFilePdf, FaRupeeSign, FaShareSquare, FaShoppingCart } from "react-icons/fa";
-import { AuthContext } from "@/app/context/AuthContext";
-import { TiInfo } from "react-icons/ti";
+import { FaFilePdf, FaRupeeSign, FaShareSquare } from "react-icons/fa";
 import { ImCross } from "react-icons/im";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
@@ -15,11 +13,8 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
-import { MdContactPhone, MdDelete } from "react-icons/md";
 import LoaderButton from "@/app/components/LoaderButton";
-import Disclaimer from "@/app/components/Desclimer/Desclimer";
 import axios from "axios";
-import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
 
 const ServiceDetailsDup = () => {
   const router = useRouter();
@@ -60,8 +55,6 @@ const ServiceDetailsDup = () => {
       window.scrollTo(0, parseInt(scrollY || '0') * -1);
     }
   }, [isModalOpen]);
-  const [contactDetails, setContactDetails] = useState([]);
-  const [openDiv, setOpenDiv] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
   const toggleExpand = () => {
@@ -266,7 +259,8 @@ const ServiceDetailsDup = () => {
   }, [isFetchingMore, lastEvaluatedKey]);
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/service/${service?.company_id}/${service?.service_id}`;
+    const postUrl = `${window.location.origin}/publicPages/service/${service?.service_id}/${service?.title}`;
+
     return (
       <div className="flex space-x-2 items-center justify-center">
         <FaShareSquare
@@ -296,34 +290,6 @@ const ServiceDetailsDup = () => {
 
       </div>
     );
-  };
-
-  const navigateToCompanyDetails = (company_id) => {
-
-    if (user_type) {
-      if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${company_id}`);
-      } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${company_id}`);
-      } else {
-        return router.push(`/admin-dashboard/company/${company_id}`);
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';;
-  };
-
-  const navigateToServiceDetails = (service_id) => {
-    if (user_type) {
-
-      if (user_type === 'users') {
-        return router.push(`/user-dashboard/service/${service_id}`);
-      } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/service/${service_id}`);
-      } else {
-        return router.push(`/admin-dashboard/service/${service_id}`);
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';;
   };
 
   const navigateToAllServices = () => {
@@ -388,29 +354,10 @@ const ServiceDetailsDup = () => {
     );
   }
 
-  const setDefaultImage = (fileKey) => {
-    if (fileKey) {
-      return "/assets/images/bg-white.jpeg";
-    }
-
-    return "/assets/images/service-defaultImage.webp";
-  };
-
-  // modal thing
-
-
   const openModal = (imageUrl, fileKey) => {
 
     setModalImage(imageUrl); // or any image URL you want to preview
     setModalOpen(true);
-  };
-
-  const enquireService = async (service) => {
-    if (!user) {
-      toast.error("Please log in to apply for the service.");
-      return;
-    }
-    setIsEnquiryModalOpen(true);
   };
 
   const closeModal = () => {
@@ -589,13 +536,6 @@ const ServiceDetailsDup = () => {
                 .. Read more
               </span>
             )}
-
-            {/* {isExpanded && (
-              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
-                {" "}
-                .. Read less
-              </span>
-            )} */}
           </p>
           {service?.status === "Available" ? (
             <div className="flex gap-2 items-end">
@@ -664,9 +604,6 @@ const ServiceDetailsDup = () => {
                 null
               )
             ))}
-
-
-
             {service.company_id !=  (
               <button
                 type="button"

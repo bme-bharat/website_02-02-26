@@ -11,7 +11,7 @@ import Script from "next/script";
 
 export const metadata = {
   title: "BME Bharat",
-  description: "An innovative platform fostering knowledge sharing and collaboration in biomedical engineering. Empowering the next generation of engineers to drive advancements in healthcare technology.",
+  description: "BME Bharat connects biomedical engineers with knowledge, industry, and careers—empowering the next generation to shape healthcare.",
   openGraph: {
     type: 'website',
     title: 'BME Bharat',
@@ -79,7 +79,7 @@ export default function RootLayout({ children }) {
           `}
         </Script>
       </head>
-      <body className="bg-bme_grey">
+      <body className="bg-[#f5f5f5]">
         <AuthProvider>
           <RouteHistoryProvider>
             <TrialProvider>

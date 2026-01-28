@@ -126,7 +126,7 @@ function CompanyProducts({ company_id }) {
       ? "/company-dashboard"
       : "/admin-dashboard";
 
-  router.push(`${dashboardPath}/product/${slug}`);
+  router.push(`${dashboardPath}/product/${slug}?pid=${product.product_id}`);
 };
 
 

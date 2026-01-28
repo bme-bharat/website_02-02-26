@@ -1,3 +1,4 @@
+
 'use client'
 
 import React, { useContext, useState, useEffect } from 'react'
@@ -48,10 +49,12 @@ const CompanyDashboardHelper = () => {
           user_id: user?.user_id,
         });
 
-        if (response.data.status != "success") {
-          logout()
+        if (response.data.status !== "success") {
+           logout()
           setAccountDeleted(true)
         }
+
+
         const subscriptionExpiresOn = response.data.status_message?.subscription_expires_on;
         setFormattedDate(subscriptionExpiresOn);
         const currentTime = Math.floor(Date.now() / 1000);
@@ -102,8 +105,6 @@ const timerRef = React.useRef(null);
     setSubscriptionExpired(false)
 
   };
-
-
 
   const handleLogout = () => {
     logout()

@@ -1,5 +1,3 @@
-
-
 'use client'
 import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { GrPowerReset } from "react-icons/gr";
@@ -13,14 +11,15 @@ import CompanyJobs from "@/app/components/Profile/CompanyJobs";
 import UserResources from "@/app/components/Profile/UserResources";
 import CompanyServices from "@/app/components/Profile/CompanyServices";
 import { AuthContext } from "@/app/context/AuthContext";
-import { TiInfo } from "react-icons/ti";
 import { ImCross } from "react-icons/im";
 import { FaShareAlt } from "react-icons/fa";
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
 import UserProfileImage from "@/app/components/UI/UserProfileImage";
 import ImageZoomModal from "@/app/utils/ImageZoomModal";
+import Image from "next/image";
 
+const imageCache = new Map();
 const CompanyDetails = ({ company_id }) => {
   const router = useRouter();
   const { user } = useContext(AuthContext);
@@ -49,22 +48,20 @@ const CompanyDetails = ({ company_id }) => {
   const [contactDetails, setContactDetails] = useState([]);
   const [openDiv, setOpenDiv] = useState(false);
   const [activeTab, setActiveTab] = useState('products');
-  useLayoutEffect(() => {
-    if (isModalOpen) {
-      // Save the current scroll position
-      const scrollY = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
-    } else {
-      // Restore the scroll position
-      const scrollY = document.body.style.top;
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      window.scrollTo(0, parseInt(scrollY || '0') * -1);
-    }
-  }, [isModalOpen]);
+  useEffect(() => {
+  if (!isModalOpen) return;
+
+  const scrollY = window.scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${scrollY}px`;
+
+  return () => {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    window.scrollTo(0, scrollY);
+  };
+}, [isModalOpen]);
+
   const [company, setCompany] = useState({});
 
   const fetchCompanyDetails = async (company_id) => {
@@ -89,35 +86,25 @@ const CompanyDetails = ({ company_id }) => {
   };
 
   const fetchImageUrls = async (company) => {
-    const urlsObject = {};
-    const allFileKeys = [company?.fileKey].filter(Boolean);
+  if (!company?.fileKey) return;
 
-    if (!allFileKeys?.length) {
-      setLoading(false);
-      return;
+  if (imageCache.has(company.fileKey)) {
+    setImageUrls({ [company.fileKey]: imageCache.get(company.fileKey) });
+    return;
+  }
+
+  const res = await apiClient.post(
+    process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+    {
+      command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+      key: company.fileKey,
     }
+  );
 
-    await Promise.all(
-      allFileKeys.map(async (fileKey) => {
-        setLoading(true);
-        try {
-          const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
-            command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-            key: fileKey,
-          });
-          const imgUrl = res.data;
-          if (imgUrl) {
-            urlsObject[fileKey] = imgUrl;
-          }
-        } catch (error) {
-          console.error("Error fetching image URL:", error);
-        } finally {
-          setLoading(false);
-        }
-      })
-    );
-    setImageUrls(urlsObject);
-  };
+  imageCache.set(company.fileKey, res.data);
+  setImageUrls({ [company.fileKey]: res.data });
+};
+
 
   useEffect(() => {
     if (company_id) {
@@ -630,36 +617,45 @@ const CompanyDetails = ({ company_id }) => {
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
           >
-            <img
-              src={modalImage}
-              alt="Enlarged view"
-              onDragStart={(e) => e.preventDefault()}
-              onContextMenu={(e) => e.preventDefault()}
-              style={{
-                transform: `scale(${zoomLevel})`,
-                transition: 'transform 0.3s',
-                maxWidth: '95vw',
-                maxHeight: '95vh',
-                objectFit: 'contain',
-                position: 'relative',
-                top: imagePosition.top,
-                left: imagePosition.left,
-              }}
-              className={`rounded-lg ${zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'}`}
-              onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
-              onMouseMove={(e) => {
-                if (zoomLevel > 1 && isDragging) {
-                  handleMouseMove(e);
-                }
-              }}
-            />
-
-              <ImageZoomModal
-                      imageUrl={modalImage}
-                      isOpen={isModalOpen}
-                      onClose={closeModal}
-                      defaultImage="/assets/images/company-defaultImage.jpg"
-                    />
+          <Image
+            src={modalImage || "/assets/images/company-defaultImage.jpg"}
+            alt="Enlarged view"
+            width={1200}              
+            height={800}
+            priority                  
+            draggable={false}
+            onContextMenu={(e) => e.preventDefault()}
+            style={{
+              transform: `scale(${zoomLevel})`,
+              transition: 'transform 0.3s ease',
+              maxWidth: '95vw',
+              maxHeight: '95vh',
+              objectFit: 'contain',
+              position: 'relative',
+              top: imagePosition.top,
+              left: imagePosition.left,
+              cursor:
+                zoomLevel > 1
+                  ? isDragging
+                    ? 'grabbing'
+                    : 'grab'
+                  : 'default',
+            }}
+            onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
+            onMouseMove={(e) => {
+              if (zoomLevel > 1 && isDragging) {
+                handleMouseMove(e);
+              }
+            }}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+          />
+            <ImageZoomModal
+                    imageUrl={modalImage}
+                    isOpen={isModalOpen}
+                    onClose={closeModal}
+                    defaultImage="/assets/images/company-defaultImage.jpg"
+                  />
 
             {/* Modal Controls */}
             <button

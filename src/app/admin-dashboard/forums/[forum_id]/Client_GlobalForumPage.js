@@ -239,7 +239,7 @@ const navigateToUserDetails = (item) => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:justify-center bg-bme_grey mx-auto min-h-screen ">
+      <div className="flex flex-col sm:flex-row sm:justify-center bg-[#f5f5f5] mx-auto min-h-screen ">
 
         {/* Sidebar*/}
         <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 rounded-lg sticky top-32 space-y-6 hidden lg:block border border-gray-300">

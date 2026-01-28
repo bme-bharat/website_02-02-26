@@ -1,15 +1,11 @@
 'use client'
 import React, { useContext, useEffect, useRef, useState } from "react";
-import defaultImage from "../../../../public/assets/images/defaultImage.jpg";
-import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/pagination";
-import { Pagination } from "swiper/modules";
 import { FaArrowCircleRight, FaRupeeSign } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { AuthContext } from "@/app/context/AuthContext";
 import apiClient from "@/app/utils/apiClient";
-import { Smooch } from "next/font/google";
 import { FaBuilding } from "react-icons/fa";
 
 
@@ -136,7 +132,7 @@ function Client_UserHomeProductsSection() {
       ? "/company-dashboard"
       : "/admin-dashboard";
 
-  router.push(`${dashboardPath}/product/${slug}`);
+  router.push(`${dashboardPath}/product/${slug}?pid=${product.product_id}`);
 };
 
   const renderproductCard = (item) => {

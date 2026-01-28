@@ -397,7 +397,7 @@ const ForumPost = () => {
     };
 
     return (
-        <div className="w-full py-6 md:py-10 min-h-screen bg-bme_grey mx-auto">
+        <div className="w-full py-6 md:py-10 min-h-screen bg-[#f5f5f5] mx-auto">
             <div className="max-w-3xl w-[90%] md:w-full mx-auto bg-bme_white rounded-xl shadow-sm p-6 md:p-8">
                 <h1 className="text-2xl md:text-2xl font-bold mb-6 text-bme_blue">Share a post</h1>
                 <hr className="-mt-4 mb-8 border-gray-300" />

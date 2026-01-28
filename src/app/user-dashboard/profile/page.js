@@ -130,18 +130,12 @@ const UserProfileScreen = () => {
 
   // Open modal function
   const openModal = (imageUrl, fileKey) => {
-    if (!imageUrl && !fileKey) {
-      // If no imageUrl or fileKey, use default image
-      const defaultImage = setDefaultImage(user_type, gender, fileKey);
-      setModalImage(defaultImage);
-      setModalOpen(true);
-      return;
-    }
-    
-    // Use provided imageUrl or fallback to default
-    setModalImage(imageUrl || setDefaultImage(user_type, gender, fileKey));
-    setModalOpen(true);
-  };
+  if (!imageUrl || !fileKey) return;
+
+  setModalImage(imageUrl);
+  setModalOpen(true);
+};
+
 
   // Close modal function
   const closeModal = () => {
@@ -158,8 +152,8 @@ const UserProfileScreen = () => {
   }
 
   return (
-    <div className="flex justify-center bg-bme_grey min-h-screen">
-      <div className="w-full bg-bme_white shadow-xl relative">
+    <div className="flex justify-center bg-[#f5f5f5] min-h-screen">
+      <div className="w-full bg-[#f5f5f5] shadow-xl relative">
         {loading && (
           <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center">
             <Loader />
@@ -175,11 +169,18 @@ const UserProfileScreen = () => {
               <div className="flex items-start justify-between mb-6">
                 <div className="flex flex-col items-center flex-1" style={{position:"relative",left:"20px"}}>
                   <div
-                    className="flex justify-center items-center pt-2 cursor-pointer mb-2"
-                    onClick={() => openModal(imageUrl, profile.fileKey)}
-                  >
+  className={`flex justify-center items-center pt-2 mb-2 ${
+    profile?.fileKey && imageUrl ? "cursor-pointer" : "cursor-default"
+  }`}
+  onClick={() => {
+    if (profile?.fileKey && imageUrl) {
+      openModal(imageUrl, profile.fileKey);
+    }
+  }}
+>
+
                     <UserProfileImage
-                      fileKey={profile.fileKey}
+                      fileKey={profile.fileKey} 
                       imageUrl={imageUrl}
                       name={profile.first_name}
                       size={120}

@@ -155,7 +155,7 @@ const AboutGlobal = () => {
                 solutions, our directory is your one-stop resource for finding
                 trusted partners.
               </p>
-              <ul className="list-disc pl-5 text-text_grey">
+              <ul className=" pl-0 text-text_grey">
                 <li className="mb-2">
                   <strong>Browse Vendors:</strong> We've carefully selected a
                   diverse array of companies, from established industry leaders to
@@ -200,7 +200,7 @@ const AboutGlobal = () => {
                 research positions and project management roles to quality
                 assurance and regulatory affairs in biomedical engineering.
               </p>
-              <ul className="list-disc pl-5 text-text_grey mb-4">
+              <ul className="pl-0 text-text_grey mb-4">
                 <li className="mb-2">
                   <strong>Search and Discover:</strong> Explore a vast database of
                   job listings, ranging from research positions and project
@@ -252,7 +252,7 @@ const AboutGlobal = () => {
                 biomedical engineering, this forum is the perfect place to ask
                 questions, share insights, and collaborate on innovative ideas.
               </p>
-              <ul className="list-disc pl-5 text-text_grey mb-4">
+              <ul className="pl-0 text-text_grey mb-4">
                 <li className="mb-2">
                   <strong>Ask and Answer:</strong> Post your questions and receive
                   answers from a global community of professionals, researchers,

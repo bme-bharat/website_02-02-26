@@ -1,4 +1,6 @@
+
 'use client';
+import dynamic from "next/dynamic";
 import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
@@ -8,31 +10,52 @@ import { FaEdit, FaFilePdf, FaRupeeSign, FaShareSquare, FaShoppingCart } from "r
 import { AuthContext } from "@/app/context/AuthContext";
 import { TiInfo } from "react-icons/ti";
 import { ImCross } from "react-icons/im";
-import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { useSearchParams } from "next/navigation";
+import { IoPaperPlaneSharp } from "react-icons/io5";
+import { useRef } from "react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
 import { MdContactPhone, MdDelete } from "react-icons/md";
 import LoaderButton from "@/app/components/LoaderButton";
 import Disclaimer from "@/app/components/Desclimer/Desclimer";
-import ImagePreviewModal from "@/app/utils/ImagePreviewModal";  
+import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
+import {
+  FacebookIcon,
+  LinkedinIcon,
+  TwitterIcon,
+  WhatsappIcon
+} from "next-share";
+
+const FacebookShareButton = dynamic(() =>
+  import("next-share").then(m => m.FacebookShareButton), { ssr: false }
+);
+const LinkedinShareButton = dynamic(() =>
+  import("next-share").then(m => m.LinkedinShareButton), { ssr: false }
+);
+const TwitterShareButton = dynamic(() =>
+  import("next-share").then(m => m.TwitterShareButton), { ssr: false }
+);
+const WhatsappShareButton = dynamic(() =>
+  import("next-share").then(m => m.WhatsappShareButton), { ssr: false }
+);
 
 const ProductDetails = () => {
   const router = useRouter();
   const params = useParams()
-  const product_id =
-  typeof window !== "undefined"
-    ? sessionStorage.getItem("selected_product_id")
-    : null;
+  const rightScrollRef = useRef(null);
+  const searchParams = useSearchParams();
+  const product_id = searchParams.get("pid");
   const [imageUrls, setImageUrls] = useState([]);
   const [relatedProductsImageUrls, setRelatedProductsImageUrls] = useState([]);
   const [filteredRelatedProducts, setFilteredRelatedProducts] = useState([]);
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [loading, setLoading] = useState(true);
   const [relatedProductLoading, setRelatedProductLoading] = useState(false);
+  const prevProductIdRef = React.useRef(null);
 
   const [product, setProduct] = useState([])
 
@@ -90,15 +113,29 @@ const ProductDetails = () => {
   };
 
   useEffect(() => {
-    if (!product_id) {
-      router.replace("/user-dashboard/product");
+    if (!product_id) return;
+
+    // 🛑 SAME product ayithe em cheyyaku
+    if (prevProductIdRef.current === product_id) {
       return;
     }
 
+    // 🔥 ONLY when pid actually changes
+    prevProductIdRef.current = product_id;
+
+    setLoading(true);
+    setProduct([]);
+    setImageUrls([]);
+    setFilteredRelatedProducts([]);
+    setRelatedProductsImageUrls({});
+    setLastEvaluatedKey(null);
+    setSelectedMedia(null);
+    setIsExpanded(false);
+
+    window.scrollTo({ top: 0 });
+
     fetchproduct(product_id);
   }, [product_id]);
-
-
 
   const fetchRelatedProducts = async (product) => {
 
@@ -189,30 +226,52 @@ const ProductDetails = () => {
     }
   };
 
+  const navigateToRelatedProduct = (product) => {
+    const slug = product.title
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-");
 
-  useEffect(() => {
-    let timeout;
-    const handleScroll = () => {
-      if (timeout) clearTimeout(timeout);
-      timeout = setTimeout(() => {
-        if (
-          !isFetchingMore &&
-          lastEvaluatedKey &&
-          window.innerHeight + document.documentElement.scrollTop + 500 >=
-          document.documentElement.offsetHeight
-        ) {
-          fetchRelatedProducts(product);
-        }
-      }, 100);
-    };
+    let url = "";
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isFetchingMore, lastEvaluatedKey]);
+    if (user_type === "users") {
+      url = `/user-dashboard/product/${slug}?pid=${product.product_id}`;
+    } else if (user_type === "company") {
+      url = `/company-dashboard/product/${slug}?pid=${product.product_id}`;
+    } else {
+      url = `/admin-dashboard/product/${slug}?pid=${product.product_id}`;
+    }
+
+    router.push(url); // ✅ SAME PAGE (SPA)
+  };
+
+
+
+  // useEffect(() => {
+  //   let timeout;
+  //   const handleScroll = () => {
+  //     if (timeout) clearTimeout(timeout);
+  //     timeout = setTimeout(() => {
+  //       if (
+  //         !isFetchingMore &&
+  //         lastEvaluatedKey &&
+  //         window.innerHeight + document.documentElement.scrollTop + 500 >=
+  //         document.documentElement.offsetHeight
+  //       ) {
+  //         fetchRelatedProducts(product);
+  //       }
+  //     }, 100);
+  //   };
+
+  //   window.addEventListener('scroll', handleScroll);
+  //   return () => window.removeEventListener('scroll', handleScroll);
+  // }, [isFetchingMore, lastEvaluatedKey]);
 
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/product/${item?.company_id}/${item?.product_id}/${product?.title}`;
+    // const postUrl = `${window.location.origin}/product/${item?.company_id}/${item?.product_id}/${product?.title}`;
+    const postUrl = `${window.location.origin}/user-dashboard/product/${slugify(product?.title)}?pid=${product?.product_id}`;
 
     return (
       <div className="flex space-x-2 items-center justify-center">
@@ -226,12 +285,12 @@ const ProductDetails = () => {
           }}
           className="text-text_grey cursor-pointer w-5 h-5"
         />
-            <LinkedinShareButton url={postUrl} title={item?.title}>
+        <LinkedinShareButton url={postUrl} title={item?.title}>
           <LinkedinIcon size={22} round />
         </LinkedinShareButton>
 
 
-      <FacebookShareButton url={postUrl} quote={item?.title}>
+        <FacebookShareButton url={postUrl} quote={item?.title}>
           <FacebookIcon size={22} round />
         </FacebookShareButton>
 
@@ -241,29 +300,29 @@ const ProductDetails = () => {
         <TwitterShareButton url={postUrl} title={item?.title}>
           <TwitterIcon size={22} round />
         </TwitterShareButton>
-    
+
 
       </div>
     );
   };
 
   const slugify = (text = "") =>
-  text.toLowerCase().trim().replace(/\s+/g, "-");
+    text.toLowerCase().trim().replace(/\s+/g, "-");
 
 
   const navigateToCompanyDetails = (product) => {
     if (!product) return;
 
-      // 🔑 store selected company
-      sessionStorage.setItem(
-        "admin_selected_company",
-        JSON.stringify({
-          company_id: product.company_id,
-          company_name: product.company_name,
-        })
-      );
+    // 🔑 store selected company
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: product.company_id,
+        company_name: product.company_name,
+      })
+    );
 
-      const slug = slugify(product.company_name);
+    const slug = slugify(product.company_name);
 
     if (user_type) {
       if (user_type === 'users') {
@@ -278,22 +337,25 @@ const ProductDetails = () => {
   };
 
   const navigateToProductDetails = (product) => {
-  const slug = product.title
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-");
+    const slug = product.title
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-");
 
-  sessionStorage.setItem("selected_product_id", product.product_id);
+    let url = "";
 
-  if (user_type === 'users') {
-    router.push(`/user-dashboard/product/${slug}`);
-  } else if (user_type === 'company') {
-    router.push(`/company-dashboard/product/${slug}`);
-  } else {
-    router.push(`/admin-dashboard/product/${slug}`);
-  }
-};
+    if (user_type === "users") {
+      url = `/user-dashboard/product/${slug}?pid=${product.product_id}`;
+    } else if (user_type === "company") {
+      url = `/company-dashboard/product/${slug}?pid=${product.product_id}`;
+    } else {
+      url = `/admin-dashboard/product/${slug}?pid=${product.product_id}`;
+    }
+
+    window.open(url, "_blank", "noopener,noreferrer"); // 🔥 NEW TAB
+  };
+
 
 
   const navigateToAllProducts = () => {
@@ -351,8 +413,8 @@ const ProductDetails = () => {
       window.scrollTo(0, parseInt(scrollY || '0') * -1);
     }
   }, [isModalOpen]);
-      const openModal = (imageUrl) => {
-    setModalImage(imageUrl); // or any image URL you want to preview
+  const openModal = (imageUrl) => {
+    setModalImage(imageUrl); 
     setModalOpen(true);
   };
 
@@ -360,6 +422,12 @@ const ProductDetails = () => {
     setModalOpen(false);
     setModalImage('');
   };
+
+
+  
+
+ 
+
 
 
   const setDefaultImage = (fileKey) => {
@@ -381,10 +449,25 @@ const ProductDetails = () => {
   }
 
   return (
-    <div className="min-h-screen  max-w-full flex flex-col gap-2 p-2 md:p-4 ">
+    <div className="min-h-screen flex flex-col">
+      <div className="flex-1 max-w-full bg-[#f5f5f5] flex flex-col gap-2 p-2 md:p-4 overscroll-none">
+    <div
+  className="
+    mx-auto
+    bg-bme_white
+    rounded-2xl
+    shadow-lg
+    border
+    p-4 md:p-6
+    flex flex-col gap-6
+    w-full max-w-[1800px]
+    min-h-[calc(100vh-64px)]
+    relative
+  "
+>
       <div className="w-full md:flex md:gap-2">
         {/* Left: Image & Media Gallery */}
-        <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center items-start gap-4">
+        <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center sticky top-20 self-start items-start gap-4">
           <div className="flex-col justify-center items-center gap-4 hidden md:flex">
             {imageUrls.map((media, index) => (
               <div
@@ -403,7 +486,12 @@ const ProductDetails = () => {
                   media.endsWith(".pdf") ? (
                     null
                   ) : (
-                    <img src={media} alt={`Thumbnail ${index}`} onContextMenu={(e) => e.preventDefault()} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'}
+                    <img
+                      width={400}
+                      height={400}
+                      loading="lazy"
+                      decoding="async"
+                      src={media} alt={`Thumbnail ${index}`} onContextMenu={(e) => e.preventDefault()} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'}
                     />
                   )}
               </div>
@@ -441,7 +529,12 @@ const ProductDetails = () => {
                           e.target.style.display = "none";
                         }} />
                       ) : (
-                        <img src={media} alt={`Media ${index}`} onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(selectedMedia )} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.jpg'}
+                        <img
+                          width={400}
+                          height={400}
+                          loading="lazy"
+                          decoding="async"
+                          src={media} alt={`Media ${index}`} onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.jpg'}
                         />
                       )}
                   </SwiperSlide>
@@ -468,7 +561,12 @@ const ProductDetails = () => {
                   e.target.style.display = "none";
                 }} />
               ) : (
-                <img src={selectedMedia} onContextMenu={(e) => e.preventDefault()} alt="Selected" onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'} />
+                <img
+                  width={400}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                  src={selectedMedia} onContextMenu={(e) => e.preventDefault()} alt="Selected" onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/product-defaultImage.webp'} />
               )}
             </div>
           </div>
@@ -476,42 +574,107 @@ const ProductDetails = () => {
         </div>
 
         {/* Right: Product Details */}
-        <div className="md:w-[60%] w-full bg-bme_white p-6 shadow rounded-lg h-[80vh] overflow-auto" >
+        <div
+  className="
+    md:w-[60%]
+    w-full
+    bg-bme_white
+    p-6
+    rounded-lg
+  "
+>
+
+
           <div className="flex justify-between items-center">
 
             <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
               navigateToCompanyDetails(product)
             }}>
-              <span className="font-bold">{product?.company_name?.slice(0, 35) || "N/A"} {product?.company_name?.length > 35 && ".."}</span>
-              <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
+              <h1 className="text-[28px] font-bold mb-2">{product?.title} <span className="text-[20px] ">({product.category})</span></h1>
+
+              <span className="hover:text-[#075cab]">{product?.company_name || "N/A"} </span>
+              {/* <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span> */}
             </div>
             <div className="relative group">
-                  {/* Default Share Icon */}
-                  <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                    <svg
-                      className="w-5 h-5 text-gray-600 dark:text-gray-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                      />
-                    </svg>
-                  </button>
+              {/* Default Share Icon */}
+              <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <svg
+                  className="w-5 h-5 text-gray-600 dark:text-gray-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                  />
+                </svg>
+              </button>
 
-                  {/* Hidden SharePost Component that appears on hover */}
-                  <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-                    <SharePost item={product} />
+              {/* Hidden SharePost Component that appears on hover */}
+              <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                <SharePost item={product} />
+              </div>
+            </div>
+          </div>
+          <hr className="border-0 h-[1px] bg-gray-300 my-4" />
+
+          {product?.status === "Available" ? (
+            <div className="flex gap-2 items-end my-2">
+              <div className="flex items-center gap-2 my-4">
+                <span className="text-2xl font-bold">Price:</span>
+
+                {product?.price ? (
+                  <div className="flex items-center gap-1">
+                    <span className="text-[20px] font-semibold text-black">₹</span>
+                    <span className="text-black font-semibold text-[20px]">
+                      {product.price}
+                    </span>
                   </div>
-                </div>
+                ) : (
+                  <span
+                    className="text-[14px] px-6 border border-blue rounded-3xl p-2 mt-1 font-medium text-bme_blue cursor-pointer"
+                    onClick={() => getContactDetails(product?.company_id)}
+                  >
+                    Get Price
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : product?.status === "Out of Stock" ||
+            product?.status === "Discontinued" ? (
+            <p className="text-red-500 font-semibold text-2xl">
+              {product.status}
+            </p>
+          ) : null}
+
+
+          <div className="mt-2">
+            {product?.company_id != user_id && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  getContactDetails(product?.company_id)
+                }}
+                className="
+              
+              flex items-center justify-center gap-2
+              bg-[#006ca5]
+              text-white text-[18px] font-medium
+              px-6 py-2
+              rounded-md w-[190px]
+              hover:bg-[#064a8c]
+              transition
+            "
+              >
+                Contact Supplier
+              </button>
+            )}
           </div>
 
-          <h1 className="text-h1 font-bold mb-2">{product?.title} <span className=" ">({product.category})</span></h1>
-          <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey my-4">
+          <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey text-[16px] my-4">
             {isExpanded ? (
               product?.description?.split(" ").map((word, index) => {
                 if (urlPattern.test(word)) {
@@ -550,7 +713,7 @@ const ProductDetails = () => {
 
             {/* Read more functionality */}
             {!isExpanded && product?.description?.split(" ")?.length > 50 && (
-              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
+              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue ">
                 {" "}
                 .. Read more
               </span>
@@ -564,25 +727,7 @@ const ProductDetails = () => {
               </span>
             )} */}
           </p>
-          {product?.status === "Available" ? (
-            <div className="flex gap-2 items-end">
-              {product?.price && (
-                <span className="flex font-semibold text-xl items-center justify-center leading-none">
-                  <FaRupeeSign /> {product.price}
-                </span>
-              )}
-              {/* 
-              {product?.price && (
-                <span className="text-sm text-text_grey line-through flex items-center justify-center">
-                  <FaRupeeSign className="w-3 h-3 text-text_grey" /> {product.price}
-                </span>
-              )}
 
-              {product?.offer && <p className="text-sm">({product.offer}% off)</p>} */}
-            </div>
-          ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
-            <p className="text-red-500 font-semibold text-2xl">{product.status}</p>
-          ) : null}
 
           {/* Specifications */}
           <div className="my-4">
@@ -637,17 +782,7 @@ const ProductDetails = () => {
 
             ))}
 
-            {product?.company_id != user_id && (
-              <button
-                type="button"
-                className={`custom-btn hover:bg-bme_blue hover:text-white`}
-                onClick={(e) => {
-                  getContactDetails(product?.company_id)
-                }}
-              >
-                Contact supplier
-              </button>
-            )}
+
           </div>
           <Disclaimer />
 
@@ -655,9 +790,9 @@ const ProductDetails = () => {
       </div>
 
       {/* related products */}
-      <div className="bg-bme_white p-6 shadow rounded-lg" >
+      <div className="bg-bme_white p-6 rounded-lg" >
         <div className="flex items-center justify-start mb-4">
-          <h2 className="text-h1 font-bold">Related products</h2>
+          <h2 className="text-2xl font-semi-bold">Related products</h2>
         </div>
         {/* <hr className="my-4 border-gray-300" /> */}
 
@@ -667,16 +802,20 @@ const ProductDetails = () => {
 
         {filteredRelatedProducts?.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 xl:grid-cols-6 gap-2">
               {filteredRelatedProducts?.map((product) => (
                 <div
                   key={product.product_id}
-                  className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer border"
+                  className="bg-bme_white bme-input rounded-lg dark:border  transition-transform duration-500 ease-in-out transform cursor-pointer border"
                   onClick={() => {
-                    navigateToProductDetails(product)
+                    navigateToRelatedProduct(product);
                   }}
                 >
                   <img
+                    width={300}
+                    height={200}
+                    loading="lazy"
+                    decoding="async"
                     src={relatedProductsImageUrls[product.product_id] || setDefaultImage(product?.images[0])}
                     alt={product?.title}
                     onContextMenu={(e) => e.preventDefault()}
@@ -684,53 +823,66 @@ const ProductDetails = () => {
                     className="w-full h-48 object-contain mb-4 p-2"
                   />
                   <div className="p-4">
+                    <h4
+                      className="
+                        text-h1 
+                        font-semibold 
+                        line-clamp-2 
+                        leading-snug
+                        min-h-[2.6em] text-[13px]
+                      "
+                    >
+                      {product?.title || "N/A"}
+                    </h4>
+
+                    <div className="flex items-center justify-between mb-2">
+                      {product?.price ? (
+                  <div className="flex items-center gap-1">
+                    <span className="text-[16px] font-semibold text-black">₹</span>
+                    <span className="text-black font-semibold text-[16px]">
+                      {product.price}
+                    </span>
+                  </div>
+                ) : (
+                  <span
+                    className="text-[12px] px-4 border border-blue rounded-3xl p-1 font-medium text-bme_blue cursor-pointer"
+                    onClick={() => getContactDetails(product?.company_id)}
+                  >
+                    Get Price
+                  </span>
+                )}
+
+
+
+                    </div>
+
                     <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product)}>
-                      <span className="font-bold">{product?.company_name?.slice(0, 25) || "N/A"} {product?.company_name?.length > 25 && ".."}</span>
-                      <span className="text-sm text-text_grey -mt-1">{product?.company_category}</span>
+                      <span className="
+                        text-h1  
+                        line-clamp-2 
+                        leading-snug
+                        min-h-[2.6em] text-[11px]
+                      ">{product?.company_name}</span>
                     </div>
-                    <h4 className="text-h1 font-semibold">{product?.title?.slice(0, 25) || "N/A"} {product?.title?.length > 25 && ".."} </h4>
-                    <p className="text-text_grey mb-4">({product.category?.slice(0, 25) || "N/A"} {product.category?.length > 25 && ".."})</p>
-                    <p className="text-text_grey mb-4">{product.description.slice(0, 30)}...</p>
+                    <button
+                         onClick={() => {
+                    navigateToRelatedProduct(product);
+                  }}
+                      className="
+                        w-full
+                        flex items-center justify-center gap-2
+                        bg-[#006ca5]
+                        text-white text-sm font-medium
+                        px-3 py-2
+                        rounded-md
+                        hover:bg-[#064a8c]
+                        transition
+                      "
+                    >
+                     
+                      View More
+                    </button>
 
-                    {product?.status === "Available" ? (
-                      <div className="flex gap-2 items-end h-[17px]">
-                        {product?.price ? (
-                          <span className="flex font-semibold text-xl items-center justify-center leading-none">
-                            <FaRupeeSign /> {product.price}
-                          </span>
-                        ) : (
-                          <button type="button" onClick={(e) => {
-                            e.stopPropagation()
-                            getContactDetails(product?.company_id)
-                          }} className="flex items-center justify-center gap-1 hover:underline"><MdContactPhone className="w-5 h-5" /> Contact supplier </button>
-                        )
-                        }
-                      </div>
-                    ) : product?.status === "Out of Stock" || product?.status === "Discontinued" ? (
-                      <p className="text-red-500 font-semibold text-xl">{product.status}</p>
-                    ) : null}
-
-                    <div className="flex justify-start space-x-3 mt-3">
-                      <button
-                        className="custom-btn"
-                        onClick={() => navigateToProductDetails(product)}
-                      >
-                        View more
-                      </button>
-                                            {product?.company_id != user_id && (
-                        <button
-                          type="button"
-                          className={`custom-btn`}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            getContactDetails(product?.company_id)
-                          }}
-                        >
-                          Contact
-                        </button>
-                      )}
-
-                    </div>
                   </div>
 
 
@@ -798,17 +950,6 @@ const ProductDetails = () => {
 
                   </div>
                 )}
-                {/* {contactDetails.company_email_id && (
-                   <div className="flex justify-start items-center pt-1">
-                     <p className="w-48">company email id</p>
- 
- 
-                     <a href={`mailto:${contactDetails?.company_email_id}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                       : {" "} {contactDetails?.company_email_id || "Not specified"}
-                     </a>
- 
-                   </div>
-                 )} */}
               </div>
             )}
           </div>
@@ -817,15 +958,10 @@ const ProductDetails = () => {
 
 
       <CustomToastContainer />
-           <div className="w-full flex justify-center mt-4">
-  <button
-    onClick={() => router.back()}
-    className="custom-btn"
-  >
-    Back
-  </button>
-</div>
     </div>
+    </div>
+    </div>
+    
   );
 };
 

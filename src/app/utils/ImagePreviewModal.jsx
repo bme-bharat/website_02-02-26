@@ -1,6 +1,5 @@
 'use client';
 import React, { useState } from "react";
-import { FiZoomIn, FiZoomOut } from "react-icons/fi";
 
 const ImagePreviewModal = ({
   images = [],

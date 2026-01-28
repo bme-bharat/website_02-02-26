@@ -13,11 +13,7 @@ import LoaderButton from "@/app/components/LoaderButton";
 import SearchComponent from "@/app/utils/searchComponent";
 import { RenderPostItem } from "@/app/components/Forum/RenderPostItems";
 import { v4 as uuidv4 } from 'uuid';
-
-
 import axios from 'axios';
-
-
 import { FaCloudUploadAlt, FaFileAlt, FaTimes } from 'react-icons/fa';
 import compressImage from '@/app/components/ImageCompressor';
 import { FiImage, FiVideo } from 'react-icons/fi';
@@ -95,12 +91,17 @@ const CompanyForumList = () => {
   const lastEvaluatedKeyRef = useRef(lastEvaluatedKey);
   const hasMorePostsRef = useRef(hasMorePosts);
 
+  
+
   // Update refs when state changes
   useEffect(() => {
     postsRef.current = posts;
     lastEvaluatedKeyRef.current = lastEvaluatedKey;
     hasMorePostsRef.current = hasMorePosts;
   }, [posts, lastEvaluatedKey, hasMorePosts]);
+
+  
+sessionStorage.removeItem("forumImageCache");
 
 const fetchPosts = useCallback(async (initialLoad = false) => {
   if (isLoading || isFetchingRef.current) return;
@@ -608,50 +609,67 @@ const fetchPosts = useCallback(async (initialLoad = false) => {
 
   // Fetch images for posts
   const fetchImagesForPosts = async (posts) => {
-    const newImageUrls = {};
-    const newImageUrlsProfile = {};
-    const newImageUrlsThumbnail = {};
+  const cached = sessionStorage.getItem("forumImageCache");
+  const cachedData = cached
+    ? JSON.parse(cached)
+    : { images: {}, profiles: {}, thumbs: {} };
 
-    await Promise.all(
-      posts.map(async (post) => {
-        try {
-          // Fetch post image if exists
-          if (post.fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+  const images = { ...cachedData.images };
+  const profiles = { ...cachedData.profiles };
+  const thumbs = { ...cachedData.thumbs };
+
+  await Promise.all(
+    posts.map(async (post) => {
+      try {
+        if (post.fileKey && !images[post.forum_id]) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.fileKey,
-            });
-            if (res.data) newImageUrls[post.forum_id] = res.data;
-          }
+            }
+          );
+          images[post.forum_id] = res.data;
+        }
 
-          // Fetch thumbnail if exists
-          if (post.thumbnail_fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+        if (post.thumbnail_fileKey && !thumbs[post.forum_id]) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.thumbnail_fileKey,
-            });
-            if (res.data) newImageUrlsThumbnail[post.forum_id] = res.data;
-          }
+            }
+          );
+          thumbs[post.forum_id] = res.data;
+        }
 
-          // Fetch profile image if exists
-          if (post.author_fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+        if (post.author_fileKey && !profiles[post.forum_id]) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.author_fileKey,
-            });
-            if (res.data) newImageUrlsProfile[post.forum_id] = res.data;
-          }
-        } catch (error) {
-          console.error("Error fetching images for post:", error);
+            }
+          );
+          profiles[post.forum_id] = res.data;
         }
-      })
-    );
+      } catch (e) {
+        console.error("Forum image fetch error", e);
+      }
+    })
+  );
 
-    // Update state with new images
-    setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-    setImageUrlsProfile(prev => ({ ...prev, ...newImageUrlsProfile }));
-    setImageUrlsThumbnail(prev => ({ ...prev, ...newImageUrlsThumbnail }));
-  };
+  sessionStorage.setItem(
+    "forumImageCache",
+    JSON.stringify({ images, profiles, thumbs })
+  );
+
+  setImageUrls(images);
+  setImageUrlsProfile(profiles);
+  setImageUrlsThumbnail(thumbs);
+};
+
+
 
   // Fetch user profile image
   const fetchUserProfileImage = async () => {
@@ -1351,7 +1369,7 @@ const handleEditSubmission = async (event) => {
 
   // Main render
   return (
-    <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto max-w-full ">
+    <div className="flex flex-col sm:flex-row justify-center py-2 bg-[#f5f5f5] mx-auto max-w-full ">
 
       {/* Sidebar*/}
       <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">

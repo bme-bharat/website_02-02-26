@@ -352,5 +352,61 @@ body {
   }
 }
 
+/* Direction helpers */
+.direction-rtl {
+  direction: rtl;
+}
+
+.direction-ltr {
+  direction: ltr;
+}
+
+/* ===== Custom Scrollbar Design ===== */
+.custom-scrollbar {
+  scrollbar-width: thin;               /* Firefox */
+  scrollbar-color: #3b82f6 #e5e7eb;     /* thumb track */
+}
+
+/* Chrome, Edge, Safari */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #e5e7eb;
+  border-radius: 9999px;
+  margin: 6px 0;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #075cab, #075cab);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #075cab, #075cab);
+}
+/* Hide native scrollbar */
+.hide-native-scrollbar {
+  scrollbar-width: none; /* Firefox */
+}
+
+.hide-native-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Edge, Safari */
+}
+
+@keyframes company-slider {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-company-slider {
+  animation: company-slider 22s linear infinite;
+}
+
 
 

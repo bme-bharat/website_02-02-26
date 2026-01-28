@@ -403,10 +403,11 @@ const secondNavClass = `
             </div>
           </div>
         </div>
-        {/* border border-gray-300 */}
+
+      {/* Second Row - Navigation Links */}
       <div className={secondNavClass}>
-      <div className="max-w-bme mx-24 flex justify-end md:justify-between">
-        <div className="hidden lg:flex justify-start gap-9">
+      <div className="max-w-bme mx-auto flex justify-end md:justify-between">
+        <div className="hidden lg:flex justify-start gap-16">
 
               {/* Home */}
               <Link
@@ -434,14 +435,14 @@ const secondNavClass = `
 
               {/* Companies Dropdown */}
 
-              <Link
+              {/* <Link
                 href="/user-dashboard/company?reset=true"
                 className={`flex items-center px-4 py-1  transition duration-150 ease-in-out ${isActive("/user-dashboard/company") ? "text-white dark:text-[#075cab] font-bold" : "text-white hover:bg-bme_white/20"
                   }`}
               >
                 Companies
 
-              </Link>
+              </Link> */}
 
 
 
@@ -452,11 +453,6 @@ const secondNavClass = `
               >
                 Products
               </Link>
-
-
-
-
-
 
 
               {/* Forum Dropdown */}
@@ -570,7 +566,7 @@ const secondNavClass = `
 
               {/* Companies Dropdown */}
         
-
+{/* 
                  <div className="relative">
             <button
               onClick={() => handleDropdownClick("companies")}
@@ -584,7 +580,7 @@ const secondNavClass = `
     <Link
       href="/user-dashboard/company?reset=true"
       className="block px-4 py-2 text-center hover:bg-gray-200 dark:hover:bg-black dark:text-white"
-      onClick={handleItemClick}  // ✅ closes the dropdown + menu
+      onClick={handleItemClick} 
     >
       Companies
     </Link>
@@ -592,7 +588,7 @@ const secondNavClass = `
 )}
 
 
-          </div>
+          </div> */}
 
               {/* Products Dropdown */}
               <div className="relative">

@@ -3,7 +3,6 @@ import { createContext, useState, useEffect } from 'react';
 import Loader from '../components/Loader';
 import { useRouter } from 'next/navigation';
 import LogoutLoader from '../components/LogoutLoader';
-import apiClient from '../utils/apiClient';
 
 export const AuthContext = createContext();
 
@@ -18,6 +17,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
+    // console.log("Stored User",storedUser)
 
     if (storedUser) {
       setUser(JSON.parse(storedUser));

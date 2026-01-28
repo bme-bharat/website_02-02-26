@@ -62,7 +62,7 @@ const CompanyList = () => {
     sessionStorage.setItem("companyList", JSON.stringify(filteredCompanies));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
     sessionStorage.setItem("companyListScroll", window.scrollY);
-    sessionStorage.setItem("companyImageUrls", JSON.stringify(companyImageUrls));
+    // sessionStorage.setItem("companyImageUrls", JSON.stringify(companyImageUrls));
 
     if (user_type) {
       if (user_type === "company") router.push(`/company-dashboard/company/${slug}`);
@@ -219,13 +219,19 @@ const handleSearch = (q) => {
   fetchCompanies(true, q);
 };
 
+useEffect(() => {
+  if (filteredCompanies.length > 0) {
+    getImageUrls(filteredCompanies);
+  }
+}, [filteredCompanies]);
+
 
   // Fetch images
   const getImageUrls = async (companies) => {
     const newUrls = { ...companyImageUrls };
     await Promise.all(
       companies.map(async (company) => {
-        if (company?.fileKey && !newUrls[company.company_id]) {
+        if (company?.fileKey) {
           try {
             const res = await apiClient.post(
               process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
@@ -269,13 +275,13 @@ const handleSearch = (q) => {
     const cachedCompanies = sessionStorage.getItem("companyList");
     const cachedKey = sessionStorage.getItem("lastEvaluatedKey");
     const cachedScroll = sessionStorage.getItem("companyListScroll");
-    const cachedImages = sessionStorage.getItem("companyImageUrls");
+    // const cachedImages = sessionStorage.getItem("companyImageUrls");
 
     if (cachedCompanies) {
       const companies = JSON.parse(cachedCompanies);
       setFilteredCompanies(companies);
       setLastEvaluatedKey(cachedKey || null);
-      setCompanyImageUrls(cachedImages ? JSON.parse(cachedImages) : {});
+      setCompanyImageUrls({});
       setResultCount(companies.length);
 
       if (cachedScroll) {
@@ -309,7 +315,7 @@ const handleSearch = (q) => {
       sessionStorage.setItem("companyList", JSON.stringify(filteredCompanies));
       sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
       sessionStorage.setItem("companyListScroll", window.scrollY);
-      sessionStorage.setItem("companyImageUrls", JSON.stringify(companyImageUrls));
+      // sessionStorage.setItem("companyImageUrls", JSON.stringify(companyImageUrls));
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
@@ -384,7 +390,7 @@ const handleSearch = (q) => {
 
   };
   return (
-    <div className=" w-full min-h-screen mx-auto px-4 py-6 bg-bme_grey mb-20 pb-32 relative">
+    <div className=" w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] mb-20 pb-32 relative">
       {/* Search */}
       <div className="relative mb-4 w-full md:w-80"> {/* md:w-80 makes it 20rem on medium screens */}
       
@@ -585,8 +591,6 @@ const handleSearch = (q) => {
           ))}
         </div>
 
-
-
       ) : (
         !loading && !searchQuery && <p className="text-text_grey">No companies found</p>
       )}
@@ -604,15 +608,15 @@ const handleSearch = (q) => {
             <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
               <path
                 d="M18 2 
-           a 16 16 0 1 1 0 32 
-           a 16 16 0 1 1 0 -32"
+                a 16 16 0 1 1 0 32 
+                a 16 16 0 1 1 0 -32"
                 fill="none"
                 stroke="#1f1f27"
                 strokeWidth="2"
               />
               <path
                 d="M18 2 
-           a 16 16 0 1 1 0 32"
+                a 16 16 0 1 1 0 32"
                 fill="none"
                 stroke="#1f1f27"
                 strokeWidth="2"
@@ -643,9 +647,6 @@ const handleSearch = (q) => {
           </div>
         </button>
       )}
-
-
-
       {openDiv && user_id !== contactDetails.target_user_id && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
           <div className="bg-bme_white w-fit p-6 rounded-lg shadow-lg relative mx-10">

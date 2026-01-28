@@ -1,4 +1,5 @@
 'use client';
+import dynamic from "next/dynamic";
 import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
@@ -10,24 +11,67 @@ import { TiInfo } from "react-icons/ti";
 import { ImCross } from "react-icons/im";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
+import { IoPaperPlaneSharp } from "react-icons/io5";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
 import { MdContactPhone, MdDelete } from "react-icons/md";
 import LoaderButton from "@/app/components/LoaderButton";
 import Disclaimer from "@/app/components/Desclimer/Desclimer";
 import axios from "axios";
+import Image from "next/image";
 import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
+import { useSearchParams } from "next/navigation";
+
+import {
+  FacebookIcon,
+  LinkedinIcon,
+  TwitterIcon,
+  WhatsappIcon
+} from "next-share";
+
+const FacebookShareButton = dynamic(() =>
+  import("next-share").then(m => m.FacebookShareButton), { ssr: false }
+);
+const LinkedinShareButton = dynamic(() =>
+  import("next-share").then(m => m.LinkedinShareButton), { ssr: false }
+);
+const TwitterShareButton = dynamic(() =>
+  import("next-share").then(m => m.TwitterShareButton), { ssr: false }
+);
+const WhatsappShareButton = dynamic(() =>
+  import("next-share").then(m => m.WhatsappShareButton), { ssr: false }
+);
+
+const imageCache = new Map();
+
+const getSignedUrl = async (key) => {
+  if (!key) return null;
+
+  if (imageCache.has(key)) {
+    return imageCache.get(key);
+  }
+
+  const res = await apiClient.post(
+    process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+    {
+      command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
+      key,
+    }
+  );
+
+  const url = res.data;
+  imageCache.set(key, url);
+  return url;
+};
 
 const ServiceDetails = () => {
   const router = useRouter();
   const params = useParams();
-  const service_id =
-  typeof window !== "undefined"
-    ? sessionStorage.getItem("selected_service_id")
-    : null;
+  const searchParams = useSearchParams();
+const serviceId = searchParams.get("sid");
+
   const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
   const [enquiryDescription, setEnquiryDescription] = useState('');
   const [enquiryFile, setEnquiryFile] = useState(null);
@@ -158,7 +202,11 @@ const ServiceDetails = () => {
     }
   };
 
-  const fetchRelatedServices = async (service, isLoadMore=true) => {
+  const fetchRelatedServices = async (service, isLoadMore = true) => {
+     if (!isLoadMore) {
+    setFilteredRelatedServices([]);      // ✅ reset
+    setLastEvaluatedKey(null);           // ✅ reset pagination
+  }
     if (lastEvaluatedKey) {
       setIsFetchingMore(true);
     } else {
@@ -184,6 +232,7 @@ const ServiceDetails = () => {
   );
 });
 
+
       setLastEvaluatedKey(res.data?.lastEvaluatedKey ? res.data?.lastEvaluatedKey : null);
 
       const urlsObject = {};
@@ -191,25 +240,16 @@ const ServiceDetails = () => {
       await Promise.all(
         serviceData.map(async (service) => {
           if (service?.images[0]) {
-            try {
-              const res = await apiClient.post(
-                process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
-                {
-                  command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-                  key: service?.images[0],
-                }
-              );
-              const img_url = await res.data;
-              if (img_url) {
-                urlsObject[service.service_id] = img_url;
-              }
-              setRelatedServicesImageUrls((prev) => ({ ...prev, ...urlsObject }));
-            } catch (error) {
-              console.error("Error fetching image URL:", error);
+            const img_url = await getSignedUrl(service.images[0]); // ✅
+            if (img_url) {
+              urlsObject[service.service_id] = img_url;
             }
           }
         })
       );
+
+      setRelatedServicesImageUrls((prev) => ({ ...prev, ...urlsObject }));
+
     } catch (error) {
       console.error("Error fetching services:", error);
     } finally {
@@ -239,29 +279,25 @@ const ServiceDetails = () => {
   };
 
   useEffect(() => {
-    if (service_id) {
-      fetchservice(service_id)
-    }
+  if (serviceId) {
+    fetchservice(serviceId);
+  }
+}, [serviceId]);
 
-  }, []);
 
   const fetchImageUrls = async (service) => {
     setLoading(true);
     const fileKeys = [...(service.images || []), ...(service.videos || []), ...(service.files || [])];
     const urls = await Promise.all(
-      fileKeys.map(async (key) => {
-        try {
-          const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
-            command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
-            key,
-          });
-          return res.data || key;
-        } catch (error) {
-          console.error("Error fetching media URL:", error);
-          return key;
-        }
-      })
-    );
+  fileKeys.map(async (key) => {
+    try {
+      return await getSignedUrl(key); // ✅ USE CACHE
+    } catch (error) {
+      return key;
+    }
+  })
+);
+
     setImageUrls(urls);
     fetchRelatedServices(service);
     setSelectedMedia(urls[0] || null);
@@ -353,26 +389,29 @@ const ServiceDetails = () => {
     return window.location.href = 'https://bmebharat.com/login';;
   };
 
-  const navigateToServiceDetails = (service) => {
-    const slug = service.title
+ const navigateToRelatedService = (service) => {
+  if (!service?.service_id) return;
+
+  const slug = service.title
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-");
 
-  sessionStorage.setItem("selected_service_id", service.service_id);
-    if (user_type) {
+  let url = "";
 
-      if (user_type === 'users') {
-        return router.push(`/user-dashboard/service/${slug}`);
-      } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/service/${slug}`);
-      } else {
-        return router.push(`/admin-dashboard/service/${slug}`);
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';;
-  };
+  if (user_type === "users") {
+    url = `/user-dashboard/service/${slug}?sid=${service.service_id}`;
+  } else if (user_type === "company") {
+    url = `/company-dashboard/service/${slug}?sid=${service.service_id}`;
+  } else {
+    url = `/admin-dashboard/service/${slug}?sid=${service.service_id}`;
+  }
+
+  // ✅ SAME TAB (SPA) — TradeIndia style
+  router.push(url);
+};
+
 
   const navigateToAllServices = () => {
     if (user_type) {
@@ -492,10 +531,26 @@ const ServiceDetails = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col gap-2 px-0 md:px-0">
-      <div className="mx-auto w-full md:flex md:gap-2">
+    <div className="min-h-screen flex flex-col">
+       <div className="flex-1 max-w-full bg-[#f5f5f5] flex flex-col gap-2 p-2 md:p-4 overscroll-none">
+    <div
+  className="
+    mx-auto
+    bg-bme_white
+    rounded-2xl
+    shadow-lg
+    border
+    p-4 md:p-6
+    flex flex-col gap-6
+    w-full max-w-[1800px]
+    min-h-[calc(100vh-64px)]
+    relative
+  "
+>
+
+      <div className="mx-auto w-full md:flex md:gap-2 relative min-h-full">
         {/* Left: Image & Media Gallery */}
-        <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center items-start gap-4">
+        <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center sticky top-20 self-start items-start gap-4 max-h-[calc(100vh-100px)]">
           <div className="flex-col justify-center items-center gap-4 hidden md:flex">
             {imageUrls.map((media, index) => (
               <div
@@ -515,7 +570,13 @@ const ServiceDetails = () => {
                 ) : media.endsWith(".pdf") ? (
                   null
                 ) : (
-                  <img src={media} alt={`Thumbnail ${index}`} onContextMenu={(e) => e.preventDefault()} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'} />
+                  <Image
+                    src={media} alt={`Thumbnail ${index}`} 
+                    width={56}
+                    height={56} 
+                    onContextMenu={(e) => e.preventDefault()} 
+                    className="w-full h-full object-contain" 
+                  />
                 )}
               </div>
             ))}
@@ -553,7 +614,19 @@ const ServiceDetails = () => {
                           e.target.style.display = "none";
                         }} />
                     ) : (
-                      <img src={media} alt={`Media ${index}`} onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(media)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'} />
+                      <div className="relative w-full h-full">
+                        <Image
+                          src={media || "/assets/images/service-defaultImage.webp"}
+                          alt={`Media ${index}`}
+                          fill
+                          sizes="100vw"
+                          className="object-contain"
+                          priority={index === 0}  
+                          loading={index === 0 ? "eager" : "lazy"}
+                          onContextMenu={(e) => e.preventDefault()}
+                          onClick={() => openModal(media)}
+                        />
+                      </div>
                     )}
                   </SwiperSlide>
                 ))}
@@ -579,20 +652,39 @@ const ServiceDetails = () => {
                     e.target.style.display = "none";
                   }} />
               ) : (
-                <img src={selectedMedia} alt="Selected" onContextMenu={(e) => e.preventDefault()} onClick={() => openModal(selectedMedia)} className="w-full h-full object-contain" onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'} />
+                <Image
+                  src={selectedMedia}
+                  alt={service.title}  
+                  width={400}
+                  height={400}
+                  priority={true}
+                  onContextMenu={(e) => e.preventDefault()}
+                  onClick={() => openModal(selectedMedia)} 
+                  className="w-full h-full object-contain" 
+                />
               )}
             </div>
           </div>
         </div>
 
         {/* Right: Service Details */}
-        <div className="md:w-[60%] w-full bg-bme_white p-6 shadow rounded-lg overflow-auto">
+        <div
+          className="
+            md:w-[60%]
+            w-full
+            bg-bme_white
+            p-6
+            rounded-lg
+          "
+        >
           <div className="flex justify-between items-center">
             <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => {
               navigateToCompanyDetails(service);
             }}>
-              <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
-              <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
+              <h1 className="text-[28px] font-bold mb-2">{service.title} <span className="text-[20px]">({service.category})</span></h1>
+
+              <span className="hover:text-[#075cab] text-[14px]">{service.company_name || "N/A"} </span>
+              {/* <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span> */}
             </div>
             <div className="relative group">
                   {/* Default Share Icon */}
@@ -618,59 +710,9 @@ const ServiceDetails = () => {
                   </div>
                 </div>
           </div>
+          <hr className="border-0 h-[1px] bg-gray-300 my-4" />
 
-          <h1 className="text-h1 font-bold mb-2">{service.title} <span className=" ">({service.category})</span></h1>
-          <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey my-4">
-            {isExpanded ? (
-              service?.description?.split(" ").map((word, index) => {
-                if (urlPattern.test(word)) {
-                  return (
-                    <a
-                      key={index}
-                      href={word}
-                      className="cursor-pointer text-bme_blue underline"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {word}{" "}
-                    </a>
-                  );
-                }
-                return word + " ";
-              })
-            ) : (
-              getPreviewText(service.description)?.split(" ").map((word, index) => {
-                if (urlPattern.test(word)) {
-                  return (
-                    <a
-                      key={index}
-                      href={word}
-                      className="cursor-pointer text-bme_blue underline"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {word}{" "}
-                    </a>
-                  );
-                }
-                return word + " ";
-              })
-            )}
-
-            {!isExpanded && service?.description?.split(" ")?.length > 50 && (
-              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
-                {" "}
-                .. Read more
-              </span>
-            )}
-
-            {/* {isExpanded && (
-              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
-                {" "}
-                .. Read less
-              </span>
-            )} */}
-          </p>
+          
           {service?.status === "Available" ? (
             <div className="flex gap-2 items-end">
               {service?.price && (
@@ -682,6 +724,29 @@ const ServiceDetails = () => {
           ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
             <p className="text-red-500 font-semibold text-2xl">{service.status}</p>
           ) : null}
+
+          {/* <div className="flex items-center gap-2 my-4">
+  <span className="text-2xl font-bold">Price:</span>
+
+  <span
+    className="
+      text-[14px]
+      px-6
+      border
+      border-blue
+      rounded-3xl
+      p-2
+      mt-1
+      font-medium
+      text-bme_blue
+      cursor-pointer
+    "
+    onClick={() => getContactDetails(service.company_id)}
+  >
+    Get Price
+  </span>
+</div>
+ */}
 
           {/* Specifications */}
 
@@ -743,20 +808,35 @@ const ServiceDetails = () => {
 
             {service.company_id != user_id && (
               <button
-                type="button"
-                className={`custom-btn`}
-                onClick={(e) => {
-                  getContactDetails(service.company_id)
-                }}
-              >
-                Contact supplier
-              </button>
+                              type="button"
+                              onClick={(e) => {
+                                getContactDetails(service.company_id)
+                              }}
+                              className="
+                            
+                            flex items-center justify-center gap-2
+                            bg-[#006ca5]
+                            text-white text-[18px] font-medium
+                            px-6 py-2
+                            rounded-md w-[190px]
+                            hover:bg-[#064a8c]
+                            transition
+                          "
+                            >
+                              Contact Supplier
+                            </button>
             )}
             {(user_id != service.company_id) && (
               appliedServices?.includes(service.service_id) ? (
                 <button
                   type="button"
-                  className="custom-btn"
+                  className=" flex items-center justify-center gap-2
+              bg-[#006ca5]
+              text-white text-[18px] font-medium
+              px-6 py-2 w-[190px]
+              rounded-md
+              hover:bg-[#064a8c]
+              transition"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRevoke(service);
@@ -767,7 +847,13 @@ const ServiceDetails = () => {
               ) : (
                 <button
                   type="button"
-                  className="custom-btn"
+                  className=" flex items-center justify-center gap-2
+              bg-white border border-[#006ca5]
+              text-[#006ca5] text-[18px] font-medium
+              px-6 py-2
+              rounded-md w-[190px]
+              hover:text-white hover:bg-[#064a8c]
+              transition"
                   onClick={(e) => {
                     e.stopPropagation();
                     enquireService(service);
@@ -777,8 +863,59 @@ const ServiceDetails = () => {
                 </button>
               )
             )}
-
+            
           </div>
+          <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey text-[16px] my-4">
+            {isExpanded ? (
+              service?.description?.split(" ").map((word, index) => {
+                if (urlPattern.test(word)) {
+                  return (
+                    <a
+                      key={index}
+                      href={word}
+                      className="cursor-pointer text-bme_blue underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {word}{" "}
+                    </a>
+                  );
+                }
+                return word + " ";
+              })
+            ) : (
+              getPreviewText(service.description)?.split(" ").map((word, index) => {
+                if (urlPattern.test(word)) {
+                  return (
+                    <a
+                      key={index}
+                      href={word}
+                      className="cursor-pointer text-bme_blue underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {word}{" "}
+                    </a>
+                  );
+                }
+                return word + " ";
+              })
+            )}
+
+            {!isExpanded && service?.description?.split(" ")?.length > 50 && (
+              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
+                {" "}
+                .. Read more
+              </span>
+            )}
+
+            {/* {isExpanded && (
+              <span onClick={toggleExpand} className="cursor-pointer text-bme_blue">
+                {" "}
+                .. Read less
+              </span>
+            )} */}
+          </p>
           {isEnquiryModalOpen && (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
               <div className="bg-bme_white p-4 rounded-lg shadow-lg w-full max-w-md">
@@ -873,9 +1010,9 @@ const ServiceDetails = () => {
       </div>
 
       {/* Related services */}
-      <div className="bg-bme_white p-6 shadow rounded-lg">
+      <div className="bg-bme_white p-6 rounded-lg" >
         <div className="flex items-center justify-start mb-4">
-          <h2 className="text-h1 font-bold">Related services</h2>
+          <h2 className="text-2xl font-semi-bold">Related services</h2>
         </div>
 
         {relatedServiceLoading && (
@@ -884,69 +1021,80 @@ const ServiceDetails = () => {
 
         {filteredRelatedServices?.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 xl:grid-cols-6 gap-2">
               {filteredRelatedServices?.map((service) => (
                 <div
                   key={service.service_id}
-                  className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
+                  className="bg-bme_white bme-input rounded-lg dark:border  transition-transform duration-500 ease-in-out transform cursor-pointer border"
                   onClick={() => {
-                    navigateToServiceDetails(service);
+                    navigateToRelatedService(service);
                   }}
                 >
-                  <img
+                 <Image
+                    width={300}
+                    height={200}
+                    loading="lazy"
                     src={relatedServicesImageUrls[service.service_id] || setDefaultImage(service?.images[0])}
                     alt={service.title}
                     onContextMenu={(e) => e.preventDefault()}
-                    onError={(e) => e.target.src = '/assets/images/service-defaultImage.webp'}
                     className="w-full h-48 object-contain mb-4 p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service)}>
-                      <span className="font-bold">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
-                      <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
-                    </div>
-                    <h4 className="text-h1 font-semibold">{service.title?.slice(0, 25) || "N/A"} {service.title?.length > 25 && ".."} </h4>
-                    <p className="text-text_grey mb-4">({service.category?.slice(0, 25) || "N/A"} {service.category?.length > 25 && ".."})</p>
-                    <p className="text-text_grey mb-4">{service.description.slice(0, 30)}...</p>
-
-                    {service?.status === "Available" ? (
-                      <div className="flex gap-2 items-end h-[17px]">
-                        {service?.price ? (
-                          <span className="flex font-semibold text-xl items-center justify-center leading-none">
-                            <FaRupeeSign /> {service.price}
+                  <h4
+                      className="
+                        text-h1 
+                        font-semibold 
+                        line-clamp-2 
+                        leading-snug mb-1
+                        min-h-[2.6em] text-[13px]
+                      "
+                    >{service.title || "N/A"} </h4>
+                    {/* <div className="flex items-center justify-between mb-2">
+                      {service?.price ? (
+                        <div className="flex items-center gap-1">
+                          <span className="text-[16px] font-semibold text-black">₹</span>
+                          <span className="text-black font-semibold text-[16px]">
+                            {service.price}
                           </span>
-                        ) : (
-                          <button type="button" onClick={(e) => {
-                            e.stopPropagation();
-                            getContactDetails(service.company_id);
-                          }} className="flex items-center justify-center gap-1 hover:underline"><MdContactPhone className="w-5 h-5" /> Contact supplier </button>
+                        </div>
+                      ) : (
+                        service?.company_id !== user_id && (
+                          <span
+                            className="text-[12px] px-4 border border-blue rounded-3xl p-1 font-medium text-bme_blue cursor-pointer"
+                            onClick={() => getContactDetails(service?.company_id)}
+                          >
+                            Get Price
+                          </span>
                         )
-                        }
-                      </div>
-                    ) : service?.status === "Out of Stock" || service?.status === "Discontinued" ? (
-                      <p className="text-red-500 font-semibold text-xl">{service.status}</p>
-                    ) : null}
-
-                    <div className="flex justify-start space-x-3 mt-3">
-                      <button
-                        className="custom-btn"
-                        onClick={() => navigateToServiceDetails(service)}
-                      >
-                        View more
-                      </button>
-                      {service.company_id != user_id && (
-                        <button
-                          type="button"
-                          className={`custom-btn`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            getContactDetails(service.company_id);
-                          }}
-                        >
-                          Contact
-                        </button>
                       )}
+                    </div> */}
+                     <div className="flex flex-col justify-start mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(service)}>
+                      <span className="
+                        text-h1  
+                        line-clamp-2 
+                        leading-snug
+                        min-h-[2.6em] text-[11px]
+                      ">{service?.company_name}</span>
                     </div>
+
+                    <button
+                  onClick={() => {
+                    navigateToRelatedService(service);
+                  }}
+                                          className="
+                                            w-full
+                                            flex items-center justify-center gap-2
+                                            bg-[#006ca5]
+                                            text-white text-sm font-medium
+                                            px-3 py-2
+                                            rounded-md
+                                            hover:bg-[#064a8c]
+                                            transition
+                                          "
+                                        >
+                                          View More
+                                        </button>
+                    
                   </div>
                 </div>
               ))}
@@ -999,25 +1147,11 @@ const ServiceDetails = () => {
 
                   </div>
                 )}
-                {/* {contactDetails.company_email_id && (
-                   <div className="flex justify-start items-center pt-1">
-                     <p className="w-48">company email id</p>
- 
- 
-                     <a href={`mailto:${contactDetails?.company_email_id}`} target="_blank" rel="noopener noreferrer" className="hover:text-blue-500 ">
-                       : {" "} {contactDetails?.company_email_id || "Not specified"}
-                     </a>
- 
-                   </div>
-                 )} */}
               </div>
             )}
           </div>
         </div>
       )}
-
-
-
       {isModalOpen && (
         <>
           <ImagePreviewModal
@@ -1030,15 +1164,10 @@ const ServiceDetails = () => {
         </>
       )}
       <CustomToastContainer />
-      <div className="w-full flex justify-center mt-4">
-        <button
-          onClick={() => router.back()}
-          className="custom-btn"
-        >
-          Back
-        </button>
-      </div>
     </div>
+    </div>
+    </div>
+   
   );
 };
 

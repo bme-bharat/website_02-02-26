@@ -5,7 +5,6 @@ import LoaderButton from "@/app/components/LoaderButton";
 import { AuthContext } from "@/app/context/AuthContext";
 import { FetchMoreContext } from "@/app/context/FetchMoreContext";
 import apiClient from "@/app/utils/apiClient";
-import Highlighter from "@/app/utils/SearchQueryHighlighter";
 import { CustomToastContainer } from "../CustomToastContainer";
 import { FaSearch, FaEdit, FaRupeeSign, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { MdDelete, MdContactPhone } from "react-icons/md";
@@ -17,12 +16,15 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import Loader from "../Loader";
 import { FaBuilding } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { IoPaperPlaneSharp } from "react-icons/io5";
+
 
 
 
 
 const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear, handleSearchResults }) => {
   const [isOpen, setIsOpen] = useState(false);
+
   const handleCheckboxChange = (category) => {
     const updatedCategories = selectedCategories.includes(category)
       ? selectedCategories.filter((c) => c !== category)
@@ -407,6 +409,8 @@ const ProductList = () => {
   const [resultCount, setResultCount] = useState(0);
   const isMounted = useRef(false);
   const [userId, setUserId] = useState("");
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+
 
 
 
@@ -415,41 +419,34 @@ const ProductList = () => {
     setFilteredProducts([]);
   }, [user]);
 
-  const navigateToProductDetails = (product) => {
-    const slug = product.title
+ const navigateToProductDetails = (product) => {
+  const slug = product.title
     .toLowerCase()
     .trim()
     .replace(/\s+/g, "-");
 
-  sessionStorage.setItem(
-  "selected_product_id",
-  product.product_id
-);
+  // 🔑 build url with product_id
+  let url = "";
 
+  if (user_type === "company") {
+    url = `/company-dashboard/product/${slug}?pid=${product.product_id}`;
+  } else if (user_type === "users") {
+    url = `/user-dashboard/product/${slug}?pid=${product.product_id}`;
+  } else if (user_type === "BME_ADMIN" || user_type === "BME_EDITOR") {
+    url = `/admin-dashboard/product/${slug}?pid=${product.product_id}`;
+  }
 
-    sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
-    sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
-    sessionStorage.setItem("productListScroll", window.scrollY);
-    sessionStorage.setItem("productImageUrls", JSON.stringify(productImageUrls));
-    if (user_type === 'company') {
-      router.push(`/company-dashboard/product/${slug}`);
-    } else if (user_type === 'users') {
-      router.push(`/user-dashboard/product/${slug}`);
-    } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-      router.push(`/admin-dashboard/product/${slug}`);
-    }
-  };
+  // 🔥 OPEN IN NEW TAB
+  window.open(url, "_blank", "noopener,noreferrer");
+};
+
 
   useEffect(() => {
-    const handleFocus = () => {
-      // Remove cached product list from sessionStorage
-      sessionStorage.removeItem("productList");
+  
       fetchProducts(true); // fetch fresh product list
-    };
 
-    window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
-  }, []);
+
+  },[]);
 
   const getContactDetails = async (company_id) => {
     try {
@@ -471,6 +468,8 @@ const ProductList = () => {
     }
   };
 
+
+  const PAGE_LIMIT = 20;
   const fetchProducts = async (reset = false, query = "", categories = selectedCategories) => {
     if (!reset && !lastEvaluatedKey) return;
 
@@ -494,7 +493,7 @@ const ProductList = () => {
       } else {
         params = {
           command: "getAllProducts",
-          limit: 200,
+          limit: PAGE_LIMIT,
           lastEvaluatedKey: reset ? null : lastEvaluatedKey,
         };
         endpoint = "/getAllProducts";
@@ -515,7 +514,7 @@ const ProductList = () => {
         setIsFetchingMoreContext(!!nextKey);
         if (reset) setResultCount(response.data.count || products.length);
 
-        getImageUrls(updatedProducts);
+        getImageUrls(products);
       } else if (response.data.status === "error" && reset) {
         setFilteredProducts([])
         setResultCount(0);
@@ -601,19 +600,34 @@ const ProductList = () => {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [filteredProducts, lastEvaluatedKey, productImageUrls]);
 
+  const loadMoreRef = useRef(null);
+
   useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY >= document.body.offsetHeight - 200 &&
-        !isFetchingMore &&
-        lastEvaluatedKey
-      ) {
-        fetchProducts(false, searchQuery);
+    if (!lastEvaluatedKey) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isFetchingMore) {
+          fetchProducts(false, searchQuery);
+        }
+      },
+      {
+        root: null,
+        rootMargin: "200px",
+        threshold: 0,
+      }
+    );
+
+    if (loadMoreRef.current) {
+      observer.observe(loadMoreRef.current);
+    }
+
+    return () => {
+      if (loadMoreRef.current) {
+        observer.unobserve(loadMoreRef.current);
       }
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isFetchingMore, lastEvaluatedKey, filteredProducts, searchQuery]);
+  }, [isFetchingMore, lastEvaluatedKey, searchQuery]);
 
   const product_category_data = Object.keys(product_category);
   const handleSearchResults = async (query, categories = selectedCategories) => {
@@ -656,20 +670,20 @@ const ProductList = () => {
   const [selectedCategories, setSelectedCategories] = useState([]);
 
   const slugify = (text = "") =>
-  text.toLowerCase().trim().replace(/\s+/g, "-");
+    text.toLowerCase().trim().replace(/\s+/g, "-");
 
 
   const navigateToCompanyDetails = (product) => {
     if (!product) return;
 
-      // 🔑 store selected company
-  sessionStorage.setItem(
-    "admin_selected_company",
-    JSON.stringify({
-      company_id: product.company_id,
-      company_name: product.company_name,
-    })
-  );
+    // 🔑 store selected company
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: product.company_id,
+        company_name: product.company_name,
+      })
+    );
 
     sessionStorage.setItem("productList", JSON.stringify(filteredProducts));
     sessionStorage.setItem("lastEvaluatedKey", lastEvaluatedKey);
@@ -704,7 +718,9 @@ const ProductList = () => {
   };
 
 
+
   const handleDelete = async (product) => {
+
     const product_id = product.product_id;
     const confirmDelete = window.confirm("Are you sure you want to delete this post?");
     if (confirmDelete) {
@@ -761,7 +777,7 @@ const ProductList = () => {
 
 
   return (
-    <div className="w-full min-h-screen bg-bme_grey mb-20 pb-32 relative">
+    <div className="w-full min-h-screen bg-[#f5f5f5]  relative">
       {/* 🔥 TOP BANNERS SECTION */}
       <div className="w-full bg-bme_grey px-4">
         <div>
@@ -771,58 +787,67 @@ const ProductList = () => {
         </div>
       </div>
 
+
+      {/* TOP FILTER BAR */}
+      <div className="flex items-center gap-3 px-5 mt-4">
+
+        {/* CATEGORIES BUTTON */}
+        <button
+          onClick={() => setCategoryModalOpen(true)}
+          className="flex items-center gap-2 px-4 py-3
+               border border-gray-300 rounded-lg
+               text-md font-medium bg-white hover:bg-gray-50"
+        >
+          Categories
+        </button>
+
+        {/* SEARCH BAR */}
+        <div className="relative w-full sm:w-[360px] md:w-[420px]">
+  <input
+    type="text"
+    placeholder="Search products..."
+    value={searchQuery}
+    onChange={(e) => handleSearchResults(e.target.value)}
+    onKeyDown={(e) => {
+      if (e.key === "Enter") handleSearchResults(searchQuery);
+      if (e.key === "Escape") handleSearchResults("");
+    }}
+    className="p-3 pl-10 border border-gray-300 rounded-lg
+               w-full focus:border-gray-400"
+  />
+  <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+</div>
+
+      </div>
+
+      {/* SELECTED CATEGORY CHIP */}
+{selectedCategories.length > 0 && (
+  <div className="flex items-center gap-2 px-5 mt-2">
+    {selectedCategories.map((cat) => (
+      <div
+        key={cat}
+        className="flex items-center gap-1 bg-blue-100 text-blue-800
+                   px-3 py-1 rounded-full text-sm font-medium"
+      >
+        <span>{cat}</span>
+
+        {/* ❌ CLEAR */}
+        <button
+          onClick={() => {
+            setSelectedCategories([]);
+            handleSearchResults(searchQuery, []);
+          }}
+          className="text-blue-600 hover:text-red-500"
+        >
+          ✕
+        </button>
+      </div>
+    ))}
+  </div>
+)}
       <div className="w-full m-0 mx-auto px-4 py-4">
         <div className="flex flex-col md:flex-row gap-2">
-          {/* Left Sidebar */}
-          <div className="w-full md:w-64 lg:w-80 shrink-0 md:h-[calc(100vh-2rem)]">
-            {/* 🔥 STICKY CONTAINER - Everything inside this div will stick */}
-            <div className="sticky top-4 space-y-4">
-              {/* Search */}
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search products..."
-                  value={searchQuery}
-                  onChange={(e) => handleSearchResults(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleSearchResults(searchQuery);
-                    if (e.key === "Escape") handleSearchResults("");
-                  }}
-                  className="p-3 pl-10 border border-gray-300 rounded-lg w-full focus:border-gray-200 focus:border-transparent transition-all"
-                />
-                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-              </div>
 
-              {/* Result Count - Moved INSIDE sticky container */}
-              {searchQuery && !loading && (
-                <p className="text-text_grey">
-                  {resultCount > 0 ? `${resultCount} products found` : "No products found"}
-                </p>
-              )}
-
-              {/* Admin Count - Moved INSIDE sticky container */}
-              {user_type === "BME_ADMIN" && !loading && (
-                <p className="text-text_grey">
-                  {resultCount > 0 ? `${resultCount} products found` : "No products found"}
-                </p>
-              )}
-
-              {/* Category Filter - Moved INSIDE sticky container */}
-              <div className="bg-bme_white p-4 rounded-lg shadow-sm border border-gray-200">
-                <CategoryFilter
-                  product_category_data={product_category_data}
-                  selectedCategories={selectedCategories}
-                  setSelectedCategories={(categories) => {
-                    setSelectedCategories(categories);
-                    handleSearchResults(searchQuery, categories);
-                  }}
-                  handleSearchResults={handleSearchResults}
-                  onClear={handleClearCategories}
-                />
-              </div>
-            </div>
-            {/* 🔥 END STICKY CONTAINER */}
-          </div>
 
           {/* Right Side - Product List */}
           <div className="flex-1">
@@ -832,185 +857,189 @@ const ProductList = () => {
               <div className=" grid
                 grid-cols-1        
                 md:grid-cols-2     
-                lg:grid-cols-2
-                xl:grid-cols-2
-                2xl:grid-cols-2   
+                lg:grid-cols-4
+                xl:grid-cols-4
+                2xl:grid-cols-5   
                 gap-2 sm:gap-3 md:gap-2 
               ">
                 {filteredProducts.map((product) => (
                   <div
                     key={product.product_id}
                     onClick={() => navigateToProductDetails(product)}
-                    className="p-4 bg-bme_white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 
-                              border min-h-56  border-gray-100 flex flex-col lg:flex-row group cursor-pointer group hover:scale-[1.015] hover:z-5"
+                    className="p-3 bg-bme_white rounded-xl shadow-sm hover:shadow-lg 
+               transition-all duration-300 border border-gray-100 h-[390px]
+               flex flex-col cursor-pointer 
+                w-full mx-auto"
                   >
-                    {/* Column 1: Image */}
-                    <div className="flex-shrink-0 w-full lg:w-1/3 mb-4 lg:mb-0 lg:mr-6">
-                      <div className="w-full p-5 h-48 lg:h-48 bg-white rounded-lg overflow-hidden flex items-center justify-center">
+                    {/* IMAGE – 60% */}
+                    <div className="w-full h-[55%] mb-2">
+                      <div className="w-full h-full bg-white rounded-lg overflow-hidden 
+                                      flex items-center justify-center">
                         {loading ? (
                           <div className="w-full h-full bg-gray-200 animate-pulse rounded"></div>
                         ) : productImageUrls[product.product_id] ? (
                           <img
                             src={productImageUrls[product.product_id]}
                             alt={product.title}
-                            className="w-full h-40 object-contain cursor-pointer group-hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-contain"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 rounded">
-                            {/* Keep your existing placeholder */}
+                          <div className="w-full h-full bg-gray-200 flex items-center 
+                                          justify-center text-gray-400 rounded">
+                            No Image
                           </div>
                         )}
                       </div>
                     </div>
+                    {/* DETAILS – 40% */}
+                    <div className="flex flex-col h-[45%]">
+                      {/* TITLE */}
+                      <h4 className="text-[13px] font-semibold text-gray-800 mb-1
+                        line-clamp-2 leading-[18px] min-h-[36px]">
+                        <SearchQueryHighlighter
+                          text={product.title}
+                          query={searchQuery}
+                          className="text-[13px]"
+                          nonHighlightClass="text-[13px]"
+                        />
+                      </h4>
+                      {/* PRICE + CONTACT */}
+                      <div className="flex items-center justify-between mb-2">
+                        {product?.price ? (
+                          <div
+                            className={`flex items-center gap-1 ${
+                              isProductOwner(product.company_id)
+                                ? "opacity-50 cursor-not-allowed"
+                                : ""
+                            }`}
+                          >
+                            <span className="text-[16px] font-semibold text-black">₹</span>
+                            <span className="text-black font-semibold text-[16px]">
+                              {product.price}
+                            </span>
+                          </div>
+                        ) : (
+                          <span
+                            className={`text-[11px] px-4 border rounded-3xl p-2 font-medium
+                              ${
+                                isProductOwner(product.company_id)
+                                  ? "text-gray-400 border-gray-300 cursor-not-allowed"
+                                  : "text-bme_blue border-blue cursor-pointer"
+                              }`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isProductOwner(product.company_id)) {
+                                getContactDetails(product?.company_id);
+                              }
+                            }}
+                          >
+                            Get Price
+                          </span>
+                        )}
 
-                    {/* Column 2: Product Details */}
-                    <div className="w-full lg:w-3/4 flex flex-col h-full">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isProductOwner(product.company_id)) {
+                              getContactDetails(product?.company_id);
+                            }
+                          }}
+                          className={`
+                            flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-md transition
+                            ${
+                              isProductOwner(product.company_id)
+                                ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                                : "bg-[#075cab] text-white hover:bg-[#064a8c]"
+                            }
+                          `}
+                        >
+                          <IoPaperPlaneSharp className="text-sm fill-white" />
+                          Contact Supplier
+                        </button>
 
-                      {/* TOP SECTION */}
+                      </div>
                       <div>
-
-                        {/* Product Title */}
-                        <h4 className="text-lg font-bold text-gray-800">
-                          <SearchQueryHighlighter text={product.title} query={searchQuery} maxLength={35} />
-                        </h4>
-
-                        {/* Category */}
-                        <p className="text-text_grey text-sm mb-1">
-                          ({product.category?.slice(0, 15) || "N/A"} {product.category})
-                        </p>
-
                         {/* Description */}
                         <p className="text-text_grey h-11 text-sm mb-1 line-clamp-2">
                           <SearchQueryHighlighter
                             text={product.description}
                             query={searchQuery}
-                            className="text-md font-normal"
-                            nonHighlightClass="text-md font-normal"
+                            className="text-[11px] font-normal"
+                            nonHighlightClass="text-[11px] font-normal"
                           />
                         </p>
+                      </div>
 
 
-                        {/* Company Name */}
+                      {/* COMPANY + VIEW MORE */}
+                      <div className="flex flex-col gap-1 mt-auto">
+                        <hr />
                         <div
-                          className="flex flex-col cursor-pointer"
+                          className="flex items-center gap-1"
                           onClick={(e) => {
                             e.stopPropagation();
                             navigateToCompanyDetails(product);
                           }}
                         >
-                          <div className="flex items-center gap-1">
-                            <FaBuilding className="text-sm" />
-                            <SearchQueryHighlighter
-                              maxLength={25}
-                              text={product?.company_name}
-                              query={searchQuery}
-                              className="text-sm text-gray-800 font-semibold"
-                              nonHighlightClass="text-sm text-gray-800 font-semibold"
-                            />
-                          </div>
+                          <SearchQueryHighlighter
+                            // maxLength={35}
+                            text={product?.company_name}
+                            query={searchQuery}
+                            className="text-[11px] font-semibold text-gray-800 hover:text-[#075cab] line-clamp-1"
+                            nonHighlightClass="text-[11px] hover:text-[#075cab] line-clamp-1"
+                          />
                         </div>
-
-                      </div>
-
-                      {/* BOTTOM SECTION – STAYS AT BOTTOM ALWAYS */}
-                      <div className="mt-auto">
-
-                        {/* Price OR Supplier Contact */}
-                        {product?.price ? (
-                          <div className="flex items-center ">
-                            <span className="text-xl text-blue-600 font-semibold mr-1">₹</span>
-                            <span className="text-blue-600 text-lg">{product.price}</span>
-                          </div>
-                        ) : (
+                        {!isAdmin && !isProductOwner(product.company_id) && (
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              getContactDetails(product?.company_id);
+                              navigateToProductDetails(product);
                             }}
-                            className="flex items-center gap-1 hover:underline text-blue-600 text-lg "
+                            className="text-blue-600 text-[11px] text-right -mb-3"
                           >
-                            <MdContactPhone className="w-5 h-5" />
-                            Contact supplier
+                            View More...
                           </button>
                         )}
+                        {(isAdmin || isProductOwner(product.company_id)) && (
+                        <div className="flex gap-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditPress(product.product_id);
+                            }}
+                            className="flex items-center gap-1 px-2 py-1 text-xs 
+                            border border-blue-500 rounded hover:bg-blue-50"
+                          >
+                            <FaEdit /> Edit
+                          </button>
 
-                        {/* CONTACT + VIEW MORE */}
-                        <div className="flex items-center justify-between gap-3 ">
-
-                          {/* CONTACT BUTTON – only for users / other companies */}
-                          {!isAdmin && !isProductOwner(product.company_id) && (
-                            <button
-                              className="custom-btn py-1 px-3 text-sm w-24"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                getContactDetails(product?.company_id);
-                              }}
-                            >
-                              Contact
-                            </button>
-                          )}
-
-                          {/* VIEW MORE – users & companies (not admin) */}
-                          {!isAdmin && (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigateToProductDetails(product);
-                              }}
-                              className="text-blue-600 text-sm mt-3"
-                            >
-                              View More...
-                            </button>
-                          )}
-
-                          {/* ✅ EDIT + DELETE – ADMIN OR PRODUCT OWNER */}
-                          {(isAdmin || isProductOwner(product.company_id)) && (
-                            <div className="relative z-20 flex gap-3 mt-1 mb-2">
-
-                              {/* EDIT */}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleEditPress(product.product_id);
-                                }}
-                                className="flex items-center gap-1 px-3 py-1 text-sm rounded-md
-                   border border-blue-500 text-black hover:bg-blue-50"
-                              >
-                                <FaEdit />
-                                Edit
-                              </button>
-
-                              {/* DELETE – ADMIN OR PRODUCT OWNER */}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDelete(product);
-                                }}
-                                className="flex items-center gap-1 px-3 py-1 text-sm rounded-md
-                   border border-red-500 text-black hover:bg-red-50"
-                              >
-                                <MdDelete />
-                                Delete
-                              </button>
-
-                            </div>
-                          )}
-
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDelete(product);
+                            }}
+                            className="flex items-center gap-1 px-2 py-1 text-xs 
+                   border border-red-500 rounded hover:bg-red-50"
+                          >
+                            <MdDelete /> Delete
+                          </button>
                         </div>
-
-
-
+                      )}
                       </div>
+
+                      
 
                     </div>
 
-
                   </div>
                 ))}
+
               </div>
             ) : (
               !loading && !searchQuery && (
-                <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-100">
+                <div className="bg-white rounded-xl p-8 text-center min-h-[calc(100vh-64px)] shadow-sm border border-gray-100">
                   <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center text-gray-400">
                     <FaSearch className="text-xl" />
                   </div>
@@ -1075,6 +1104,67 @@ const ProductList = () => {
 
       )}
 
+      {categoryModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
+
+          <div className="bg-white text-gray-800 w-full max-w-md rounded-xl shadow-lg p-4">
+
+
+            {/* MODAL HEADER */}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-lg font-semibold">All Categories</h3>
+              <button
+                onClick={() => {
+                  setSelectedCategories([cat]);
+                  handleSearchResults(searchQuery, [cat]);
+                  setCategoryModalOpen(false);
+                }}
+
+                className="text-gray-500 hover:text-black"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* CATEGORY LIST */}
+            <div className="max-h-[60vh] overflow-y-auto space-y-2">
+
+              {product_category_data.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategories([cat]);
+                    handleSearchResults(searchQuery, [cat]);
+                    setCategoryModalOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-md
+               bg-white hover:bg-gray-100"
+                >
+                  <span className="text-gray-800 text-sm block">
+                    {cat}
+                  </span>
+                </button>
+              ))}
+
+            </div>
+
+            {/* CLEAR */}
+            <button
+              onClick={() => {
+                setSelectedCategories([]);
+                handleSearchResults(searchQuery, []);
+                setCategoryModalOpen(false);
+              }}
+              className="mt-4 text-sm text-blue-600 hover:underline"
+            >
+              Clear filters
+            </button>
+          </div>
+        </div>
+      )}
+
+
       {/* Contact modal */}
       {openDiv && user_id !== contactDetails.target_user_id && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
@@ -1100,10 +1190,19 @@ const ProductList = () => {
         </div>
       )}
 
+      <div
+        ref={loadMoreRef}
+        className="min-h-[80px] flex justify-center items-center"
+      >
+        {isFetchingMore ? <Loader /> : null}
+      </div>
+
+      {/* console.log("COMPANY FULL DATA 👉", product); */}
+
+
       <CustomToastContainer />
     </div>
   );
 };
 
 export default ProductList;
-{/* Floating scroll-to-top button */ }

@@ -1,5 +1,5 @@
 'use client'
-import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
+import React, { useContext, useEffect,useState } from "react";
 import { GrPowerReset } from "react-icons/gr";
 import { useRouter } from "next/navigation";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
@@ -11,13 +11,12 @@ import CompanyJobs from "@/app/components/Profile/CompanyJobs";
 import UserResources from "@/app/components/Profile/UserResources";
 import CompanyServices from "@/app/components/Profile/CompanyServices";
 import { AuthContext } from "@/app/context/AuthContext";
-import { TiInfo } from "react-icons/ti";
 import { ImCross } from "react-icons/im";
 import { FaShareAlt } from "react-icons/fa";
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
 import UserProfileImage from "@/app/components/UI/UserProfileImage";
-import ImageZoomModal from "@/app/utils/ImageZoomModal";
+import Image from "next/image";
 
 const CompanyDetails = ({ company_id }) => {
   const router = useRouter();
@@ -47,7 +46,7 @@ const CompanyDetails = ({ company_id }) => {
   const [contactDetails, setContactDetails] = useState([]);
   const [openDiv, setOpenDiv] = useState(false);
   const [activeTab, setActiveTab] = useState('products');
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (isModalOpen) {
       // Save the current scroll position
       const scrollY = window.scrollY;
@@ -245,11 +244,12 @@ const CompanyDetails = ({ company_id }) => {
     const postUrl = `${window.location.origin}/company/${item?.company_id}/${company.company_name}`;
 
     return (
-      <div className="flex items-center gap-1 p-1 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm transition-colors duration-300">
+      <div className="flex items-center gap-1 p-1 bg-[#f5f5f5] dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm transition-colors duration-300">
         <span className="text-sm font-medium text-gray-700 dark:text-gray-300 mr-2">Share:</span>
 
         <div className="flex items-center gap-1">
           <button
+            aria-label="Copy link to clipboard"
             onClick={() => {
               navigator.clipboard.writeText(postUrl).then(() => {
                 toast.success("Link copied to clipboard!");
@@ -313,6 +313,7 @@ const CompanyDetails = ({ company_id }) => {
                 <div className="flex justify-between items-center mb-6 pb-2">
                   {/* Back Button - Left */}
                   <button 
+                    aria-label="back"
                     className="flex items-center gap-2 text-gray-600 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-1.5 rounded-md transition-all duration-200 group"
                     onClick={() => router.back()}
                   >
@@ -325,7 +326,7 @@ const CompanyDetails = ({ company_id }) => {
                   {/* Share Button - Right with Hover Effect */}
                   <div className="relative group">
                     {/* Default Share Icon */}
-                    <button className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <button aria-label="Open share options" className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                       <svg
                         className="w-5 h-5 text-gray-600 dark:text-gray-300"
                         fill="none"
@@ -617,86 +618,73 @@ const CompanyDetails = ({ company_id }) => {
         </div>
             
         {/* Enhanced Image Modal */}
-        {isModalOpen && (
-          <div
-            className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-            onClick={closeModal}
-          >
-            <div
-              className="relative max-w-7xl max-h-full"
-              onClick={(e) => e.stopPropagation()}
-              onMouseUp={handleMouseUp}
-              onMouseLeave={handleMouseUp}
-            >
-              <img
-                src={modalImage}
-                alt="Enlarged view"
-                onDragStart={(e) => e.preventDefault()}
-                onContextMenu={(e) => e.preventDefault()}
-                style={{
-                  transform: `scale(${zoomLevel})`,
-                  transition: 'transform 0.3s',
-                  maxWidth: '95vw',
-                  maxHeight: '95vh',
-                  objectFit: 'contain',
-                  position: 'relative',
-                  top: imagePosition.top,
-                  left: imagePosition.left,
-                }}
-                className={`rounded-lg ${zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'}`}
-                onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
-                onMouseMove={(e) => {
-                  if (zoomLevel > 1 && isDragging) {
-                    handleMouseMove(e);
-                  }
-                }}
-              />
+      {isModalOpen && (
+  <div
+    className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50"
+    onClick={closeModal}
+  >
+    <div
+      className="relative flex items-center justify-center w-full h-full"
+      onClick={(e) => e.stopPropagation()}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      <Image
+        src={modalImage}
+        alt="Enlarged view"
+        width={1200}
+        height={1200}
+        sizes="(max-width: 768px) 90vw, 1200px"
+        unoptimized
+        draggable={false}
+        style={{
+          transform: `translate(${imagePosition.left}px, ${imagePosition.top}px) scale(${zoomLevel})`,
+          transformOrigin: 'center center',
+          maxWidth: '95vw',
+          maxHeight: '95vh',
+          objectFit: 'contain',
+        }}
+        className={`select-none ${
+          zoomLevel > 1
+            ? isDragging
+              ? 'cursor-grabbing'
+              : 'cursor-grab'
+            : 'cursor-default'
+        }`}
+        onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
+        onMouseMove={(e) => {
+          if (zoomLevel > 1 && isDragging) handleMouseMove(e);
+        }}
+      />
 
-                <ImageZoomModal
-                  imageUrl={modalImage}
-                  isOpen={isModalOpen}
-                  onClose={closeModal}
-                  defaultImage="/assets/images/company-defaultImage.jpg"
-                />
+      {/* Close button */}
+      <button
+        aria-label="Close image preview"
+        className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-60 text-xl text-white rounded-full"
+        onClick={closeModal}
+      >
+        &times;
+      </button>
 
-              {/* Modal Controls */}
-              <button
-                className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors z-10"
-                onClick={closeModal}
-              >
-                &times;
-              </button>
+      {/* Controls */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-5 ">
+        <button className="text-md border bg-white rounded-md p-2" onClick={() => handleZoom(0.2)}>Zoom In +</button>
+        <button className="text-md border bg-white rounded-md p-2"  onClick={() => handleZoom(-0.2)}>Zoom Out -</button>
+        <button className="text-md border bg-white rounded-md p-2" onClick={resetbtn}>
+          <GrPowerReset />
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
-              <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-3">
-                <button
-                  onClick={() => handleZoom(0.2)}
-                  className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
-                >
-                  Zoom In +
-                </button>
-                <button
-                  onClick={() => handleZoom(-0.2)}
-                  className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
-                >
-                  Zoom Out -
-                </button>
-                <button
-                  onClick={resetbtn}
-                  className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium flex items-center gap-2"
-                >
-                  <GrPowerReset className="w-4 h-4" />
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Enhanced Contact Details Modal */}
         {openDiv && user_id != contactDetails.target_user_id && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl max-w-md w-full p-6 relative transition-colors duration-300">
               <button
+                aria-label="Close contact details"
                 onClick={() => setOpenDiv(false)}
                 className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
               >

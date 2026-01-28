@@ -1,7 +1,7 @@
 
 'use client'
 
-import React, { useState, useContext, useEffect, useLayoutEffect } from "react";
+import React, { useState, useLayoutEffect } from "react";
 import { GrPowerReset } from "react-icons/gr";
 import { useRouter } from "next/navigation";
 import Loader from "@/app/components/Loader";
@@ -26,7 +26,7 @@ console.log('job,job', job)
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
-  const [appliedJobs, setAppliedJobs] = useState([]);
+  
   const fetchCompanyJobPosts = async (post_id) => {
     let Job = {}
     try {
@@ -141,7 +141,7 @@ const closeModal = () => {
   }
 
   const SharePost = ({ item }) => {
-   const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}`;
+   const postUrl = `${window.location.origin}/publicPages/jobs/post/${item?.post_id}/${item?.job_title}/`;
 
     return (
       <div className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm transition-colors duration-300">

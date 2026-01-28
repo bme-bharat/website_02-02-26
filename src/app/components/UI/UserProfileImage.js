@@ -33,7 +33,7 @@ const alphabetColors = {
 const UserProfileImage = ({
     name = '',
     size = 48,
-    textColor = '#fff',
+    textColor = '#075cab',
     backgroundColor = 'transparent',
     fontSize = 20,
     className = '',
@@ -65,7 +65,7 @@ const UserProfileImage = ({
             style={{
                 width: list ? "100%" : size,
                 height: size,
-                backgroundColor: hasImage ? 'transparent' : bgColor,
+                backgroundColor: hasImage ? 'transparent' : '#e7f0fa',
                 color: textColor,
                 fontSize: fontSize,
             }}
@@ -77,7 +77,7 @@ const UserProfileImage = ({
                     alt={name || 'Avatar'}
                     width={size}
                     height={size}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain rounded-none"
                     onError={(e) => {
                         e.currentTarget.style.display = 'none';
                     }}

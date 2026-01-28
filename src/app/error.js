@@ -10,7 +10,7 @@ export default function DashboardError({ error, reset }) {
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-bme_grey p-6">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#f5f5f5] p-6">
       <div className="w-full max-w-md bg-bme_white rounded-xl shadow-lg p-8 text-center">
         <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-black">
           <ExclamationTriangleIcon className="h-6 w-6 text-red-600" />

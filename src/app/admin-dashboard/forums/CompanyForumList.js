@@ -300,20 +300,12 @@ const CompanyForumList = () => {
     .replace(/[^a-z0-9-]/g, "");
 
 const navigateToUserDetails = (item) => {
-  const { user_id, user_type, author } = item;
+  const { user_id } = item;
 
-  const slug = slugify(author);
-
-  // 🔥 SAME AS COMPANIES – SAVE ID LOCALLY
-  localStorage.setItem("USER_PROFILE_ID", user_id);
-
-  const path =
-    user_type === "company"
-      ? `/company-dashboard/company/${slug}`
-      : `/company-dashboard/users/${slug}`;
-
-  router.push(path);
+  router.push(`/admin-dashboard/users/${user_id}`);
 };
+
+
 
 
 
@@ -453,7 +445,7 @@ const navigateToUserDetails = (item) => {
   
   // Main render
   return (
-    <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto w-full ">
+    <div className="flex flex-col sm:flex-row justify-center py-2 bg-[#f5f5f5] mx-auto w-full ">
 
       {/* Sidebar*/}
       <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">

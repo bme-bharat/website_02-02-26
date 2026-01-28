@@ -10,7 +10,7 @@ export default function Changelog() {
             <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
                 {/* Header */}
                 <div className=" flex justify-center items-center gap-6 text-center mb-6">
-                    <div className="hidden md:block" onClick={() => router.push('/')}>
+                    <div className="hidden md:block">
                         <img
                             src={'/assets/images/logo-crop.png'}
                             alt="Logo"

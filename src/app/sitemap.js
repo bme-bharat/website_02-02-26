@@ -48,12 +48,11 @@ export default async function sitemap() {
 
     forumSitemap = posts.map((post) => {
       const postDate = formatSitemapDate(post.posted_on);
-      const postUrl =
-        post?.isTrending === "yes"
-          ? `${baseUrl}/trending/comment/${post?.forum_id}`
-          : `${baseUrl}/latest/comment/${post?.forum_id}`;
-
-      return { url: postUrl, lastModified: postDate, priority: 0.9 };
+      return {
+         url: `${baseUrl}/publicPages/forums/${post?.forum_id}`,
+         lastModified: postDate,
+         priority: 0.9
+         };
     });
   } catch (error) {
     console.error("Forum Posts Sitemap generation error:", error);
@@ -107,7 +106,7 @@ export default async function sitemap() {
     jobsSitemap = jobs.map((post) => {
       const postDate = formatSitemapDate(post.job_post_created_on);
       return {
-        url: `${baseUrl}/publicPages/jobs/post/${post?.post_id}/`,
+        url: `${baseUrl}/publicPages/jobs/${post?.post_id}/`,
         lastModified: postDate,
         priority: 0.8,
       };

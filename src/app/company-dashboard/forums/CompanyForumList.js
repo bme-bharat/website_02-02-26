@@ -17,11 +17,6 @@ import { v4 as uuidv4 } from 'uuid';
 
 import axios from 'axios';
 
-
-
-
-
-
 import { FaCloudUploadAlt, FaFileAlt, FaTimes } from 'react-icons/fa';
 import compressImage from '@/app/components/ImageCompressor';
 import { FiImage, FiVideo } from 'react-icons/fi';
@@ -611,51 +606,115 @@ const fetchPosts = useCallback(async (initialLoad = false) => {
     };
 
   // Fetch images for posts
-  const fetchImagesForPosts = async (posts) => {
-    const newImageUrls = {};
-    const newImageUrlsProfile = {};
-    const newImageUrlsThumbnail = {};
+ const fetchImagesForPosts = async (posts) => {
+  // ✅ 1. READ CACHE (default empty objects)
+  const cachedImages = JSON.parse(
+    sessionStorage.getItem("forum_imageUrls") || "{}"
+  );
+  const cachedProfiles = JSON.parse(
+    sessionStorage.getItem("forum_imageUrlsProfile") || "{}"
+  );
+  const cachedThumbnails = JSON.parse(
+    sessionStorage.getItem("forum_imageUrlsThumbnail") || "{}"
+  );
 
-    await Promise.all(
-      posts.map(async (post) => {
-        try {
-          // Fetch post image if exists
-          if (post.fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+  // ✅ 2. LOAD CACHE INTO STATE (but DO NOT return)
+  setImageUrls(prev => ({ ...cachedImages, ...prev }));
+  setImageUrlsProfile(prev => ({ ...cachedProfiles, ...prev }));
+  setImageUrlsThumbnail(prev => ({ ...cachedThumbnails, ...prev }));
+
+  const newImageUrls = {};
+  const newImageUrlsProfile = {};
+  const newImageUrlsThumbnail = {};
+
+  await Promise.all(
+    posts.map(async (post) => {
+      try {
+        // 🔹 Post media (only if NOT in cache)
+        if (post.fileKey && !cachedImages[post.forum_id]) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.fileKey,
-            });
-            if (res.data) newImageUrls[post.forum_id] = res.data;
-          }
+            }
+          );
+          if (res.data) newImageUrls[post.forum_id] = res.data;
+        }
 
-          // Fetch thumbnail if exists
-          if (post.thumbnail_fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+        // 🔹 Thumbnail (only if NOT in cache)
+        if (
+          post.thumbnail_fileKey &&
+          !cachedThumbnails[post.forum_id]
+        ) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.thumbnail_fileKey,
-            });
-            if (res.data) newImageUrlsThumbnail[post.forum_id] = res.data;
-          }
+            }
+          );
+          if (res.data)
+            newImageUrlsThumbnail[post.forum_id] = res.data;
+        }
 
-          // Fetch profile image if exists
-          if (post.author_fileKey) {
-            const res = await apiClient.post(process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT, {
+        // 🔹 Author profile image (only if NOT in cache)
+        if (
+          post.author_fileKey &&
+          !cachedProfiles[post.forum_id]
+        ) {
+          const res = await apiClient.post(
+            process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_ENDPOINT,
+            {
               command: process.env.NEXT_PUBLIC_GET_OBJECT_SIGNED_URL_COMMAND,
               key: post.author_fileKey,
-            });
-            if (res.data) newImageUrlsProfile[post.forum_id] = res.data;
-          }
-        } catch (error) {
-          console.error("Error fetching images for post:", error);
+            }
+          );
+          if (res.data)
+            newImageUrlsProfile[post.forum_id] = res.data;
         }
-      })
-    );
+      } catch (error) {
+        console.error("Forum image fetch error:", error);
+      }
+    })
+  );
 
-    // Update state with new images
-    setImageUrls(prev => ({ ...prev, ...newImageUrls }));
-    setImageUrlsProfile(prev => ({ ...prev, ...newImageUrlsProfile }));
-    setImageUrlsThumbnail(prev => ({ ...prev, ...newImageUrlsThumbnail }));
-  };
+  // ✅ 3. UPDATE STATE + WRITE BACK TO CACHE
+  if (Object.keys(newImageUrls).length > 0) {
+    setImageUrls(prev => {
+      const updated = { ...prev, ...newImageUrls };
+      sessionStorage.setItem(
+        "forum_imageUrls",
+        JSON.stringify(updated)
+      );
+      return updated;
+    });
+  }
+
+  if (Object.keys(newImageUrlsProfile).length > 0) {
+    setImageUrlsProfile(prev => {
+      const updated = { ...prev, ...newImageUrlsProfile };
+      sessionStorage.setItem(
+        "forum_imageUrlsProfile",
+        JSON.stringify(updated)
+      );
+      return updated;
+    });
+  }
+
+  if (Object.keys(newImageUrlsThumbnail).length > 0) {
+    setImageUrlsThumbnail(prev => {
+      const updated = { ...prev, ...newImageUrlsThumbnail };
+      sessionStorage.setItem(
+        "forum_imageUrlsThumbnail",
+        JSON.stringify(updated)
+      );
+      return updated;
+    });
+  }
+};
+
+
 
   // Fetch user profile image
   const fetchUserProfileImage = async () => {
@@ -1350,7 +1409,7 @@ const handleEditSubmission = async (event) => {
 
   // Main render
   return (
-    <div className="flex flex-col sm:flex-row justify-center py-2 bg-bme_grey mx-auto w-full ">
+    <div className="flex flex-col sm:flex-row justify-center py-2 bg-[#f5f5f5] mx-auto w-full ">
 
       {/* Sidebar*/}
       <div className="w-full md:w-2/12 bg-bme_white p-3 pt-3 mt-3 mb-8 rounded-lg h-auto md:h-screen sticky top-24 space-y-6 hidden lg:block border border-gray-300">

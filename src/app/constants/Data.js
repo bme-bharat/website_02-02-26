@@ -2308,6 +2308,26 @@ Download BME Bharat now and start building your biomedical career with verified 
 export const changelogData = [
 
   {
+  "date": "28/01/2026",
+  "major": [
+    "Jobs, products, and services pages redesigned with improved performance",
+    "Job details page updated across dashboards with SEO fixes",
+    "Overall page speed and performance improvements on main pages"
+  ],
+  "minor": [
+    "Pagination added to products, jobs, companies, forum, and services pages",
+    "Companies section design updated in home screen with auto sliding cards",
+    "Admin dashboard enhanced with user tracking history and job count fixes"
+  ],
+  "patch": [
+    "Fixed small visual inconsistencies in responsive layouts",
+    "Optimized image rendering and caching for better page speed",
+    "Redirection and profile image fallback issues resolved"
+  ]
+},
+
+
+  {
   "date": "03/01/2026",
   "major": [
     "Navigation URLs improved by replacing internal IDs with readable entity names for companies, users, products, and services",

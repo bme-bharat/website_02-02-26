@@ -153,7 +153,10 @@ function Client_UserHomeForumSection() {
             </p>
 
             <p className="text-md text-text_grey line-clamp-3 min-h-[60px]">
-              {item.forum_body?.replace(/<[^>]+>/g, "") || ""}
+              {item.forum_body
+                ?.replace(/<[^>]+>/g, "")   // remove tags
+                .replace(/&nbsp;/g, " ")   // 🔥 fix this
+                .trim() || ""}
             </p>
           </div>
 
@@ -217,8 +220,6 @@ function Client_UserHomeForumSection() {
               2xl:grid-cols-4
             "
           >
-
-
             {Array.isArray(forums) &&
               forums.slice(0, sliceCount).map((forum) => (
                 <div key={forum.forum_id} className="company-card">

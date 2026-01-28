@@ -1,13 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-    // ✅ Force trailing slash (SEO consistency)
   trailingSlash: true,
+
   images: {
     domains: ['d106w2wab326cr.cloudfront.net'],
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30, // ✅ 30 days (IMAGES ONLY)
   },
-  
-  // ✅ Force www → non-www (301 redirect)
+
   async redirects() {
     return [
       {
@@ -19,27 +20,23 @@ const nextConfig = {
           },
         ],
         destination: "https://bmebharat.com/:path*",
-        permanent: true, // 301
+        permanent: true,
       },
     ];
   },
+
   async headers() {
     return [
       {
         source: "/apple-app-site-association",
-        headers: [
-          { key: "Content-Type", value: "application/json" }
-        ],
+        headers: [{ key: "Content-Type", value: "application/json" }],
       },
       {
         source: "/.well-known/assetlinks.json",
-        headers: [
-          { key: "Content-Type", value: "application/json" }
-        ],
-      }
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
     ];
   },
 };
-
 
 export default nextConfig;
