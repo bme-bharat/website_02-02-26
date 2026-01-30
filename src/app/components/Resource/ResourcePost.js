@@ -45,55 +45,40 @@ const ResourcePost = () => {
 
 
 
-  const handleFileChange = async (event) => {
-    const selectedFile = event.target.files[0];
-    if (!selectedFile) return;
+  const ALLOWED_DOCUMENT_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "text/plain",
+  "text/csv",
+  "application/rtf",
+];
 
-    const fileType = selectedFile.type;
-    const isImage = fileType.startsWith("image");
-    const isVideo = fileType.startsWith("video");
+const handleFileChange = (event) => {
+  const selectedFile = event.target.files[0];
+  if (!selectedFile) return;
 
-    const isDocument = fileType === "application/pdf" ||
-      fileType === "application/msword" ||
-      fileType.startsWith("application/vnd.openxmlformats-officedocument") ||
-      fileType === "text/plain" ||
-      fileType === "application/rtf";
+  if (!ALLOWED_DOCUMENT_TYPES.includes(selectedFile.type)) {
+    toast.error("Only document files are allowed (PDF, DOC, DOCX, XLS, PPT, TXT, CSV)");
+    event.target.value = "";
+    return;
+  }
 
-    if (!isImage && !isVideo && !isDocument) {
-      toast.error("Invalid file type. Please upload an image, video, or document (PDF, DOC, DOCX, TXT, RTF).");
-      return;
-    }
+  // size limit (example: 5MB)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+    toast.error("File size exceeds 5MB");
+    event.target.value = "";
+    return;
+  }
 
+  setFile(selectedFile);
+  setFileType(selectedFile.type);
+};
 
-    if (isVideo) {
-      const videoElement = document.createElement("video");
-      videoElement.preload = "metadata";
-
-      videoElement.onloadedmetadata = () => {
-        window.URL.revokeObjectURL(videoElement.src); // Clean up
-        const durationInSeconds = videoElement.duration;
-
-        if (durationInSeconds > 1800) {
-          toast.error("Video duration exceeds 30 minutes.");
-          setFile(null);
-        } else {
-          setFile(selectedFile);
-          setFileType(selectedFile.type);
-        }
-      };
-
-      videoElement.onerror = () => {
-        toast.error("Invalid video file.");
-        setFile(null);
-      };
-
-      videoElement.src = URL.createObjectURL(selectedFile);
-    }
-
-    setFile(selectedFile);
-    setFileType(selectedFile.type);
-
-  };
 
   const isHtmlContentEmpty = (html) => {
     const temp = document.createElement("div");
@@ -498,7 +483,19 @@ const getMediaDimensions = (file) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*,application/*,text/*"
+              accept="
+              application/pdf,
+              application/msword,
+              application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+              application/vnd.ms-excel,
+              application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+              application/vnd.ms-powerpoint,
+              application/vnd.openxmlformats-officedocument.presentationml.presentation,
+              text/plain,
+              text/csv,
+              application/rtf
+              "
+
               onChange={handleFileChange}
               className="hidden"
             />

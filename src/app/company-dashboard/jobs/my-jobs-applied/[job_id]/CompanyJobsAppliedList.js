@@ -55,7 +55,7 @@ const CompanyJobsAppliedList = ({ post }) => {
 
   const renderJobItem = (item) => (
     <div
-      className="p-4 w-full mx-auto bme-card-border rounded-lg mb-4 cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
+      className="p-4 w-[400px] mx-auto  bme-card-border rounded-lg mb-4 cursor-pointer bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
       key={item.user_id}
       onClick={() => handleCardClick(item)}
     >

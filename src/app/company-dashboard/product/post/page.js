@@ -80,19 +80,39 @@ const ProductPostScreen = () => {
   const product_sub_category_data = productData.category ? product_category[productData.category] : [];
 
   const handleImageChange = (index, event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const newImages = [...images];
-      newImages[index] = file;
+  const file = event.target.files[0];
+  if (!file) return;
 
-      // Add a new placeholder if this is the last image and the total images are less than 4
-      if (index === images?.length - 1 && newImages?.length < 4) {
-        newImages.push(null);
-      }
+  // 🚫 BLOCK GIF explicitly
+  if (file.type === "image/gif") {
+    toast.error("GIF images are not allowed");
+    event.target.value = "";
+    return;
+  }
 
-      setImages(newImages);
-    }
-  };
+  // ✅ Allow only these
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    toast.error("Only JPG, PNG and WEBP images are allowed");
+    event.target.value = "";
+    return;
+  }
+
+  const newImages = [...images];
+  newImages[index] = file;
+
+  if (index === images.length - 1 && newImages.length < 4) {
+    newImages.push(null);
+  }
+
+  setImages(newImages);
+};
+
 
   // Handle image removal
   const handleRemoveImage = (index) => {
@@ -1014,7 +1034,7 @@ const ProductPostScreen = () => {
                 <input
                   id={`image-upload-${index}`}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => handleImageChange(index, e)}
                   className="hidden"
                   disabled={images?.length === 4 && image !== null} // Disable if max images are reached

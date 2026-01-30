@@ -7,7 +7,7 @@ import { FetchMoreContext } from "@/app/context/FetchMoreContext";
 import apiClient from "@/app/utils/apiClient";
 import Highlighter from "@/app/utils/SearchQueryHighlighter";
 import { IoPaperPlaneSharp } from "react-icons/io5";
-
+import { SlidersHorizontal } from "lucide-react";
 import { FaSearch, FaEdit, FaRupeeSign, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { MdDelete, MdContactPhone } from "react-icons/md";
 import { ImCross } from "react-icons/im";
@@ -743,6 +743,8 @@ const ServiceList = () => {
           border border-gray-300 rounded-lg
           text-md font-medium bg-white hover:bg-gray-50"
         >
+        <SlidersHorizontal size={14} className="text-gray-600" />
+          
           Categories
         </button>
 
@@ -858,7 +860,7 @@ const ServiceList = () => {
                       </h4>
 
                       {/* PRICE OR CONTACT SUPPLIER */}
-                       <div className="flex items-center justify-between mb-2">
+                       <div className="flex items-center justify-end mb-2">
                                                 {/* {service?.price ? (
                                                   <div
                                                     className={`flex items-center gap-1 ${

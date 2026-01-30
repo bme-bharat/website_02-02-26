@@ -20,7 +20,17 @@ function Client_UserHomeCompaniesSection() {
   const [companyImageUrls, setCompanyImageUrls] = useState({})
   const START_INDEX = visibleCards;
   const [currentIndex, setCurrentIndex] = useState(START_INDEX);
+
+   const [cardWidth, setCardWidth] = useState(0);
+  const [cardHeight, setCardHeight] = useState(240);
+
+  const GAP = 7; 
+  
   const BUFFER = 3;
+
+  const CARD_MARGIN = 0; // because no m-2 on card
+const SLIDE_WIDTH = cardWidth + GAP 
+
 
    const fetchCompanies = async () => {
     let all_companies = [];
@@ -91,56 +101,46 @@ function Client_UserHomeCompaniesSection() {
 
   
 
-  useEffect(() => {
-      if (paused || companies.length === 0 || isResettingRef.current) return;
+useEffect(() => {
+  if (paused || companies.length === 0) return;
+
+  const interval = setInterval(() => {
+    setCurrentIndex(prev => prev + 1);
+  }, 4000);
+
+  return () => clearInterval(interval);
+}, [paused, companies.length]);
+
   
-      const interval = setInterval(() => {
-        setCurrentIndex((prev) => prev + 1);
-      }, 2500);
-  
-      return () => clearInterval(interval);
-    }, [paused, companies.length]);
   
   
-  
-    useEffect(() => {
-      if (!trackRef.current) return;
-  
-      const maxIndex = companies.length + visibleCards;
-  
-      // 👉 RIGHT END
-      if (currentIndex === maxIndex) {
-        isResettingRef.current = true;
-  
-        // wait till animation completes
-        setTimeout(() => {
-          trackRef.current.style.transition = "none";
-          setCurrentIndex(visibleCards);
-  
-          requestAnimationFrame(() => {
-            trackRef.current.style.transition =
-              "transform 0.7s ease-in-out";
-            isResettingRef.current = false;
-          });
-        }, 700); // ⬅ SAME as transition duration
-      }
-  
-      // 👉 LEFT END (manual prev)
-      if (currentIndex === 0) {
-        isResettingRef.current = true;
-  
-        setTimeout(() => {
-          trackRef.current.style.transition = "none";
-          setCurrentIndex(companies.length);
-  
-          requestAnimationFrame(() => {
-            trackRef.current.style.transition =
-              "transform 0.7s ease-in-out";
-            isResettingRef.current = false;
-          });
-        }, 700);
-      }
-    }, [currentIndex, companies.length]);
+    const TRANSITION_DURATION = 900; // SAME as CSS
+
+useEffect(() => {
+  if (!trackRef.current) return;
+
+  const maxIndex = companies.length + visibleCards;
+
+  if (currentIndex === maxIndex) {
+    isResettingRef.current = true;
+
+    setTimeout(() => {
+      // 1️⃣ remove animation
+      trackRef.current.style.transition = "none";
+
+      // 2️⃣ jump back to first REAL card
+      setCurrentIndex(visibleCards);
+
+      // 3️⃣ next frame → enable animation
+      requestAnimationFrame(() => {
+        trackRef.current.style.transition =
+          `transform ${TRANSITION_DURATION}ms ease-in-out`;
+        isResettingRef.current = false;
+      });
+    }, TRANSITION_DURATION);
+  }
+}, [currentIndex, companies.length]);
+
 
     useEffect(() => {
     const loadVisibleImages = async () => {
@@ -251,12 +251,44 @@ function Client_UserHomeCompaniesSection() {
     fetchCompanies()
   }, [])
 
+  useEffect(() => {
+    const calc = () => {
+      const { cards, height } = getConfigByScreen();
+      const availableWidth = window.innerWidth - 48; // padding adjust
+      const width = availableWidth / cards - GAP- 6;
+  
+      setCardWidth(width);
+      setCardHeight(height);
+    };
+  
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+
+    const getConfigByScreen = () => {
+  const w = window.innerWidth;
+
+  if (w < 640) {
+    return { cards: 1.1, height: 180 };   // mobile
+  }
+  if (w < 768) {
+    return { cards: 2, height: 200 };   // sm
+  }
+  if (w < 1024) {
+    return { cards: 3, height: 220 };     // md
+  }
+  if (w < 1280) {
+    return { cards: 4, height: 240 };     // lg
+  }
+  if (w < 1536) {
+    return { cards: 5, height: 220 };     // xl
+  }
+  return { cards: 6, height: 280 };       // 2xl
+};
+
   const videoRef = useRef(null);
 
-  const CARD_WIDTH = window.innerWidth /5 - 24; // 16px for padding and margin
-
-  const GAP = 8; // gap-2 = 8px
-  const SLIDE_WIDTH = CARD_WIDTH + GAP - 1; // ✅ 233px
 
   const handleVideoClick = () => {
     if (videoRef.current) {
@@ -280,7 +312,7 @@ function Client_UserHomeCompaniesSection() {
   const renderCompanyCard = (item) => {
     return (
       <div
-        className="border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer bg-bme_white  transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
+        className="border rounded-xl p-4  hover:shadow-lg cursor-pointer bg-bme_white  transition-transform duration-500 ease-in-out transform hover:scale-[1.015]"
         onClick={() => {
           navigateToCompanyDetails(item.company_id);
         }}
@@ -343,32 +375,35 @@ function Client_UserHomeCompaniesSection() {
           <div>
           {/* VIEWPORT */}
           <div
-            className="relative overflow-hidden bg-gradient-to-r from-[#2a94ce] to-white rounded-lg h-[280px]"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
+            className="relative overflow-hidden bg-gradient-to-r from-[#2a94ce] to-white rounded-lg"
+          style={{ height: cardHeight + 70 }}
+    
           >
             
             <div className="absolute inset-0 px-6 py-10 ">
               <div className="overflow-hidden h-full ">
                 {/* TRACK */}
                 <div
-                  ref={trackRef}
-                  className="
-        flex gap-2
-        transition-transform duration-300 ease-linear
-        will-change-transform
-        transform-gpu 
-      "
-                  style={{
-                    transform: `translateX(-${currentIndex * SLIDE_WIDTH}px)`
-                  }}
-                >
+  ref={trackRef}
+  className="
+    flex gap-2
+    transition-transform duration-[900ms] ease-in-out
+    will-change-transform
+    transform-gpu
+  "
+  style={{
+    transform: `translateX(-${currentIndex * SLIDE_WIDTH}px)`
+  }}
+>
+
                   {sliderCompanies.map((company, index) => (
                     <div
                       key={`${company.company_id}-${index}`}
-                      style={{ minWidth: CARD_WIDTH }}
-                      className="group relative"
-
+  style={{
+    minWidth: cardWidth,
+    height: cardHeight,
+  }}
+  className="group relative shrink-0"
                       onClick={() => {
                         setPaused(true);          
                         navigateToCompanyDetails(company);

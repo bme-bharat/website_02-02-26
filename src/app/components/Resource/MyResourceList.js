@@ -321,14 +321,12 @@ const MyResourceList = () => {
     }
 
     return (
-        <div className="p-6 max-w-bme mx-auto min-h-screen py-6 bg-bme_white">
-
-
+        <div className="p-6 px-4 w-full mx-auto min-h-screen py-6 bg-bme_white">
             <div className=" mx-auto">
 
                 {!loading && filteredPosts?.length === 0 ? (
-                    <div className="flex min-h-screen flex-col items-center py-5 bg-bme_white">
-                        <p className="text-center text-h1 mt-48 mb-2">No resource found</p>
+                    <div className="flex min-h-screen flex-col items-center justify-center bg-bme_white">
+                        <p className="text-center text-h1 mb-2">No resource found</p>
                         <button
                             onClick={navigateToResourcePost}
                             className="custom-btn bg-bme_white"

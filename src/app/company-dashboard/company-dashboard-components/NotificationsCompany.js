@@ -83,9 +83,29 @@ const NotificationsCompany = ({ setNotificationModalOpen }) => {
       'subscription_alert': `/company-dashboard/subscription`,
       'job_application': `/company-dashboard/jobs/my-jobs-applied/${notification.job_post_id}`,
       'service_enquiry': `/company-dashboard/service/my-service-enquiries/${notification.service_id}`,
-      'contact_alert': notification.enquirer_user_type === 'company' 
-        ? `/company-dashboard/company/${notification.enquirer_id}`
-        : `/company-dashboard/users/${notification.enquirer_id}`
+      'contact_alert': (() => {
+  if (notification.enquirer_user_type === 'company') {
+
+    // 🔥 store selected company (same pattern used elsewhere)
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: notification.enquirer_id,
+        company_name: notification.enquirer_name || "",
+      })
+    );
+
+    const slug = (notification.enquirer_name || "company")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-");
+
+    return `/company-dashboard/company/${slug}`;
+  }
+
+  return `/company-dashboard/users/${notification.enquirer_id}`;
+})(),
+
     };
 
     const route = routes[notification.notificationType];

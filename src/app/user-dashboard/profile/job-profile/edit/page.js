@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useContext } from "react";
 import { toast } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
+
 import {
   DomainStrengthType,
   ExperienceType,
@@ -109,16 +111,19 @@ const MyJobProfileEdit = () => {
   };
 
   const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File size must be less than 5 MB.");
-        return;
-      }
-      setFileRemoved(false)
-      setPdfFile(file);
+  const file = event.target.files[0];
+  if (file) {
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("File size must be less than 5 MB.");
+      return;
     }
-  };
+
+    setFileRemoved(false);
+    setPdfFile(file);
+
+  }
+};
+
 
   const deleteFileFromS3 = async (key) => {
     try {
@@ -158,9 +163,13 @@ const MyJobProfileEdit = () => {
       });
 
       if (uploadFile.status === 200) {
-        setBrochureKey(res.data.fileKey);
-        return res.data.fileKey;
-      }
+  setBrochureKey(res.data.fileKey);
+  setPdfFile(null); // 🔥 clear selected file
+
+
+  return res.data.fileKey;
+}
+
     }
   };
 
@@ -263,7 +272,7 @@ const MyJobProfileEdit = () => {
 
 
   const handleRemoveResume = async () => {
-    setPdfFile("");
+    setPdfFile(null);
     setFileRemoved(true)
 
     setBrochureKey("")
@@ -329,44 +338,77 @@ const MyJobProfileEdit = () => {
 
       {/* Resume */}
       <div className="flex flex-col">
-        <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">Upload CV *</label>
-        {brochureKey ? (
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button 
-              type="button" 
-              onClick={() => handleResume(brochureKey)} 
-              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2.5 rounded-lg font-medium transition-colors"
-            >
-              View Resume
-            </button>
-            <button 
-              type="button" 
-              onClick={handleRemoveResume} 
-              className="text-red-500 hover:text-red-700 px-4 py-2.5 rounded-lg font-medium transition-colors border border-red-300 hover:border-red-500"
-            >
-              Remove
-            </button>
-          </div>
-        ) : (
-          <div className="relative">
-            <input 
-              type="file" 
-              accept=".pdf" 
-              autoComplete="off" 
-              onChange={handleFileChange} 
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
-            />
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors cursor-pointer bg-gray-50">
-              <div className="flex flex-col items-center justify-center gap-2">
-                <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                </svg>
-                <span className="text-gray-600 text-sm">Click to upload your CV (PDF only)</span>
-              </div>
-            </div>
-          </div>
-        )}
+  <label className="font-semibold text-gray-700 mb-2 text-sm md:text-base">
+    Upload CV *
+  </label>
+
+  {(brochureKey || pdfFile) ? (
+    <div className="flex flex-col gap-2">
+  {/* Buttons row */}
+  <div className="flex flex-col sm:flex-row gap-3 items-center">
+    <button
+      type="button"
+      onClick={() => {
+        if (brochureKey) {
+          handleResume(brochureKey);
+        } else {
+          const fileURL = URL.createObjectURL(pdfFile);
+          window.open(fileURL, "_blank");
+        }
+      }}
+      className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2.5 rounded-lg font-medium transition-colors"
+    >
+      View Resume
+    </button>
+
+    <button
+      type="button"
+      onClick={handleRemoveResume}
+      className="text-red-500 hover:text-red-700 px-4 py-2.5 rounded-lg font-medium transition-colors border border-red-300 hover:border-red-500"
+    >
+      Remove
+    </button>
+  </div>
+
+  {/* File name below buttons */}
+  {pdfFile && (
+  <div className="
+    mt-3
+
+    flex items-center
+  ">
+    <span className="text-base md:text-lg font-medium text-center break-all">
+      {pdfFile.name}
+    </span>
+  </div>
+)}
+
+</div>
+
+  ) : (
+    <div className="relative">
+      <input
+        type="file"
+        accept=".pdf"
+        autoComplete="off"
+        onChange={handleFileChange}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      />
+      <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors cursor-pointer bg-gray-50">
+        <div className="flex flex-col items-center justify-center gap-2">
+          <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <span className="text-gray-600 text-sm">
+            Click to upload your CV (PDF only)
+          </span>
+        </div>
       </div>
+    </div>
+  )}
+</div>
+
     </div>
 
     <div className="space-y-6">

@@ -8,9 +8,17 @@ import apiClient from '@/app/utils/apiClient';
 import { useRouter } from 'next/navigation';
 import React, { useState, useContext, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import { useParams } from "next/navigation";
 
-const MyJobsApplied = () => {
+const MyJobsApplied = ({ user_id }) => {
   const { user } = useContext(AuthContext);
+  const effectiveUserId = user_id || user?.user_id;
+  const dashboardBase =
+  user?.user_type === "BME_ADMIN"
+    ? "/admin-dashboard"
+    : "/user-dashboard";
+
+
   const router = useRouter();
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
@@ -21,12 +29,11 @@ const MyJobsApplied = () => {
   if (!user || (Array.isArray(user) && user?.length === 0)) {
     return null;
   }
-  const userid = user?.user_id;
 
   const [loading, setLoading] = useState(false)
   const [appliedJobs, setAppliedJobs] = useState([])
 
-  const fetchAppliedJobs = async (userid) => {
+  const fetchAppliedJobs = async (targetUserId) => {
     setLoading(true)
     let appliedJobs = []
     let lastEvaluatedKey = ''
@@ -35,7 +42,7 @@ const MyJobsApplied = () => {
         '/getUsersAppliedJobs',
         {
           command: 'getUsersAppliedJobs',
-          user_id: userid,
+          user_id: targetUserId,
           limit: 40
         }
       );
@@ -55,9 +62,12 @@ const MyJobsApplied = () => {
   };
 
   //testing field 
-  useEffect(() => {
-    fetchAppliedJobs(userid)
-  }, [])
+ useEffect(() => {
+  if (!effectiveUserId) return;
+  fetchAppliedJobs(effectiveUserId);
+}, [effectiveUserId]);
+
+
 
 
   // for search and count
@@ -127,7 +137,7 @@ const MyJobsApplied = () => {
     try {
       const response = await apiClient.post('/getUsersAppliedJobs', {
         command: 'getUsersAppliedJobs',
-        user_id: user.user_id,
+        user_id: effectiveUserId,
         limit: 40,
         lastEvaluatedKey,
       });
@@ -195,7 +205,7 @@ const MyJobsApplied = () => {
         {
           command: 'revokeJobs',
           company_id: job.company_id,
-          user_id: user.user_id,
+          user_id: effectiveUserId,
           post_id: job.job_post_id,
         }
       );
@@ -223,9 +233,28 @@ const MyJobsApplied = () => {
     router.push(`/user-dashboard/jobs/my-applied-jobs/details/?jobDetails=${encodeURIComponent(JSON.stringify(item))}`);
   };
 
-    const navigateToCompanyDetails = (company_id) => {
-    router.push(`/user-dashboard/company/${company_id}`);
-  };
+  const slugify = (text = "") =>
+  text.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
+
+
+
+    const navigateToCompanyDetails = (item) => {
+  if (!item) return;
+
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: item.company_id,
+      company_name: item.company_name,
+    })
+  );
+
+  const slug = slugify(item.company_name);
+
+  router.push(`${dashboardBase}/company/${slug}`);
+};
+
+
 
 
   return (
@@ -243,25 +272,20 @@ const MyJobsApplied = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
 
               {appliedJobs.map((item) => (
-                <div key={item.job_post_id} className="p-4 rounded-lg shadow-md bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]" onClick={() => handleDetails(item)}>
+                <div key={item.job_post_id} className="p-4 rounded-lg shadow-md bg-bme_white transition-transform duration-500 ease-in-out transform hover:scale-[1.015]" onClick={
+        user?.user_type !== "BME_ADMIN"
+          ? () => handleDetails(item)
+          : undefined
+      }>
                   <div className="flex items-center justify-between mb-2">
                     <h2 className="text-h1 font-semibold ">{item.job_title}</h2>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        confirmRevoke(item)
-                      }}
-
-                      className="custom-btn"
-                    >
-                      Revoke
-                    </button>
+                    
                   </div>
                   <div className="inline-flex flex-col justify-start mb-2 cursor-pointer w-fit" onClick={(e) => {
                     e.stopPropagation()
-                    navigateToCompanyDetails(item.company_id)
+                    navigateToCompanyDetails(item);
                   }}>
-                    <span className="font-bold text-h1">{item.company_name || "N/A"}</span>
+                    <span className=" text-md mb-2 hover:text-[#075cab]">{item.company_name || "N/A"}</span>
                     <span className="text-sm text-text_grey -mt-1">{item?.company_category}</span>
                   </div>
                   <p className=" text-text_grey mb-1">
@@ -270,12 +294,30 @@ const MyJobsApplied = () => {
                   <p className=" text-text_grey mb-2">
                     <strong>Package:</strong> {item.Package}
                   </p>
-                  <button
-                    onClick={() => handleDetails(item)}
-                    className="custom-btn w-fit mx-auto mt-4"
-                  >
-                    View More
-                  </button>
+                  {user?.user_type !== "BME_ADMIN" && (
+  <div>
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        handleDetails(item);
+      }}
+      className="custom-btn w-fit mx-auto mt-4"
+    >
+      View More
+    </button>
+
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        confirmRevoke(item);
+      }}
+      className="custom-btn ml-6"
+    >
+      Revoke
+    </button>
+  </div>
+)}
+
                 </div>
               ))}
             </div>
@@ -287,7 +329,7 @@ const MyJobsApplied = () => {
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-[80vh]">
+          <div className="flex min-h-screen flex-col items-center justify-center bg-bme_white">
             <p className="text-center  mb-2">No jobs applied yet.</p>
             <button
               onClick={() => {

@@ -509,9 +509,9 @@ return (
                     </h3>
 
                     {/* Company + Category */}
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className="text-blue-600 font-semibold text-xs
-                                      bg-gray-100 px-2 py-1 rounded-lg">
+                    <div className="flex gap-2 mb-2">
+                      <span className="font-semibold text-xs
+                                       ">
                         {item?.company_name || "Unknown Company"}
                       </span>
                     </div>
@@ -535,7 +535,7 @@ return (
 
                 {/* Hover underline */}
                 <div className="absolute bottom-0 left-0 w-0 h-0.5
-                                bg-gradient-to-r from-blue-400 to-purple-400
+                                bg-gradient-to-r from-[#2a94ce] to-[#023389]
                                 group-hover:w-full transition-all duration-300" />
               </div>
             </div>
@@ -688,10 +688,10 @@ return (
             navigateToCompanyDetails(job)
           }}
         >
-          <span className="text-2xl font-semibold text-gray-800 group-hover:text-blue-600 transition-colors duration-200">
+          <span className="text-xl font-semibold text-gray-800 hover:text-blue-600 transition-colors duration-200">
             {job.company_name || "N/A"}
           </span>
-          <span className="text-blue-600 font-medium bg-blue-50 py-1 rounded-full text-sm mt-2">
+          <span className=" font-medium bg-blue-50 py-1 rounded-full text-sm mt-2">
             {job?.category}
           </span>
         </div>

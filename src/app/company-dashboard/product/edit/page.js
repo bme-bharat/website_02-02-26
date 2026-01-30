@@ -191,18 +191,34 @@ const ProductEdit = () => {
   }, [product_id]);
 
   const handleImageChange = (index, event) => {
-    const file = event.target.files[0];
-    if (!file) return;
+  const file = event.target.files[0];
+  if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please upload a valid image file.");
-      return;
-    }
+  // 🚫 BLOCK GIF
+  if (file.type === "image/gif") {
+    toast.error("GIF images are not allowed");
+    event.target.value = "";
+    return;
+  }
 
-    const newImages = [...images];
-    newImages[index] = file;
-    setImages(newImages);
-  };
+  // ✅ Allow only these formats
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    toast.error("Only JPG, PNG and WEBP images are allowed");
+    event.target.value = "";
+    return;
+  }
+
+  const newImages = [...images];
+  newImages[index] = file;
+  setImages(newImages);
+};
+
 
   const handleVideoChange = (event) => {
     const selectedFile = event.target.files[0];
@@ -1196,7 +1212,7 @@ sessionStorage.setItem("productList", JSON.stringify(updatedProducts));
                   <input
                     id={`image-upload-${index}`}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => handleImageChange(index, e)}
                     className="hidden"
                   />

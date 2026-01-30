@@ -24,6 +24,7 @@ import Image from "next/image";
 import ImagePreviewModal from "@/app/utils/ImagePreviewModal";
 import { useSearchParams } from "next/navigation";
 
+
 import {
   FacebookIcon,
   LinkedinIcon,
@@ -88,6 +89,20 @@ const serviceId = searchParams.get("sid");
   const { user } = useContext(AuthContext);
   const [isModalOpen, setModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState('');
+  const isImageFile = (url = "") =>
+  /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(url);
+
+const isVideoFile = (url = "") =>
+  /\.(mp4|webm|mov)$/i.test(url);
+
+const isPdfFile = (url = "") =>
+  /\.pdf$/i.test(url);
+
+const mediaForSlides = imageUrls.filter(
+  (url) => isImageFile(url) || isVideoFile(url)
+);
+
+
 
   const [service, setService] = useState([]);
 
@@ -297,10 +312,12 @@ const serviceId = searchParams.get("sid");
     }
   })
 );
-
+  const firstValidMedia = urls.find(
+  (url) => isImageFile(url) || isVideoFile(url)
+);
     setImageUrls(urls);
     fetchRelatedServices(service);
-    setSelectedMedia(urls[0] || null);
+    setSelectedMedia(firstValidMedia || null);
     setLoading(false);
   };
 
@@ -451,6 +468,9 @@ const serviceId = searchParams.get("sid");
     }
   }
 
+  const imageOnlyUrls = imageUrls.filter(isImageFile);
+
+
   const uploadFile = async (file) => {
     if (!file) {
       return;
@@ -512,7 +532,7 @@ const serviceId = searchParams.get("sid");
 
 
   const openModal = (imageUrl, fileKey) => {
-
+    if (!isImageFile(imageUrl)) return;
     setModalImage(imageUrl); // or any image URL you want to preview
     setModalOpen(true);
   };
@@ -552,7 +572,7 @@ const serviceId = searchParams.get("sid");
         {/* Left: Image & Media Gallery */}
         <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center sticky top-20 self-start items-start gap-4 max-h-[calc(100vh-100px)]">
           <div className="flex-col justify-center items-center gap-4 hidden md:flex">
-            {imageUrls.map((media, index) => (
+            {mediaForSlides.map((media, index) => (
               <div
                 key={index}
                 className={`w-14 h-14 border rounded-md overflow-hidden cursor-pointer ${selectedMedia === media ? "border-blue-500" : "border-none"
@@ -591,7 +611,7 @@ const serviceId = searchParams.get("sid");
                 slidesPerView={1}
                 className="w-full h-full"
               >
-                {imageUrls.map((media, index) => (
+                {mediaForSlides.map((media, index) => (
                   <SwiperSlide key={index} className="outline-none focus:outline-none">
                     {media.endsWith(".pdf") ? (
                       <a
@@ -786,27 +806,13 @@ const serviceId = searchParams.get("sid");
             </div>
           )}
 
-          <div className="flex justify-start items-center gap-2">
-            {imageUrls.map((media) => (
-              media.endsWith('.pdf') ? (
-                <a
-                  href={media}
-                  download="brochure.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
-                >
-                  <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
-                  <span className="text-sm text-text_grey font-bold">Brochure</span>
-                </a>
-              ) : (
-                null
-              )
-            ))}
+          <div className="flex flex-col gap-4">
+            
 
 
 
-            {service.company_id != user_id && (
+            <div className="flex justify-start items-center gap-2 flex-wrap">
+              {service.company_id != user_id && (
               <button
                               type="button"
                               onClick={(e) => {
@@ -863,6 +869,26 @@ const serviceId = searchParams.get("sid");
                 </button>
               )
             )}
+            </div>
+
+            <div  className="flex gap-4">
+              {imageUrls.map((media) => (
+              media.endsWith('.pdf') ? (
+                <a
+                  href={media}
+                  download="brochure.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
+                >
+                  <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
+                  <span className="text-sm text-text_grey font-bold">Brochure</span>
+                </a>
+              ) : (
+                null
+              )
+            ))}
+            </div>
             
           </div>
           <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey text-[16px] my-4">
@@ -1005,7 +1031,10 @@ const serviceId = searchParams.get("sid");
               </div>
             </div>
           )}
-          <Disclaimer />
+          <div className="flex float-left">
+                <Disclaimer />
+
+              </div>
         </div>
       </div>
 
@@ -1155,7 +1184,7 @@ const serviceId = searchParams.get("sid");
       {isModalOpen && (
         <>
           <ImagePreviewModal
-            images={imageUrls}
+            images={imageOnlyUrls}
             isOpen={isModalOpen}
             onClose={closeModal}
             initialImage={modalImage}

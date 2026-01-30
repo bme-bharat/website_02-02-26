@@ -55,7 +55,7 @@ const UserProfileUpdateScreen = () => {
     const [isEmailOtpVerified, setIsEmailOtpVerified] = useState(true);
 
     const [error, setError] = useState({})
-
+    const fileInputRef = useRef(null);
     const [defaultDate, setDefaultDate] = useState('');
 
 
@@ -115,6 +115,11 @@ const UserProfileUpdateScreen = () => {
             toast.error("Invalid file type. Please upload an image.");
             return;
         }
+        if (file.type === "image/gif") {
+        toast.error("GIF images are not supported");
+        return;
+        }
+
 
         try {
             // Compress the image before setting it
@@ -626,10 +631,16 @@ const UserProfileUpdateScreen = () => {
     };
 
     const handleRemoveImage = async () => {
-        setImageUri(null);
-        setFile(null)
-        setImageRemoved(true)
+    setImageUri(null);
+    setFile(null);
+    setImageRemoved(true);
+
+    // 🔥 THIS LINE FIXES THE ISSUE
+    if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+    }
     };
+
 
 
     const deleteFileFromS3 = async (key) => {
@@ -668,7 +679,8 @@ const UserProfileUpdateScreen = () => {
                     <input
                         type="file"
                         id="file-input"
-                        accept="image/*"
+                        ref={fileInputRef}
+                        accept="image/jpeg,image/png,image/webp"
                           autoComplete="off"
                         onChange={handleImageSelection}
                         className="hidden"

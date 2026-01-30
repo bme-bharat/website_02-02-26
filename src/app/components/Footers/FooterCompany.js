@@ -59,10 +59,10 @@ const FooterCompany = () => {
            
             }} style={{ lineHeight: '1' }}>Jobs</Link>
             <span className="text-white" style={{ lineHeight: '1' }}>|</span>
-            <Link href="/company-dashboard/company" className="text-white no-underline hover:underline" onClick={() => {
+            {/* <Link href="/company-dashboard/company" className="text-white no-underline hover:underline" onClick={() => {
               
             }} style={{ lineHeight: '1' }}>Companies</Link>
-            <span className="text-white" style={{ lineHeight: '1' }}>|</span>
+            <span className="text-white" style={{ lineHeight: '1' }}>|</span> */}
             <Link href="/company-dashboard/forums" className="text-white no-underline hover:underline" onClick={() => {
             
             }} style={{ lineHeight: '1' }}>Forum</Link>
@@ -70,6 +70,11 @@ const FooterCompany = () => {
             <Link href="/company-dashboard/product" className="text-white no-underline hover:underline" onClick={() => {
             
             }} style={{ lineHeight: '1' }}>Products</Link>
+
+            <span className="text-white" style={{ lineHeight: '1' }}>|</span>
+            <Link href="/company-dashboard/service" className="text-white no-underline hover:underline" onClick={() => {
+            
+            }} style={{ lineHeight: '1' }}>Services</Link>
 
             <span className="text-white" style={{ lineHeight: '1' }}>|</span>
             <Link href="/company-dashboard/guidelines/privacypolicy" className="text-white no-underline hover:underline" onClick={() => {

@@ -777,20 +777,25 @@ useEffect(() => {
     .replace(/[^a-z0-9-]/g, "");
 
 const navigateToUserDetails = (item) => {
-  const { user_id, user_type, author } = item;
+  const slug = slugify(item.author || "");
 
-  const slug = slugify(author);
+  if (item.user_type === "company") {
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: item.user_id,   // forum lo company id idhe
+        company_name: item.author,
+      })
+    );
 
-  // 🔥 SAME AS COMPANIES – SAVE ID LOCALLY
-  localStorage.setItem("USER_PROFILE_ID", user_id);
-
-  const path =
-    user_type === "company"
-      ? `/user-dashboard/company/${slug}`
-      : `/user-dashboard/users/${slug}`;
-
-  router.push(path);
+    router.push(`/user-dashboard/company/${slug}`);
+  } else {
+    localStorage.setItem("USER_PROFILE_ID", item.user_id);
+    router.push(`/user-dashboard/users/${slug}`);
+  }
 };
+
+
 
 
 
@@ -1588,7 +1593,7 @@ const handleEditSubmission = async (event) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -1731,7 +1736,7 @@ const handleEditSubmission = async (event) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
               onChange={handleFileSelection}
               className="hidden"
             />

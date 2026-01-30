@@ -326,7 +326,6 @@ const UserProfileScreen = () => {
 
                 {/* Back Button and Version - Moved to bottom center of 70% column */}
                 <div className="flex flex-col items-center gap-4 mt-8 pb-8">
-                  <button onClick={() => router.back()} className="custom-btn px-5 py-2">Back</button>
                   <p
                     onClick={() => router.push('/release-note')}
                     className="text-sm text-bme_blue hover:underline cursor-pointer"

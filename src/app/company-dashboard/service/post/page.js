@@ -53,20 +53,35 @@ const ServicePostScreen = () => {
   const product_category_data = Object.keys(product_category);
   const service_sub_category_data = serviceData.category ? product_category[serviceData.category] : [];
 
+  const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+
+
   const handleImageChange = (index, event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const newImages = [...images];
-      newImages[index] = file;
+  const file = event.target.files[0];
+  if (!file) return;
 
-      // Add a new placeholder if this is the last image and the total images are less than 4
-      if (index === images?.length - 1 && newImages?.length < 4) {
-        newImages.push(null);
-      }
+  // ❌ Block GIF, SVG, etc
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    toast.error("Only JPG, PNG and WEBP images are allowed");
+    event.target.value = ""; // reset input
+    return;
+  }
 
-      setImages(newImages);
-    }
-  };
+  const newImages = [...images];
+  newImages[index] = file;
+
+  // Add placeholder till max 4
+  if (index === images.length - 1 && newImages.length < 4) {
+    newImages.push(null);
+  }
+
+  setImages(newImages);
+};
+
 
   // Handle image removal
   const handleRemoveImage = (index) => {
@@ -436,9 +451,9 @@ const ServicePostScreen = () => {
           </div>
           <hr></hr>
           <div className="my-4">
-            <label htmlFor="specifications" className="block mb-2 text-text_grey">
+            {/* <label htmlFor="specifications" className="block mb-2 text-text_grey">
               General informations
-            </label>
+            </label> */}
             <div className="grid grid-cols-2 gap-4">
 
               <div className="my-2">
@@ -506,7 +521,7 @@ const ServicePostScreen = () => {
                 <input
                   id={`image-upload-${index}`}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => handleImageChange(index, e)}
                   className="hidden"
                   disabled={images?.length === 4 && image !== null} // Disable if max images are reached

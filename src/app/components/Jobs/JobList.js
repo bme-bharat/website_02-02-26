@@ -511,7 +511,7 @@ const JobList = () => {
   };
 
   return (
-    <div className="w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] mb-20 pb-32 relative">
+    <div className="w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] relative">
       {/* Top Search Bar Section */}
       <div className="mb-6">
         <div className="relative w-72 max-w-md mx-auto lg:mx-0">
@@ -581,40 +581,42 @@ const JobList = () => {
                 onClick={() => navigateToJobDetails(job.post_id)}
               >
                 <div className=" flex flex-col h-full">
-                  {/* Company name and time ago */}
-                  <div className="flex justify-between items-start mb-3">
-                    <div
+                  {/* Job name and time ago */}
+                  <div className="flex justify-between items-start mt-2">
+
+                    {/* Job title */}
+                  <span className="text-2xl font-medium text-text_grey">
+                    <Highlighter
+                      text={job.job_title}
+                      query={searchQuery}
+                      className="text-2xl "
+                      nonHighlightClass="text-2xl"
+                      maxLength={35}
+                    />
+                  </span>
+                    
+                    <span className="text-gray-500 mr-5 mt-2" style={{ fontSize: "0.75rem" }}>
+                      {getTimeAgo(job.job_post_created_on)}
+                    </span>
+                  </div>
+
+                  
+                  <div
                       className="cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
                         navigateToCompanyDetails(job);
                       }}
                     >
-                      <div className="text-gray-700">
+                      <div className="text-gray-700 mb-2 pb-1 ">
                         <Highlighter
                           text={job.company_name}
                           query={searchQuery}
-                          className="text-sm "
-                          nonHighlightClass="text-sm "
+                          className="text-sm line-clamp-1"
+                          nonHighlightClass="text-sm line-clamp-1"
                         />
                       </div>
                     </div>
-                    <span className="text-gray-500 mr-5" style={{ fontSize: "0.75rem", marginTop: "4px" }}>
-                      {getTimeAgo(job.job_post_created_on)}
-                    </span>
-                  </div>
-
-                  {/* Job title */}
-                  <span className="text-2xl font-medium text-text_grey mb-2" style={{ position: "relative", bottom: "0.65rem" }}>
-                    <Highlighter
-                      text={job.job_title}
-                      query={searchQuery}
-                      className="text-2xl"
-                      nonHighlightClass="text-2xl"
-                      maxLength={35}
-                    />
-                  </span>
-
                   {/* Job details row with logo on right side */}
                   <div className="flex items-center justify-between -mt-2 mb-1 ">
                     {/* Left side: Job details */}
@@ -797,10 +799,8 @@ const JobList = () => {
     {/* VIEW MORE – ALWAYS */}
     <button
       type="button"
-      className="text-blue-600 hover:text-blue-800 font-medium text-md mr-5"
-      onClick={(e) => {
-        e.stopPropagation();
-      }}
+      className="text-[#075cab] text-md mr-5"
+      onClick={() => navigateToJobDetails(job.post_id)}
     >
       view more...
     </button>

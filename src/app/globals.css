@@ -364,7 +364,7 @@ body {
 /* ===== Custom Scrollbar Design ===== */
 .custom-scrollbar {
   scrollbar-width: thin;               /* Firefox */
-  scrollbar-color: #3b82f6 #e5e7eb;     /* thumb track */
+  scrollbar-color: #2a94ce #e5e7eb;     /* thumb track */
 }
 
 /* Chrome, Edge, Safari */
@@ -379,13 +379,11 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #075cab, #075cab);
+  background: linear-gradient(180deg, #2a94ce, #023389);
   border-radius: 9999px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #075cab, #075cab);
-}
+
 /* Hide native scrollbar */
 .hide-native-scrollbar {
   scrollbar-width: none; /* Firefox */

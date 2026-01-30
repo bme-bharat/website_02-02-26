@@ -506,9 +506,9 @@ useEffect(() => {
                                             <p
                                              onClick={() => {
                                                     console.log("User Type:", r.user_type); // Add this line
-                                                    navigateToUserDetails(r.user_id, r.user_type);
+                                                    navigateToUserDetails(r);
                                                 }}
-                                                className="font-medium hover:underline cursor-pointer"
+                                                className="font-medium hover:text-[#075cab] cursor-pointer"
                                             >
                                                 {r.author
                                                     ? `${r.author.length > 30 ? r.author.slice(0, 30) + '..' : r.author}`

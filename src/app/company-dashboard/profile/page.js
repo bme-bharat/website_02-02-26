@@ -420,7 +420,7 @@ const CompanyProfile = () => {
                   )}
 
                   {activeSection === 'jobs' && (
-                    <div className="w-full">
+                    <div className="w-full ">
                       <CompanyMyPostedJobs />
                     </div>
                   )}
@@ -459,7 +459,6 @@ const CompanyProfile = () => {
 
               {/* Back Button and Version */}
               <div className="flex flex-col items-center gap-4 py-6">
-                <button onClick={() => router.back()} className="custom-btn px-5 py-2">Back</button>
                 <p
                   onClick={() => router.push('/release-note')}
                   className="text-sm text-bme_blue hover:underline cursor-pointer"

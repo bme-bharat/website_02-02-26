@@ -419,7 +419,7 @@ const ProductList = () => {
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-[80vh] ">
+          <div className="flex min-h-screen flex-col items-center justify-center bg-bme_white">
             <p className="text-center mb-2">No products found.</p>
             <button
               onClick={() => {

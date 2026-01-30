@@ -459,9 +459,9 @@ const ServicePostScreen = () => {
           </div>
           <hr></hr>
           <div className="my-4">
-            <label htmlFor="specifications" className="block mb-2 text-text_grey">
+            {/* <label htmlFor="specifications" className="block mb-2 text-text_grey">
               General informations
-            </label>
+            </label> */}
             <div className="grid grid-cols-2 gap-4">
 
               <div className="my-2">

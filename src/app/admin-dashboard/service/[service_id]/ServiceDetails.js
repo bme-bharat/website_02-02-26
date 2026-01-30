@@ -75,6 +75,21 @@ const ServiceDetails = () => {
 
   const [service, setService] = useState([]);
 
+  const isImageFile = (url = "") =>
+  /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(url);
+
+const isVideoFile = (url = "") =>
+  /\.(mp4|webm|mov)$/i.test(url);
+
+const isPdfFile = (url = "") =>
+  /\.pdf$/i.test(url);
+
+const mediaForSlides = imageUrls.filter(
+  (url) => isImageFile(url) || isVideoFile(url)
+);
+
+
+
   
 
   useEffect(() => {
@@ -283,9 +298,12 @@ const ServiceDetails = () => {
   })
 );
 
+  const firstValidMedia = urls.find(
+  (url) => isImageFile(url) || isVideoFile(url)
+);
     setImageUrls(urls);
     fetchRelatedServices(service);
-    setSelectedMedia(urls[0] || null);
+    setSelectedMedia(firstValidMedia || null);
     setLoading(false);
   };
 
@@ -373,6 +391,9 @@ const ServiceDetails = () => {
     }
     return window.location.href = 'https://bmebharat.com/login';;
   };
+
+  const imageOnlyUrls = imageUrls.filter(isImageFile);
+
 
   const navigateToRelatedService = (service) => {
   if (!service?.service_id) return;
@@ -495,7 +516,7 @@ const ServiceDetails = () => {
 
 
   const openModal = (imageUrl, fileKey) => {
-
+    if (!isImageFile(imageUrl)) return;
     setModalImage(imageUrl); // or any image URL you want to preview
     setModalOpen(true);
   };
@@ -535,7 +556,7 @@ const ServiceDetails = () => {
             {/* Left: Image & Media Gallery */}
             <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center sticky top-20 self-start items-start gap-4">
               <div className="flex-col justify-center items-center gap-4 hidden md:flex">
-                {imageUrls.map((media, index) => (
+                {mediaForSlides.map((media, index) => (
                   <div
                     key={index}
                     className={`w-14 h-14 border rounded-md overflow-hidden cursor-pointer ${selectedMedia === media ? "border-blue-500" : "border-none"
@@ -574,7 +595,7 @@ const ServiceDetails = () => {
                     slidesPerView={1}
                     className="w-full h-full"
                   >
-                    {imageUrls.map((media, index) => (
+                    {mediaForSlides.map((media, index) => (
                       <SwiperSlide key={index} className="outline-none focus:outline-none">
                         {media.endsWith(".pdf") ? (
                           <a
@@ -787,27 +808,10 @@ const ServiceDetails = () => {
                 </div>
               )}
     
-              <div className="flex justify-start items-center gap-2">
-                {imageUrls.map((media) => (
-                  media.endsWith('.pdf') ? (
-                    <a
-                      href={media}
-                      download="brochure.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
-                    >
-                      <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
-                      <span className="text-sm text-text_grey font-bold">Brochure</span>
-                    </a>
-                  ) : (
-                    null
-                  )
-                ))}
-    
-    
-    
-                {service.company_id != user_id && (
+              <div className="flex flex-col gap-4">
+
+                <div className="flex justify-start items-center gap-2">
+                                  {service.company_id != user_id && (
                   <button
                                   type="button"
                                   onClick={(e) => {
@@ -864,6 +868,25 @@ const ServiceDetails = () => {
                     </button>
                   )
                 )}
+                </div>
+                <div>
+                  {imageUrls.map((media) => (
+                  media.endsWith('.pdf') ? (
+                    <a
+                      href={media}
+                      download="brochure.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-fit flex flex-col gap-2 p-5 items-center justify-center"
+                    >
+                      <span className="text-sm text-text_grey font-bold"><FaFilePdf className="w-10 h-10" /></span>
+                      <span className="text-sm text-text_grey font-bold">Brochure</span>
+                    </a>
+                  ) : (
+                    null
+                  )
+                ))}
+                </div>
                 
               </div>
               <p style={{ whiteSpace: "pre-wrap" }} className="text-text_grey text-[16px] my-4">
@@ -1006,7 +1029,10 @@ const ServiceDetails = () => {
                   </div>
                 </div>
               )}
-              <Disclaimer />
+              <div className="flex float-left">
+                <Disclaimer />
+
+              </div>
             </div>
           </div>
     
@@ -1173,7 +1199,7 @@ const ServiceDetails = () => {
           {isModalOpen && (
             <>
               <ImagePreviewModal
-                images={imageUrls}
+                images={imageOnlyUrls}
                 isOpen={isModalOpen}
                 onClose={closeModal}
                 initialImage={modalImage}

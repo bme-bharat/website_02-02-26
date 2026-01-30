@@ -10,7 +10,11 @@ import { useRouter } from 'next/navigation';
 import React, { useContext, useEffect, useLayoutEffect, useState } from 'react';
 import UserSessionHistoryTrack from '@/app/components/userSession/UserSessionHistoryTrack';
 import { formatDate } from '@/app/utils/formatDate';
+import apiClient from '@/app/utils/apiClient';
+
 import { GrPowerReset } from 'react-icons/gr';
+import MyJobsApplied from '@/app/user-dashboard/jobs/my-applied-jobs/my-applied-jobs';
+
 
 const AdminUserDetails = ({ profile, imgurl, user_id }) => {
   const { user } = useContext(AuthContext);
@@ -38,6 +42,8 @@ const AdminUserDetails = ({ profile, imgurl, user_id }) => {
   const [startCoords, setStartCoords] = useState({ x: 0, y: 0 });
   const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
   const [imgurls, setImgUrl] = useState()
+  const [hasJobProfile, setHasJobProfile] = useState(false);
+
   useLayoutEffect(() => {
     if (isModalOpen) {
       // Save the current scroll position
@@ -75,6 +81,35 @@ const AdminUserDetails = ({ profile, imgurl, user_id }) => {
       setLoading(false)
     }, 1000);
   }, [profile])
+
+  useEffect(() => {
+  const checkJobProfile = async () => {
+    if (!profile?.user_id) return;
+
+    try {
+      const res = await apiClient.post('/getJobProfiles', {
+        command: 'getJobProfiles',
+        user_id: profile.user_id,
+      });
+
+      if (res?.data?.response?.length > 0) {
+        console.log(res.data.response);
+
+        setHasJobProfile(true);
+      } else {
+        setHasJobProfile(false);
+      }
+    } catch (err) {
+      console.error("Job profile check failed:", err);
+      setHasJobProfile(false);
+    }
+  };
+
+  checkJobProfile();
+}, [profile]);
+
+
+
 
   // preview zoom in out starts here ✅
 
@@ -134,6 +169,18 @@ const AdminUserDetails = ({ profile, imgurl, user_id }) => {
   const handleMouseUp = () => {
     setIsDragging(false);
   };
+
+  const navigateToJobProfile = () => {
+  sessionStorage.setItem(
+    "selected_job_seeker",
+    JSON.stringify({ user_id: profile.user_id })
+  );
+
+  router.push(
+    `/admin-dashboard/job-seekers/${encodeURIComponent(profile.user_id)}`
+  );
+};
+
 
   const setDefaultImage = (user_type, gender, fileKey) => {
     if (fileKey) {
@@ -225,6 +272,26 @@ const AdminUserDetails = ({ profile, imgurl, user_id }) => {
                   </div>
                 </div>
               </div>
+
+             {hasJobProfile && (
+  <div style={{position:"relative",left:"120px"}} className=' p-1 px-2 mb-2 transition-colors duration-300'>
+    <div className="flex items-center  py-2 ">
+      
+      <span className="text-gray-900 ml-2 dark:text-white font-semibold ">
+        <button
+          onClick={navigateToJobProfile}
+          className="custom-btn hover:bg-bme_blue hover:text-white transition-colors duration-200"
+        >
+          See Job Profile
+        </button>
+      </span>
+
+    </div>
+  </div>
+)}
+
+
+
 
               {/* Profile Details Sections */}
               <div className='bg-gray-50 dark:bg-gray-700 rounded-lg p-5 transition-colors duration-300 '>
@@ -354,17 +421,38 @@ const AdminUserDetails = ({ profile, imgurl, user_id }) => {
                         <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
                       )}
                     </button>
+                    <button
+  className={`flex flex-col items-center gap-1 px-4 py-3 transition-all duration-200 group relative 
+  ${activeTab === 'appliedJobs'
+      ? 'text-blue-600 dark:text-blue-400'
+      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+    }`}
+  onClick={() => setActiveTab('appliedJobs')}
+>
+  <span className="font-medium px-6 text-md">Applied Jobs</span>
+  {activeTab === 'appliedJobs' && (
+    <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
+  )}
+</button>
+
                   </div>
                   <div className="h-px bg-gray-200 dark:bg-gray-700 -mt-px"></div>
                 </div>
 
                 {/* Content Area */}
                 <div className="min-h-[500px] ">
-                  {activeTab === 'posts' ? (
+                  {activeTab === 'posts' && (
                     <UserForums user_id={profile?.user_id} />
-                  ) : (
+                  )}
+
+                  {activeTab === 'resources' && (
                     <UserResources user_id={profile?.user_id} />
                   )}
+
+                  {activeTab === 'appliedJobs' && (
+                    <MyJobsApplied user_id={profile?.user_id} />
+                  )}
+
                 </div>
               </div>
             </div>

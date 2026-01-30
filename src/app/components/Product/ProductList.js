@@ -17,6 +17,7 @@ import Loader from "../Loader";
 import { FaBuilding } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { IoPaperPlaneSharp } from "react-icons/io5";
+import { SlidersHorizontal } from "lucide-react";
 
 
 
@@ -798,6 +799,7 @@ const ProductList = () => {
                border border-gray-300 rounded-lg
                text-md font-medium bg-white hover:bg-gray-50"
         >
+        <SlidersHorizontal size={14} className="text-gray-600" />
           Categories
         </button>
 
@@ -1114,16 +1116,13 @@ const ProductList = () => {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-lg font-semibold">All Categories</h3>
               <button
-                onClick={() => {
-                  setSelectedCategories([cat]);
-                  handleSearchResults(searchQuery, [cat]);
-                  setCategoryModalOpen(false);
-                }}
+  type="button"
+  onClick={() => setCategoryModalOpen(false)}
+  className="text-gray-500 hover:text-black text-xl"
+>
+  ✕
+</button>
 
-                className="text-gray-500 hover:text-black"
-              >
-                ✕
-              </button>
             </div>
 
             {/* CATEGORY LIST */}

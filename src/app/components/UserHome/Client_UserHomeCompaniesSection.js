@@ -31,8 +31,7 @@ function Client_UserHomeCompaniesSection() {
   const [currentIndex, setCurrentIndex] = useState(START_INDEX);
   const [cardWidth, setCardWidth] = useState(0);
 const [cardHeight, setCardHeight] = useState(240);
-
-const GAP = 8; // gap-2
+const GAP = 8; 
 
 
   const BUFFER = 3;
@@ -41,7 +40,6 @@ const GAP = 8; // gap-2
 
 
 
-  // const CARD_WIDTH = window.innerWidth /5 - 24; 
 
 
   useEffect(() => {
@@ -88,60 +86,42 @@ useEffect(() => {
 
 
   useEffect(() => {
-    if (paused || companies.length === 0 || isResettingRef.current) return;
+  if (paused || companies.length === 0) return;
 
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => prev + 1);
-    }, 2500);
+  const interval = setInterval(() => {
+    setCurrentIndex(prev => prev + 1);
+  }, 4000); // slow & smooth
 
-    return () => clearInterval(interval);
-  }, [paused, companies.length]);
-
-  useEffect(() => {
-  isMountedRef.current = true;
-}, []);
+  return () => clearInterval(interval);
+}, [paused, companies.length]);
 
 
 
 
-  useEffect(() => {
-    if (!trackRef.current) return;
 
-    const maxIndex = companies.length + visibleCards;
+ const TRANSITION_DURATION = 900;
 
-    // 👉 RIGHT END
-    if (currentIndex === maxIndex) {
-      isResettingRef.current = true;
+useEffect(() => {
+  if (!trackRef.current) return;
 
-      // wait till animation completes
-      setTimeout(() => {
-        trackRef.current.style.transition = "none";
-        setCurrentIndex(visibleCards);
+  const maxIndex = companies.length + visibleCards;
 
-        requestAnimationFrame(() => {
-          trackRef.current.style.transition =
-            "transform 0.7s ease-in-out";
-          isResettingRef.current = false;
-        });
-      }, 700); // ⬅ SAME as transition duration
-    }
+  if (currentIndex === maxIndex) {
+    setTimeout(() => {
+      // disable animation
+      trackRef.current.style.transition = "none";
 
-    // 👉 LEFT END (manual prev)
-    if (currentIndex === 0) {
-      isResettingRef.current = true;
+      // jump back to first real card
+      setCurrentIndex(visibleCards);
 
-      setTimeout(() => {
-        trackRef.current.style.transition = "none";
-        setCurrentIndex(companies.length);
-
-        requestAnimationFrame(() => {
-          trackRef.current.style.transition =
-            "transform 0.7s ease-in-out";
-          isResettingRef.current = false;
-        });
-      }, 700);
-    }
-  }, [currentIndex, companies.length]);
+      // re-enable animation next frame
+      requestAnimationFrame(() => {
+        trackRef.current.style.transition =
+          `transform ${TRANSITION_DURATION}ms ease-in-out`;
+      });
+    }, TRANSITION_DURATION);
+  }
+}, [currentIndex, companies.length]);
 
 
 
@@ -317,7 +297,7 @@ useEffect(() => {
   const w = window.innerWidth;
 
   if (w < 640) {
-    return { cards: 1.5, height: 180 };   // mobile
+    return { cards: 1.1, height: 180 };   // mobile
   }
   if (w < 768) {
     return { cards: 2.2, height: 200 };   // sm
@@ -430,32 +410,26 @@ useEffect(() => {
         
            <div
             className="relative overflow-hidden bg-gradient-to-r from-[#2a94ce] to-white rounded-lg"
-  style={{ height: cardHeight + 80 }}
-            onMouseEnter={() => {
-              if (!isMountedRef.current) return;
-              setPaused(true);
-            }}
-            onMouseLeave={() => {
-              if (!isMountedRef.current) return;
-              setPaused(false);
-            }}
+          style={{ height: cardHeight + 70 }}
+    
           >
  
             <div className="absolute inset-0 px-6 py-10 ">
               <div className="overflow-hidden h-full">
                 {/* TRACK */}
                 <div
-                  ref={trackRef}
-                  className="
-                    flex gap-2
-                    transition-transform duration-300 ease-linear
-                    will-change-transform
-                    transform-gpu 
-                  "
-                  style={{
-                    transform: `translateX(-${currentIndex * SLIDE_WIDTH}px)`
-                  }}
-                >
+  ref={trackRef}
+  className="
+    flex gap-2
+    transition-transform duration-[900ms] ease-in-out
+    will-change-transform
+    transform-gpu
+  "
+  style={{
+    transform: `translateX(-${currentIndex * SLIDE_WIDTH}px)`
+  }}
+>
+
                   {sliderCompanies.map((company, index) => (
                     <div
   key={`${company.company_id}-${index}`}

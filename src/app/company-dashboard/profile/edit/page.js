@@ -33,7 +33,7 @@ const CompanyProfileUpdate = () => {
   const [loadingPhone, setLoadingPhone] = useState(false)
   const [loadingEmail, setLoadingEmail] = useState(false)
   const [error, setError] = useState('')
-
+  const fileInputRef = useRef(null);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const otpInputs = useRef([]);
   const [otpSent, setOtpSent] = useState(false);
@@ -189,34 +189,33 @@ const CompanyProfileUpdate = () => {
   const [imageToCrop, setImageToCrop] = useState(null);
 
   // Modify the handleFileChange function to show the crop modal
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
   const handleFileChange = async (event) => {
-    const file = event.target.files[0];
+  const file = event.target.files[0];
 
-    if (!file) {
-      toast.info("Please upload a valid file.");
-      return;
+  if (!file) return;
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    toast.error("Only JPG, PNG, and WEBP images are allowed");
+
+    // reset input so same file can be reselected
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
+    return;
+  }
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file.");
-      return;
-    }
+  try {
+    const processedFile = await compressImage(file);
+    const imageUrl = URL.createObjectURL(processedFile);
+    setImageToCrop(imageUrl);
+    setShowCropModal(true);
+  } catch (error) {
+    toast.error("Failed to process the image");
+  }
+};
 
-    // if (file.size > 5 * 1024 * 1024) {
-    //     toast.error("Image size must be less than 5 MB.");
-    //     return;
-    // }
-
-    try {
-      const processedFile = await compressImage(file);
-      const imageUrl = URL.createObjectURL(processedFile);
-      setImageToCrop(imageUrl);
-      setShowCropModal(true);
-    } catch (error) {
-      console.error("Image processing error:", error);
-      toast.error("Failed to process the image.");
-    }
-  };
 
   // Function to handle crop completion
   const onCropComplete = (croppedArea, croppedAreaPixels) => {
@@ -519,6 +518,17 @@ const CompanyProfileUpdate = () => {
       handleVerifyOtp();
     }
   }, [otp]); // This effect runs whenever the OTP changes
+
+  const handleRemoveImage = () => {
+  setImageFile("");
+  setImageRemoved(true);
+  setImageUrls(`/assets/images/company-defaultImage.jpg`);
+
+  if (fileInputRef.current) {
+    fileInputRef.current.value = ""; // 🔥 IMPORTANT
+  }
+};
+
 
   const handleCompanyName = (e) => {
     const company_name = e.target.value;
@@ -1006,8 +1016,9 @@ const CompanyProfileUpdate = () => {
 
             <input
               type="file"
-              accept="image/*"
               id="logo_company"
+              accept="image/jpeg,image/png,image/webp"
+              ref={fileInputRef}
               onChange={handleFileChange}
               className="hidden"
             />
@@ -1036,11 +1047,7 @@ const CompanyProfileUpdate = () => {
                 </button>
                 {fileKey && (
                   <button
-                    onClick={() => {
-                      setImageFile("");
-                      setImageRemoved(true);
-                      setImageUrls(`/assets/images/company-defaultImage.jpg`);
-                    }}
+                    onClick={handleRemoveImage}
                     className="text-red-500 mt-2"
                   >
                     Remove Image <i className="fa fa-trash text-red-500"></i>
@@ -1072,11 +1079,7 @@ const CompanyProfileUpdate = () => {
                   <FaPencil />
                 </button>
                 <button
-                  onClick={() => {
-                    setImageFile("");
-                    setImageRemoved(true);
-                    setImageUrls(`/assets/images/company-defaultImage.jpg`);
-                  }}
+                  onClick={handleRemoveImage}
                   className="text-red-500 mt-2 block"
                 >
                   Remove image <i className="fa fa-trash text-red-500"></i>

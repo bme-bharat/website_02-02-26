@@ -72,6 +72,11 @@ const FooterAdmin = () => {
             }} style={{ lineHeight: '1' }}>Products</Link>
 
             <span className="text-white" style={{ lineHeight: '1' }}>|</span>
+            <Link href="/admin-dashboard/service" className="text-white no-underline hover:underline" onClick={() => {
+            
+            }} style={{ lineHeight: '1' }}>Services</Link>
+
+            <span className="text-white" style={{ lineHeight: '1' }}>|</span>
             <Link href="/admin-dashboard/guidelines/privacypolicy" className="text-white no-underline hover:underline" onClick={() => {
            
             }} style={{ lineHeight: '1' }}>Privacy policy</Link>

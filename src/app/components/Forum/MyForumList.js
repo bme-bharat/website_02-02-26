@@ -315,8 +315,8 @@ const MyUserForumList = () => {
             <div className=" mx-auto">
 
                 {!loading && filteredPosts?.length === 0 ? (
-                    <div className="flex min-h-screen flex-col items-center py-5 bg-bme_white" >
-                        <p className="text-center text-h1 mt-48 mb-2">No posts yet.</p>
+                    <div className="flex min-h-screen flex-col items-center justify-center bg-bme_white">
+                        <p className="text-center text-h1 mb-2">No posts yet.</p>
                         <button
                             onClick={()=> navigateToPostForum()}
                             className="custom-btn bg-bme_white"

@@ -580,7 +580,7 @@ const ForumEdit = () => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
               onChange={handleFileChange}
               className="hidden"
             />

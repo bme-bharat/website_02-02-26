@@ -152,9 +152,6 @@ const EventList = () => {
         }
     };
 
-    // useEffect(() => {
-    //   fetchMoreEvents()
-    // }, [user])
 
     useEffect(() => {
         let timeout;
@@ -265,15 +262,7 @@ const EventList = () => {
         setFilteredevents(results);
     };
 
-    useEffect(() => {
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        })
-        if (searchQuery.trim().length === 0) {
-            fetchMoreEvents()
-        }
-    }, [searchQuery]);
+
 
     useEffect(() => {
         const timer = setTimeout(() => {

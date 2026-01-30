@@ -106,53 +106,44 @@ const ResourceEdit = () => {
         fetchPosts(resource_id);
     }, [resource_id]);
 
-    const handleFileChange = async (event) => {
-        const selectedFile = event.target.files[0];
-        if (!selectedFile) return;
+    const ALLOWED_DOCUMENT_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "text/plain",
+  "text/csv",
+  "application/rtf",
+];
 
-        const fileType = selectedFile.type;
-        const isImage = fileType.startsWith("image");
-        const isVideo = fileType.startsWith("video");
-        const isDocument = fileType === "application/pdf" ||
-            fileType === "application/msword" ||
-            fileType.startsWith("application/vnd.openxmlformats-officedocument") ||
-            fileType === "text/plain" ||
-            fileType === "application/rtf";
 
-        if (!isImage && !isVideo && !isDocument) {
-            toast.error("Invalid file type. Please upload an image, video, or document (PDF, DOC, DOCX, TXT, RTF).");
-            return;
-        }
+    const handleFileChange = (event) => {
+  const selectedFile = event.target.files[0];
+  if (!selectedFile) return;
 
-        if (isVideo) {
-            const videoElement = document.createElement("video");
-            videoElement.preload = "metadata";
+  if (!ALLOWED_DOCUMENT_TYPES.includes(selectedFile.type)) {
+    toast.error(
+      "Only document files are allowed (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, CSV, RTF)"
+    );
+    event.target.value = "";
+    return;
+  }
 
-            videoElement.onloadedmetadata = () => {
-                window.URL.revokeObjectURL(videoElement.src); // Clean up
-                const durationInSeconds = videoElement.duration;
+  // Size limit (5MB example)
+  if (selectedFile.size > 5 * 1024 * 1024) {
+    toast.error("File size exceeds 5MB");
+    event.target.value = "";
+    return;
+  }
 
-                if (durationInSeconds > 1800) {
-                    toast.error("Video duration exceeds 30 minutes.");
-                    setFile(null);
-                } else {
-                    setFile(selectedFile);
-                    setFileType(selectedFile.type);
-                }
-            };
+  setFile(selectedFile);
+  setFileType(selectedFile.type);
+  setFileRemoved(false);
+};
 
-            videoElement.onerror = () => {
-                toast.error("Invalid video file.");
-                setFile(null);
-            };
-
-            videoElement.src = URL.createObjectURL(selectedFile);
-        }
-
-        setFile(selectedFile);
-        setFileType(selectedFile.type);
-        setFileRemoved(false);
-    };
 
     const compressFile = async (originalFile, type) => {
         if (type.startsWith("image/")) {
@@ -619,7 +610,18 @@ const getMediaDimensions = (file) => {
                         <input
                             id="file-upload"
                             type="file"
-                            accept="image/*,video/*,application/*,text/*"
+                           accept="
+                                application/pdf,
+                                application/msword,
+                                application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+                                application/vnd.ms-excel,
+                                application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+                                application/vnd.ms-powerpoint,
+                                application/vnd.openxmlformats-officedocument.presentationml.presentation,
+                                text/plain,
+                                text/csv,
+                                application/rtf
+                            "
                             onChange={handleFileChange}
                             className="hidden"
                         />

@@ -347,7 +347,7 @@ export const CommentSection = ({ user_id, user, forumId, scrollToComment, commen
                                 className="flex flex-col cursor-pointer"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    navigateToUserDetails(comment.user_id, comment.user_type);
+                                    navigateToUserDetails(comment);
                                 }}
                             >
                                 <span className="font-semibold text-text_grey">{comment.author || "Not specified"}</span>

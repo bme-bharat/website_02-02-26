@@ -37,10 +37,10 @@ const CompanyList = () => {
   const [totalCompanyCount, setTotalCompanyCount] = useState(0);
 
   useEffect(() => {
-  if (user) {
-    setUserId(user.company_id || user.user_id);
-  }
-}, [user]);
+    if (user) {
+      setUserId(user.company_id || user.user_id);
+    }
+  }, [user]);
 
 
   const slugify = (text) =>
@@ -144,86 +144,90 @@ const CompanyList = () => {
 
   // Fetch companies
   const fetchCompanies = async (reset = false, query = "") => {
-  // ⛔ pagination guard (same as UsersList)
-  if (!reset && !lastEvaluatedKey) return;
+    // ⛔ pagination guard (same as UsersList)
+    if (!reset && !lastEvaluatedKey) return;
 
-  reset ? setLoading(true) : setIsFetchingMore(true);
-  setIsFetchingMoreContext(!reset);
+    reset ? setLoading(true) : setIsFetchingMore(true);
+    setIsFetchingMoreContext(!reset);
 
-  try {
-    const trimmedQuery = query.trim();
-    const isSearch = trimmedQuery.length > 0;
+    try {
+      const trimmedQuery = query.trim();
+      const isSearch = trimmedQuery.length > 0;
 
-    let params = {};
-    let endpoint = "";
+      let params = {};
+      let endpoint = "";
 
-    if (isSearch) {
-      params = {
-        command: "searchCompanies",
-        searchQuery: trimmedQuery,
-      };
-      endpoint = "/searchCompanies";
-    } else {
-      params = {
-        command: "listAllCompanies",
-        limit: 20,
-        lastEvaluatedKey: reset ? null : lastEvaluatedKey,
-      };
-      endpoint = "/listAllCompanies";
-    }
-
-    if (user_type === "BME_ADMIN") {
-      params.access = "BME_ADMIN";
-    }
-
-    const response = await apiClient.post(endpoint, params);
-
-    if (response?.data?.status === "success") {
-      const newCompanies = response.data.response || [];
-      const nextKey = response.data.lastEvaluatedKey || null;
-
-      if (reset) {
-  setFilteredCompanies(newCompanies);
-
-  const countFromAPI = response.data.count || newCompanies.length;
-
-  setResultCount(countFromAPI);        // search count
-  setTotalCompanyCount(countFromAPI);  // ✅ DEFAULT total count
-}
- else {
-        setFilteredCompanies(prev => [...prev, ...newCompanies]);
+      if (isSearch) {
+        params = {
+          command: "searchCompanies",
+          searchQuery: trimmedQuery,
+        };
+        endpoint = "/searchCompanies";
+      } else {
+        params = {
+          command: "listAllCompanies",
+          limit: 20,
+          lastEvaluatedKey: reset ? null : lastEvaluatedKey,
+        };
+        endpoint = "/listAllCompanies";
       }
 
-      setLastEvaluatedKey(nextKey);
-      await getImageUrls(newCompanies);
-    } else {
-      if (reset) {
-        setFilteredCompanies([]);
-        setResultCount(0);
+      if (user_type === "BME_ADMIN") {
+        params.access = "BME_ADMIN";
       }
+
+      const response = await apiClient.post(endpoint, params);
+
+      if (response?.data?.status === "success") {
+        const newCompanies = response.data.response || [];
+        const nextKey = response.data.lastEvaluatedKey || null;
+
+        if (reset) {
+          const uniqueCompanies = Array.from(
+            new Map(newCompanies.map(c => [c.company_id, c])).values()
+          );
+
+          setFilteredCompanies(uniqueCompanies);
+
+          const countFromAPI = response.data.count || newCompanies.length;
+
+          setResultCount(countFromAPI);        // search count
+          setTotalCompanyCount(countFromAPI);  // ✅ DEFAULT total count
+        }
+        else {
+          setFilteredCompanies(prev => [...prev, ...newCompanies]);
+        }
+
+        setLastEvaluatedKey(nextKey);
+        await getImageUrls(newCompanies);
+      } else {
+        if (reset) {
+          setFilteredCompanies([]);
+          setResultCount(0);
+        }
+      }
+    } catch (error) {
+      console.error("[fetchCompanies] error:", error);
+    } finally {
+      reset ? setLoading(false) : setIsFetchingMore(false);
+      setIsFetchingMoreContext(false);
     }
-  } catch (error) {
-    console.error("[fetchCompanies] error:", error);
-  } finally {
-    reset ? setLoading(false) : setIsFetchingMore(false);
-    setIsFetchingMoreContext(false);
-  }
- 
-};
- useEffect(() => {
-  fetchCompanies(true);
-}, []);
 
-const handleSearch = (q) => {
-  setSearchQuery(q);
-  fetchCompanies(true, q);
-};
+  };
+  useEffect(() => {
+    fetchCompanies(true);
+  }, []);
 
-useEffect(() => {
-  if (filteredCompanies.length > 0) {
-    getImageUrls(filteredCompanies);
-  }
-}, [filteredCompanies]);
+  const handleSearch = (q) => {
+    setSearchQuery(q);
+    fetchCompanies(true, q);
+  };
+
+  useEffect(() => {
+    if (filteredCompanies.length > 0) {
+      getImageUrls(filteredCompanies);
+    }
+  }, [filteredCompanies]);
 
 
   // Fetch images
@@ -389,11 +393,13 @@ useEffect(() => {
     }
 
   };
+
+  
   return (
     <div className=" w-full min-h-screen mx-auto px-4 py-6 bg-[#f5f5f5] mb-20 pb-32 relative">
       {/* Search */}
       <div className="relative mb-4 w-full md:w-80"> {/* md:w-80 makes it 20rem on medium screens */}
-      
+
         <input
           type="text"
           placeholder="Search companies..."
@@ -440,23 +446,30 @@ useEffect(() => {
 
 
       {/* Company list */}
-      {filteredCompanies?.length > 0 ? (
+ {filteredCompanies?.length > 0 ? (() => {
+  const uniqueCompanies = Array.from(
+    new Map(
+      filteredCompanies.map(c => [c.company_id, c])
+    ).values()
+  );
 
-        <div className="
-            grid
-            grid-cols-1        
-            md:grid-cols-2     
-            lg:grid-cols-4
-            xl:grid-cols-4
-            2xl:grid-cols-5   
-            gap-2 sm:gap-3 md:gap-2
-          ">
-
-          {filteredCompanies.map((company, index) => (
-            <div
-              key={company.company_id}
-              className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] min-h-[400px]"
-            >
+  return (
+    <div
+      className="
+        grid
+        grid-cols-1        
+        md:grid-cols-2     
+        lg:grid-cols-4
+        xl:grid-cols-4
+        2xl:grid-cols-5   
+        gap-2 sm:gap-3 md:gap-2
+      "
+    >
+      {uniqueCompanies.map((company) => (
+        <div
+          key={company.company_id}
+          className="p-4 bg-bme_white bme-card-border rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] min-h-[400px]"
+        >
 
               {user_type === "BME_ADMIN" && (
                 <button
@@ -587,13 +600,15 @@ useEffect(() => {
                   )}
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-
-      ) : (
-        !loading && !searchQuery && <p className="text-text_grey">No companies found</p>
-      )}
+       </div>
+      ))}
+    </div>
+  );
+})() : (
+  !loading && !searchQuery && (
+    <p className="text-text_grey">No companies found</p>
+  )
+)}
 
       {/* Floating reset/scroll button */}
       {showScrollTop && (

@@ -84,7 +84,22 @@ const NotificationsUser = ({ setNotificationModalOpen }) => {
   if (notification.notificationType === 'contact_alert') {
   if (notification.enquirer_user_type === 'company') {
 
-    router.push(`/user-dashboard/company/${notification.enquirer_id}`);
+    // 🔥 store selected company
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: notification.enquirer_id,
+        company_name: notification.enquirer_name || "",
+      })
+    );
+
+    const slug = (notification.enquirer_name || "company")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-");
+
+    router.push(`/user-dashboard/company/${slug}`);
+
   } else {
     router.push(`/user-dashboard/users/${notification.enquirer_id}`);
   }

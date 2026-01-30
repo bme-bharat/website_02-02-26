@@ -1163,22 +1163,15 @@ const handleEditSubmission = async (event) => {
             <div className="w-full mt-1">
               <button
                 onClick={() => navigateToForumPost()}
-                className={`flex w-full items-center justify-center custom-btn text-center ${forum?.isTrending === "no" ? "bg-bme_blue text-white font-bold hover:bg-bme_blue hover:text-white" : "bg-bme_white"} `}
+                className={`flex w-full items-center justify-center custom-btn text-center bg-bme_blue text-white hover:bg-bme_blue font-bold  `}
 
               >
-                Posts
+                All Posts
               </button>
             </div>
 
 
-            <div className="w-full">
-              <button
-                onClick={() => navigateToForumPost()}
-                className={`flex w-full items-center justify-center custom-btn text-center`}
-              >
-                My posts
-              </button>
-            </div>
+            
 
             <hr className="w-full h-[0.5px] bg-gray-300 border-0 rounded my-2" />
 
@@ -1276,7 +1269,7 @@ const handleEditSubmission = async (event) => {
               <div className="w-full">
                 <button
                   onClick={() => navigateToForumPost()}
-                  className={`flex w-full items-center justify-center custom-btn text-center bg-bme_white`}
+                  className={`flex w-full items-center justify-center custom-btn text-center bg-bme_white `}
                 >
                   My posts
                 </button>

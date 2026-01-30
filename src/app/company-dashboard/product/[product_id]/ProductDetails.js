@@ -62,6 +62,21 @@ const ProductDetails = () => {
   const [lastEvaluatedKey, setLastEvaluatedKey] = useState(null);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
 
+  const isImageFile = (url = "") =>
+  /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(url);
+
+const isVideoFile = (url = "") =>
+  /\.(mp4|webm|mov)$/i.test(url);
+
+const isPdfFile = (url = "") =>
+  /\.pdf$/i.test(url);
+
+const mediaForSlides = imageUrls.filter(
+  (url) => isImageFile(url) || isVideoFile(url)
+);
+
+
+
   const { user } = useContext(AuthContext)
   useEffect(() => {
     if (!user || (Array.isArray(user) && user?.length === 0)) {
@@ -196,6 +211,8 @@ const ProductDetails = () => {
     }
   };
 
+  
+
   const fetchImageUrls = async (product) => {
     // setLoading(true);
     const fileKeys = [...(product.images || []), ...(product.videos || []), ...(product.files || [])];
@@ -215,8 +232,12 @@ const ProductDetails = () => {
           }
         })
       );
+
+      const firstValidMedia = urls.find(
+  (url) => isImageFile(url) || isVideoFile(url)
+);
       setImageUrls(urls);
-      setSelectedMedia(urls[0] || null);
+      setSelectedMedia(firstValidMedia || null);
       fetchRelatedProducts(product);
     } catch (error) {
       console.error("Error fetching image URLs:", error);
@@ -225,6 +246,9 @@ const ProductDetails = () => {
       setLoading(false);
     }
   };
+
+  const imageOnlyUrls = imageUrls.filter(isImageFile);
+
 
   const navigateToRelatedProduct = (product) => {
     const slug = product.title
@@ -414,6 +438,7 @@ const ProductDetails = () => {
     }
   }, [isModalOpen]);
   const openModal = (imageUrl) => {
+    if (!isImageFile(imageUrl)) return;
     setModalImage(imageUrl); 
     setModalOpen(true);
   };
@@ -462,7 +487,7 @@ const ProductDetails = () => {
         {/* Left: Image & Media Gallery */}
         <div className="md:w-[40%] w-full flex flex-col md:flex-row justify-center sticky top-20 self-start items-start gap-4">
           <div className="flex-col justify-center items-center gap-4 hidden md:flex">
-            {imageUrls.map((media, index) => (
+            {mediaForSlides.map((media, index) => (
               <div
                 key={index}
                 className={`w-14 h-14 border rounded-md overflow-hidden cursor-pointer ${selectedMedia === media ? "border-blue-500" : "border-none"
@@ -502,7 +527,7 @@ const ProductDetails = () => {
                 slidesPerView={1}
                 className="w-full h-full"
               >
-                {imageUrls.map((media, index) => (
+                {mediaForSlides.map((media, index) => (
                   <SwiperSlide key={index} className="outline-none focus:outline-none">
                     {
                       media.endsWith(".pdf") ? (
@@ -615,38 +640,38 @@ const ProductDetails = () => {
           {product?.status === "Available" ? (
             <div className="flex gap-2 items-end my-2">
               <div
-  className={`
-    flex items-center gap-2 my-4
-    ${isOwnProduct ? "opacity-20 cursor-not-allowed" : ""}
-  `}
->
-  <span className="text-2xl font-bold">Price:</span>
+                className={`
+                  flex items-center gap-2 my-4
+                  ${isOwnProduct ? "opacity-20 cursor-not-allowed" : ""}
+                `}
+              >
+                <span className="text-2xl font-bold">Price:</span>
 
-  {product?.price ? (
-    <div className="flex items-center gap-1">
-      <span className="text-[20px] font-semibold text-black">₹</span>
-      <span className="text-black font-semibold text-[20px]">
-        {product.price}
-      </span>
-    </div>
-  ) : (
-    <span
-      className={`
-        text-[14px] px-6 border border-blue rounded-3xl p-2 mt-1 font-medium
-        ${isOwnProduct
-          ? "text-gray-400 border-gray-300 cursor-not-allowed"
-          : "text-bme_blue cursor-pointer"}
-      `}
-      onClick={() => {
-        if (!isOwnProduct) {
-          getContactDetails(product?.company_id);
-        }
-      }}
-    >
-      Get Price
-    </span>
-  )}
-</div>
+                {product?.price ? (
+                  <div className="flex items-center gap-1">
+                    <span className="text-[20px] font-semibold text-black">₹</span>
+                    <span className="text-black font-semibold text-[20px]">
+                      {product.price}
+                    </span>
+                  </div>
+                ) : (
+                  <span
+                    className={`
+                      text-[14px] px-6 border border-blue rounded-3xl p-2 mt-1 font-medium
+                      ${isOwnProduct
+                        ? "text-gray-400 border-gray-300 cursor-not-allowed"
+                        : "text-bme_blue cursor-pointer"}
+                    `}
+                    onClick={() => {
+                      if (!isOwnProduct) {
+                        getContactDetails(product?.company_id);
+                      }
+                    }}
+                  >
+                    Get Price
+                  </span>
+                )}
+              </div>
 
             </div>
           ) : product?.status === "Out of Stock" ||
@@ -790,7 +815,10 @@ const ProductDetails = () => {
 
 
           </div>
-          <Disclaimer />
+          <div className="flex float-left">
+                <Disclaimer />
+
+              </div>
 
         </div>
       </div>
@@ -914,7 +942,7 @@ const ProductDetails = () => {
       {isModalOpen && (
         <>
           <ImagePreviewModal
-            images={imageUrls}
+            images={imageOnlyUrls}
             isOpen={isModalOpen}
             onClose={closeModal}
             initialImage={modalImage}

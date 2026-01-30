@@ -17,7 +17,7 @@ import { FaBuilding } from "react-icons/fa";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
 import Loader from "@/app/components/Loader";
 import { IoPaperPlaneSharp } from "react-icons/io5";
-
+import { SlidersHorizontal } from "lucide-react";
 
 
 const CategoryFilter = ({ product_category_data, selectedCategories, setSelectedCategories, onClear, handleSearchResults }) => {
@@ -757,6 +757,7 @@ const ServiceList = () => {
           border border-gray-300 rounded-lg
           text-md font-medium bg-white hover:bg-gray-50"
         >
+          <SlidersHorizontal size={14} className="text-gray-600" />
           Categories
         </button>
 
@@ -873,29 +874,31 @@ const ServiceList = () => {
 
                       {/* PRICE OR CONTACT SUPPLIER */}
                       <div className="flex items-center mb-2 h-6">
-                        {service?.price && service.price.trim() !== "" ? (
-                          <span className="flex items-center text-blue-600 text-lg font-semibold">
-                            <FaRupeeSign className="mr-1" /> {service.price}
-                          </span>
-                        ) : (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              getContactDetails(service.company_id);
-                            }}
-                            className={`
-                              flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-md transition
-                              ${isServiceOwner(service.company_id)
-                                ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-                                : "bg-[#075cab] text-white hover:bg-[#064a8c]"
-                              }
-                            `}
-                          >
-                            <IoPaperPlaneSharp className="text-sm fill-white" />
-                            Contact Supplier
-                          </button>
-                        )}
-                      </div>
+  {service?.price && service.price.trim() !== "" ? (
+    <span className="flex items-center text-blue-600 text-lg font-semibold ml-auto">
+      <FaRupeeSign className="mr-1" /> {service.price}
+    </span>
+  ) : (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        getContactDetails(service.company_id);
+      }}
+      className={`
+        ml-auto
+        flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-md transition
+        ${isServiceOwner(service.company_id)
+          ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+          : "bg-[#075cab] text-white hover:bg-[#064a8c]"
+        }
+      `}
+    >
+      <IoPaperPlaneSharp className="text-sm fill-white" />
+      Contact Supplier
+    </button>
+  )}
+</div>
+
                       <div>
                         {/* Description */}
                         <p className="text-text_grey h-11 text-sm mb-1 line-clamp-2">

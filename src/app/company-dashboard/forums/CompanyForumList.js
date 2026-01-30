@@ -101,6 +101,7 @@ const CompanyForumList = () => {
     hasMorePostsRef.current = hasMorePosts;
   }, [posts, lastEvaluatedKey, hasMorePosts]);
 
+
 const fetchPosts = useCallback(async (initialLoad = false) => {
   if (isLoading || isFetchingRef.current) return;
   if (!initialLoad && !hasMorePostsRef.current) return;
@@ -252,46 +253,68 @@ const fetchPosts = useCallback(async (initialLoad = false) => {
 
 
     const handleFileChange = (event) => {
-        const selectedFile = event.target.files[0];
-        if (!selectedFile) return;
+  const selectedFile = event.target.files[0];
+  if (!selectedFile) return;
 
-        const fileType = selectedFile.type;
-        const isImage = fileType.startsWith("image");
-        const isVideo = fileType.startsWith("video");
-        const isDocument =
-            fileType === "application/pdf" ||
-            fileType === "application/msword" ||
-            fileType.startsWith("application/vnd.openxmlformats-officedocument");
+  const fileType = selectedFile.type;
 
- 
-        if (isVideo) {
-            const videoElement = document.createElement("video");
-            videoElement.preload = "metadata";
+  const isGif = fileType === "image/gif";
+  if (isGif) {
+    toast.error("GIF images are not allowed");
+    event.target.value = "";
+    return;
+  }
 
-            videoElement.onloadedmetadata = () => {
-                window.URL.revokeObjectURL(videoElement.src); // Clean up
-                const durationInSeconds = videoElement.duration;
+  const allowedImages = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
 
-                if (durationInSeconds > 1800) {
-                    toast.error("Video duration exceeds 30 minutes.");
-                    setFile(null);
-                } else {
-                    setFile(selectedFile);
-                    setFileType(selectedFile.type);
-                }
-            };
+  const allowedVideos = [
+    "video/mp4",
+    "video/webm",
+  ];
 
-            videoElement.onerror = () => {
-                toast.error("Invalid video file.");
-                setFile(null);
-            };
+  const isAllowedImage = allowedImages.includes(fileType);
+  const isAllowedVideo = allowedVideos.includes(fileType);
 
-            videoElement.src = URL.createObjectURL(selectedFile);
-        }
+  if (!isAllowedImage && !isAllowedVideo) {
+    toast.error("Only JPG, PNG, WEBP images and MP4, WEBM videos are allowed");
+    event.target.value = "";
+    return;
+  }
 
+  // video duration check (unchanged)
+  if (isAllowedVideo) {
+    const videoElement = document.createElement("video");
+    videoElement.preload = "metadata";
+
+    videoElement.onloadedmetadata = () => {
+      window.URL.revokeObjectURL(videoElement.src);
+      if (videoElement.duration > 1800) {
+        toast.error("Video duration exceeds 30 minutes");
+        setFile(null);
+      } else {
         setFile(selectedFile);
-        setFileType(selectedFile.type);
+        setFileType(fileType);
+      }
     };
+
+    videoElement.onerror = () => {
+      toast.error("Invalid video file");
+      setFile(null);
+    };
+
+    videoElement.src = URL.createObjectURL(selectedFile);
+    return;
+  }
+
+  // image case
+  setFile(selectedFile);
+  setFileType(fileType);
+};
+
 
     const compressFile = async (originalFile, type) => {
         if (type.startsWith("image/")) {
@@ -822,20 +845,24 @@ useEffect(() => {
     .replace(/[^a-z0-9-]/g, "");
 
 const navigateToUserDetails = (item) => {
-  const { user_id, user_type, author } = item;
+  const slug = slugify(item.author || "");
 
-  const slug = slugify(author);
+  if (item.user_type === "company") {
+    sessionStorage.setItem(
+      "admin_selected_company",
+      JSON.stringify({
+        company_id: item.user_id,
+        company_name: item.author,
+      })
+    );
 
-  // 🔥 SAME AS COMPANIES – SAVE ID LOCALLY
-  localStorage.setItem("USER_PROFILE_ID", user_id);
-
-  const path =
-    user_type === "company"
-      ? `/company-dashboard/company/${slug}`
-      : `/company-dashboard/users/${slug}`;
-
-  router.push(path);
+    router.push(`/company-dashboard/company/${slug}`);
+  } else {
+    localStorage.setItem("USER_PROFILE_ID", item.user_id);
+    router.push(`/company-dashboard/users/${slug}`);
+  }
 };
+
 
   // Increment view count
   const incrementViewCount = async (forumId) => {
@@ -974,47 +1001,74 @@ const handleEditForum = async (item) => {
   }, [forumId]);
 
   const handleFileSelection = (event) => {
-    const selectedFile = event.target.files[0];
-    if (!selectedFile) return;
+  const selectedFile = event.target.files[0];
+  if (!selectedFile) return;
 
-    const fileType = selectedFile.type;
-    const isImage = fileType.startsWith("image");
-    const isVideo = fileType.startsWith("video");
-    const isDocument =
-      fileType === "application/pdf" ||
-      fileType === "application/msword" ||
-      fileType.startsWith("application/vnd.openxmlformats-officedocument");
+  const fileType = selectedFile.type;
 
-    const sizeLimit = isImage ? 5 * 1024 * 1024 : isVideo ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
+  // 🚫 BLOCK GIF IMAGES
+  if (fileType === "image/gif") {
+    toast.error("GIF images are not allowed");
+    event.target.value = "";
+    setSelectedFile(null);
+    setSelectedFileType("");
+    return;
+  }
 
-    if (isVideo) {
-      const videoElement = document.createElement("video");
-      videoElement.preload = "metadata";
+  // ✅ ALLOWED TYPES
+  const allowedImages = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
 
-      videoElement.onloadedmetadata = () => {
-        window.URL.revokeObjectURL(videoElement.src); // Clean up
-        const durationInSeconds = videoElement.duration;
+  const allowedVideos = [
+    "video/mp4",
+    "video/webm",
+  ];
 
-        if (durationInSeconds > 1800) {
-          toast.error("Video duration exceeds 30 minutes.");
-          setSelectedFile(null);
-        } else {
-          setSelectedFile(selectedFile);
-          setSelectedFileType(selectedFile.type);
-        }
-      };
+  const isAllowedImage = allowedImages.includes(fileType);
+  const isAllowedVideo = allowedVideos.includes(fileType);
 
-      videoElement.onerror = () => {
-        toast.error("Invalid video file.");
+  if (!isAllowedImage && !isAllowedVideo) {
+    toast.error("Only JPG, PNG, WEBP images and MP4, WEBM videos are allowed");
+    event.target.value = "";
+    return;
+  }
+
+  // 🎥 VIDEO CHECK
+  if (isAllowedVideo) {
+    const videoElement = document.createElement("video");
+    videoElement.preload = "metadata";
+
+    videoElement.onloadedmetadata = () => {
+      window.URL.revokeObjectURL(videoElement.src);
+
+      if (videoElement.duration > 1800) {
+        toast.error("Video duration exceeds 30 minutes");
         setSelectedFile(null);
-      };
+        setSelectedFileType("");
+      } else {
+        setSelectedFile(selectedFile);
+        setSelectedFileType(fileType);
+      }
+    };
 
-      videoElement.src = URL.createObjectURL(selectedFile);
-    }
+    videoElement.onerror = () => {
+      toast.error("Invalid video file");
+      setSelectedFile(null);
+      setSelectedFileType("");
+    };
 
-    setSelectedFile(selectedFile);
-    setSelectedFileType(selectedFile.type);
-  };
+    videoElement.src = URL.createObjectURL(selectedFile);
+    return;
+  }
+
+  // 🖼 IMAGE CASE (JPG / PNG / WEBP)
+  setSelectedFile(selectedFile);
+  setSelectedFileType(fileType);
+};
+
 
   const compressSelectedFile = async (originalFile, type) => {
     if (type.startsWith("image/")) {
@@ -1359,10 +1413,16 @@ const handleEditSubmission = async (event) => {
     const res = await apiClient.post('/updateForumPost', postPayload);
 
     if (res.data.status === 'SUCCESS') {
-      toast.success(res.data.status_message);
-      setIsModalOpen1(false);
-      window.location.reload();
-    } else {
+    toast.success(res.data.status_message);
+    setIsModalOpen1(false);
+
+    // 🔥 clear ONLY edited post cache
+    sessionStorage.removeItem("forum_imageUrls");
+    sessionStorage.removeItem("forum_imageUrlsProfile");
+    sessionStorage.removeItem("forum_imageUrlsThumbnail");
+
+    await fetchPosts(true); // ✅ refresh posts properly
+  } else {
       console.error('Error in handlePostSubmission:', res.data);
       toast.error(res.data.message || res.data.errorMessage);
     }
@@ -1627,7 +1687,7 @@ const handleEditSubmission = async (event) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -1771,7 +1831,7 @@ const handleEditSubmission = async (event) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
               onChange={handleFileSelection}
               className="hidden"
             />

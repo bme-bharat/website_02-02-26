@@ -149,19 +149,27 @@ const ServiceEdit = () => {
 
     }, [service_id]);
 
-    const handleImageChange = (index, event) => {
-        const file = event.target.files[0];
-        if (!file) return;
+    const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please upload a valid image file.");
-            return;
-        }
+const handleImageChange = (index, event) => {
+  const file = event.target.files[0];
+  if (!file) return;
 
-        const newImages = [...images];
-        newImages[index] = file;
-        setImages(newImages);
-    };
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    toast.error("Only JPG, PNG and WEBP images are allowed");
+    event.target.value = ""; // reset input
+    return;
+  }
+
+  const newImages = [...images];
+  newImages[index] = file;
+  setImages(newImages);
+};
+
 
     const handleRemoveImage = (index) => {
         const newImages = [...images];
@@ -641,7 +649,7 @@ const ServiceEdit = () => {
                                         id={`image-upload-${index}`}
                                         type="file"
                                           autoComplete="off"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp"
                                         onChange={(e) => handleImageChange(index, e)}
                                         className="hidden"
                                     />
