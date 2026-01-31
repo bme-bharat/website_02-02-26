@@ -213,11 +213,16 @@ const NavbarAdmin = () => {
   };
 
   const handleLogout = async () => {
-    const confirmLogout = window.confirm("Are you sure you want to Signout?");
-    if (confirmLogout) {
-      logout();
-    }
-  };
+  const confirmLogout = window.confirm("Are you sure you want to Signout?");
+
+  if (confirmLogout) {
+    // 🔥 notify all tabs
+    localStorage.setItem("logout-event", Date.now().toString());
+
+    logout();
+  }
+};
+
 
   if (loading) {
     return <Loader />;

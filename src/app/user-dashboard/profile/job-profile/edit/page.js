@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef  } from "react";
 import { toast } from "react-toastify";
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -37,6 +37,11 @@ const MyJobProfileEdit = () => {
   const [pdfFile, setPdfFile] = useState(null);
   const [brochureKey, setBrochureKey] = useState(null);
   const [fileRemoved, setFileRemoved] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitBtnRef = useRef(null);
+
+
+
   const [postData, setPostData] = useState({
     first_name: "",
     last_name: "",
@@ -110,19 +115,40 @@ const MyJobProfileEdit = () => {
     }));
   };
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
   const file = event.target.files[0];
-  if (file) {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("File size must be less than 5 MB.");
-      return;
-    }
+  if (!file) return;
 
-    setFileRemoved(false);
-    setPdfFile(file);
+  if (file.size > 5 * 1024 * 1024) {
+    toast.error("File size must be less than 5 MB.");
+    return;
+  }
 
+  setFileRemoved(false);
+  setPdfFile(file);
+
+  const uploadingToast = toast.loading("Uploading resume...");
+
+  try {
+    const uploadedKey = await handleUploadFile(file);
+    setBrochureKey(uploadedKey);
+    setPdfFile(null); // clear temp file
+    toast.update(uploadingToast, {
+      render: "Resume uploaded",
+      type: "success",
+      isLoading: false,
+      autoClose: 2000,
+    });
+  } catch {
+    toast.update(uploadingToast, {
+      render: "Upload failed",
+      type: "error",
+      isLoading: false,
+      autoClose: 2000,
+    });
   }
 };
+
 
 
   const deleteFileFromS3 = async (key) => {
@@ -188,7 +214,14 @@ const MyJobProfileEdit = () => {
   };
 
   const handlePostSubmission = async (event) => {
+    
     event.preventDefault();
+
+    
+  
+if (submitBtnRef.current) {
+  submitBtnRef.current.disabled = true;
+}
 
     if (!postData.industry_type) {
       toast.error("Industry type is required.");
@@ -218,6 +251,8 @@ const MyJobProfileEdit = () => {
       toast.error("Expected salary is required.");
       return;
     }
+  setIsSubmitting(true);
+
 
 
 
@@ -265,8 +300,17 @@ const MyJobProfileEdit = () => {
     } catch (error) {
       toast.error("Failed to submit post.");
       console.error("Submission error:", error);
-    }
+    }finally {
+  setIsSubmitting(false);
+}
   };
+
+
+  const getFileNameFromKey = (key) => {
+  if (!key) return "";
+  return key.split('/').pop();
+};
+
 
 
 
@@ -371,17 +415,14 @@ const MyJobProfileEdit = () => {
   </div>
 
   {/* File name below buttons */}
-  {pdfFile && (
-  <div className="
-    mt-3
-
-    flex items-center
-  ">
+  {(pdfFile || brochureKey) && (
+  <div className="mt-3 flex items-center">
     <span className="text-base md:text-lg font-medium text-center break-all">
-      {pdfFile.name}
+      {pdfFile ? pdfFile.name : getFileNameFromKey(brochureKey)}
     </span>
   </div>
 )}
+
 
 </div>
 
@@ -494,6 +535,7 @@ const MyJobProfileEdit = () => {
     <div className="col-span-2 flex flex-col sm:flex-row gap-4 mt-8">
       <button 
         type="submit" 
+        ref={submitBtnRef}
         className="bg-[#075cab] text-white px-6 py-3 rounded-lg font-semibold transition-colors flex-1"
       >
         Update Profile

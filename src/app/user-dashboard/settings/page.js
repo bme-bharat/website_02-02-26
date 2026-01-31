@@ -64,14 +64,19 @@ export default function SettingsPage() {
     }
   }
 
-  const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to Signout?");
+ const handleLogout = async () => {
+  const confirmLogout = window.confirm("Are you sure you want to Signout?");
 
-    if (confirmLogout) {
-      handleLogoutUserSession()
-      logout()
-    }
-  };
+  if (confirmLogout) {
+    await handleLogoutUserSession();
+
+    // 🔥 notify all tabs
+    localStorage.setItem("logout-event", Date.now().toString());
+
+    logout();
+  }
+};
+
 
   const handleDeleteAccount = () => {
     router.push('/user-dashboard/profile/delete_account')

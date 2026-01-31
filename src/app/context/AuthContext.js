@@ -10,58 +10,75 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const router = useRouter()
+  const router = useRouter();
 
   const [profileUpdated, setProfileUpdated] = useState(false);
   const [productSearchQuery, setProductSearchQuery] = useState("");
 
+  // Load user
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
-    // console.log("Stored User",storedUser)
 
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
+
     setLoading(false);
   }, []);
 
-  if (loading) {
-    return <div><Loader /></div>;
-  }
+  // 🔥 Logout sync across tabs
+  useEffect(() => {
+    const syncLogout = (event) => {
+      if (event.key === "logout-event") {
+        localStorage.removeItem('user');
+        localStorage.removeItem('session_id');
+        setUser(null);
 
+        window.location.href = "/";
+      }
+    };
+
+    window.addEventListener("storage", syncLogout);
+
+    return () => {
+      window.removeEventListener("storage", syncLogout);
+    };
+  }, []);
 
   const login = (userData) => {
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
   };
 
+  const logout = () => {
+    setIsLoggingOut(true);
 
+    localStorage.removeItem('user');
+    localStorage.removeItem('session_id');
+    localStorage.removeItem("redirectUrl");
 
-  const logout = async () => {
-    setIsLoggingOut(true)
-    try {
-      localStorage.removeItem('user');
-      localStorage.removeItem('session_id');
-      localStorage.removeItem("redirectUrl");
-      setUser(null);
-      router.push('/')
-      // window.location.href = "https://bmebharat.com";
+    setUser(null);
 
-      setTimeout(()=>{
-        setIsLoggingOut(false)
-      },10000)
-    } catch (error) {
-      console.error("Navigation error:", error);
-      // window.location.href = "https://bmebharat.com";
-    }
+    window.location.href = "/";
   };
 
-  if (isLoggingOut) {
-    return <LogoutLoader />
-  }
+  // ✅ returns AFTER hooks
+  if (loading) return <Loader />;
+  if (isLoggingOut) return <LogoutLoader />;
 
   return (
-    <AuthContext.Provider value={{ user, setUser, login, logout, loading, profileUpdated, setProfileUpdated, productSearchQuery, setProductSearchQuery, isLoggingOut }}>
+    <AuthContext.Provider value={{
+      user,
+      setUser,
+      login,
+      logout,
+      loading,
+      profileUpdated,
+      setProfileUpdated,
+      productSearchQuery,
+      setProductSearchQuery,
+      isLoggingOut
+    }}>
       {children}
     </AuthContext.Provider>
   );

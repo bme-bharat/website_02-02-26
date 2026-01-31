@@ -167,19 +167,39 @@ const ServiceList = () => {
 
   const slug = slugify(service.title);
 
-  // 🔑 SAME PATTERN AS EVERYWHERE
-  sessionStorage.setItem(
-    "selected_service_id",
-    service.service_id
+  router.push(
+    `/company-dashboard/service/${slug}?sid=${service.service_id}`
   );
-
-  router.push(`/company-dashboard/service/${slug}`);
 };
 
 
-    const navigateToCompanyDetails = (company_id) => {
-    router.push(`/company-dashboard/company/${company_id}`);
-  };
+
+    const navigateToCompanyDetails = (service) => {
+  if (!service?.company_id) return;
+
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: service.company_id,
+      company_name: service.company_name,
+    })
+  );
+
+  const slug = service.company_name
+    ?.toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+  if (user.user_type === "users") {
+    router.push(`/user-dashboard/company/${slug}`);
+  } else if (user.user_type === "company") {
+    router.push(`/company-dashboard/company/${slug}`);
+  } else {
+    router.push(`/admin-dashboard/company/${slug}`);
+  }
+};
+
 
   const getContactDetails = async (company_id) => {
 
@@ -296,7 +316,11 @@ const ServiceList = () => {
                     className="w-full h-48 object-contain p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start mb-2 -mt-4 cursor-pointer" onClick={() => navigateToCompanyDetails(service.company_id)}>
+                    <div className="flex flex-col justify-start mb-2 -mt-4 cursor-pointer" onClick={(e) => {
+  e.stopPropagation();
+  navigateToCompanyDetails(service);
+}}
+>
                       <span className=" text-xl">{service.company_name?.slice(0, 25) || "N/A"} {service.company_name?.length > 25 && ".."}</span>
                       <span className="text-sm text-text_grey -mt-1">{service?.company_category}</span>
                     </div>

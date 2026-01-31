@@ -73,14 +73,24 @@ export default function SettingsPage() {
     }
   }
 
-  const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to Signout?");
+  
 
-    if (confirmLogout) {
-      handleLogoutUserSession()
-      logout()
-    }
-  };
+  const handleLogout = async () => {
+  const confirmLogout = window.confirm("Are you sure you want to Signout?");
+
+  if (confirmLogout) {
+    await handleLogoutUserSession();
+
+    localStorage.removeItem("session_id");
+
+    // notify other tabs
+    localStorage.setItem("logout-event", Date.now().toString());
+
+    logout(); // logout handles redirect
+  }
+};
+
+
 
   // DELETE ACCOUNT FUNCTIONALITY - OTP Based
   const handleDeleteAccount = async () => {
@@ -90,9 +100,8 @@ export default function SettingsPage() {
         user_phone_number: user?.company_contact_number || user?.phone_number,
       });
       if (res.data.status === "success") {
-        handleLogoutUserSession()
+        await handleLogoutUserSession()
         logout()
-        router.push('/');
       } else {
         toast.error(res.data.errorMessage);
       }

@@ -6,18 +6,16 @@ import { GrPowerReset } from "react-icons/gr";
 import { useRouter } from "next/navigation";
 import Loader from "@/app/components/Loader";
 import { CustomToastContainer } from "@/app/components/CustomToastContainer";
-import { FaShareAlt } from "react-icons/fa";
+import { FaShareAlt,FaShareSquare } from "react-icons/fa";
 import { FacebookIcon, FacebookShareButton, LinkedinIcon, LinkedinShareButton, TwitterIcon, TwitterShareButton, WhatsappIcon, WhatsappShareButton } from "next-share";
 import { toast } from "react-toastify";
 import apiClient from "@/app/utils/apiClient";
 import { formatDate } from "@/app/utils/formatDate";
-import UserProfileImage from "@/app/components/UI/UserProfileImage";
-import { FaBriefcase } from "react-icons/fa6";
-
+import JobProfileImage from "@/app/components/UI/JobProfileImage";
+import Image from 'next/image';
 
 const JobDetailsDup = ({ job, AllCompanyjobs, imageUrl }) => {
   const router = useRouter()
-console.log('job,job', job)
   const [loading, setLoading] = useState(false)
 
   const [isModalOpen, setModalOpen] = useState(false);
@@ -26,32 +24,8 @@ console.log('job,job', job)
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [imagePosition, setImagePosition] = useState({ top: 0, left: 0 });
-  
-  const fetchCompanyJobPosts = async (post_id) => {
-    let Job = {}
-    try {
-        const response = await apiClient.post(
-            "/getJobPost",
-            {
-                command: "getJobPost",
-                post_id: post_id,
-            }
-        );
-        if (response.data.status === "success") {
-            Job = response.data.response[0] || []
-        } else {
-            console.error(response.data.errorMessage);
-        }
-        return {
-            Job
-        }
-    } catch (error) {
-        console.error("Error fetching job posts");
-        return {
-            Job: {}
-        }
-    }
-};
+  const isLoggedIn = false; // replace with auth state
+
 
   useLayoutEffect(() => {
     if (isModalOpen) {
@@ -70,14 +44,8 @@ console.log('job,job', job)
     }
   }, [isModalOpen]);
 
- 
-
-  if (loading) {
-    return <Loader />
-  }
 
 
-  // preview zoom in out starts here ✅
 
 
   const openModal = (imageUrl, fileKey) => {
@@ -86,6 +54,41 @@ console.log('job,job', job)
     }
     setModalImage(imageUrl);
     setModalOpen(true);
+  };
+
+  const getTimeAgo = (timestamp) => {
+    if (!timestamp) return "Not Specified";
+
+    const postedMs = timestamp * 1000;  // seconds → milliseconds
+    const postedDate = new Date(postedMs);
+    const now = new Date();
+
+    const diffMs = now - postedDate;
+    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    const diffHours = Math.floor(diffMinutes / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    const diffMonths = Math.floor(diffDays / 30);
+    const diffYears = Math.floor(diffDays / 365);
+
+    // Seconds
+    if (diffSeconds < 60) return "Just now";
+
+    // Minutes
+    if (diffMinutes < 60) return `${diffMinutes} min${diffMinutes > 1 ? "s" : ""} ago`;
+
+    // Hours
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
+
+    // Days
+    if (diffDays < 30) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
+
+    // Months
+    if (diffMonths < 12)
+      return `${diffMonths} month${diffMonths > 1 ? "s" : ""} ago`;
+
+    // Years
+    return `${diffYears} year${diffYears > 1 ? "s" : ""} ago`;
   };
 
 const handleZoom = (increment) => {
@@ -141,101 +144,186 @@ const closeModal = () => {
   }
 
   const SharePost = ({ item }) => {
-   const postUrl = `${window.location.origin}/publicPages/jobs/post/${item?.post_id}/${item?.job_title}/`;
+   const postUrl =
+  typeof window !== "undefined"
+    ? `${window.location.origin}/publicPages/jobs/post/${item?.post_id}/${item?.job_title}/`
+    : "";
 
     return (
-      <div className="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm transition-colors duration-300">
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300 mr-2">Share:</span>
-        
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => {
-              navigator.clipboard.writeText(postUrl).then(() => {
-                toast.success("Link copied to clipboard!");
-              }).catch((error) => {
-                console.error("Failed to copy link: ", error);
-                toast.error("Failed to copy link");
-              });
-            }}
-            className="p-2 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors"
-            title="Copy link"
-          >
-            <FaShareAlt className="w-4 h-4" />
-          </button>
-          
-          <LinkedinShareButton url={postUrl} title={item?.title}>
-            <div className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors">
-              <LinkedinIcon size={20} round />
-            </div>
-          </LinkedinShareButton>
-          
-          <FacebookShareButton url={postUrl} quote={item?.title}>
-            <div className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors">
-              <FacebookIcon size={20} round />
-            </div>
-          </FacebookShareButton>
-          
-          <WhatsappShareButton url={postUrl} title={item?.title}>
-            <div className="p-2 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-full transition-colors">
+       <div className="flex space-x-2 items-center justify-center">
+        <FaShareSquare
+          onClick={() => router.push("/login")}
+          className="text-text_grey cursor-pointer w-5 h-5"
+        />
+      
+        {isLoggedIn ? (
+          <>
+            <LinkedinShareButton url={postUrl} title={item?.title}>
+              <LinkedinIcon size={22} round />
+            </LinkedinShareButton>
+      
+            <FacebookShareButton url={postUrl} quote={item?.title}>
+              <FacebookIcon size={22} round />
+            </FacebookShareButton>
+      
+            <WhatsappShareButton url={postUrl} title={item?.title}>
               <WhatsappIcon size={20} round />
-            </div>
-          </WhatsappShareButton>
-          
-          <TwitterShareButton url={postUrl} title={item?.title}>
-            <div className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-full transition-colors">
-              <TwitterIcon size={20} round />
-            </div>
-          </TwitterShareButton>
-        </div>
+            </WhatsappShareButton>
+      
+            <TwitterShareButton url={postUrl} title={item?.title}>
+              <TwitterIcon size={22} round />
+            </TwitterShareButton>
+          </>
+        ) : (
+          <>
+            <LinkedinIcon size={22} round onClick={() => router.push("/login")} className="cursor-pointer"/>
+            <FacebookIcon size={22} round onClick={() => router.push("/login")} className="cursor-pointer"/>
+            <WhatsappIcon size={20} round onClick={() => router.push("/login")} className="cursor-pointer"/>
+            <TwitterIcon size={22} round onClick={() => router.push("/login")} className="cursor-pointer"/>
+          </>
+        )}
       </div>
     );
   };
 
 return (
-<div className="min-h-screen bg-bme_grey dark:bg-gray-900 transition-colors duration-300">
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div className="flex flex-col lg:flex-row gap-8">
-      {/* Main Job Content */}
-      <div className="lg:flex-1">
-        {/* Mobile Auth Section */}
-        <div className="lg:hidden bg-white dark:bg-gray-800 rounded-2xl shadow-md p-6 mb-6 text-center border border-gray-100 dark:border-gray-700 transition-colors duration-300">
-      
-            <>
-              <img
-                src={'/assets/images/logo-removebg-preview.png'}
-                alt="BME Bharat Logo"
-             
-                onContextMenu={(e) => e.preventDefault()}
-                className="mx-auto mb-4 h-20 w-auto cursor-pointer transform hover:scale-105 transition-transform"
-              />
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">New to BME Bharat?</h2>
-              <p className="text-gray-600 dark:text-gray-300 mb-4">Sign up to apply for this job and explore more opportunities.</p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <button 
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 font-medium shadow-md hover:shadow-lg"
-                  onClick={() => router.push('/login')}
-                >
-                  Sign In
-                </button>
-                <button 
-                  className="px-6 py-3 border-2 border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-all duration-200 font-medium"
-                  onClick={() => router.push('/profile-type')}
-                >
-                  Sign Up
-                </button>
-              </div>
-            </>
-        </div>
+<div className="min-h-screen bg-[#f5f5f5]">
+  <div className="px-6 py-8">
+    <div className="flex flex-col lg:flex-row gap-2">
+     {/* Sidebar - Latest Jobs */}
+      <div className="relative w-full lg:w-[32%] flex-shrink-0">
+       <div
+        id="scroll-indicator"
+        className="absolute left-0 top-0 w-[3px] bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full transition-all duration-150"
+        style={{ height: '40px' }}
+      />
+        {/* Latest Jobs Section */}
+        <div className="bg-gray-100 sticky top-6 
+          max-h-[calc(100vh-2rem)] overflow-y-auto border border-gray-200/60 
+          direction-rtl custom-scrollbar">
+          <div className="direction-ltr">
+          
+          {/* Jobs List */}
+          <div>
+            {AllCompanyjobs.map((item, index) => (
+             <div
+              key={item?.post_id}
+              onClick={() => router.push(`/login`)}
+              className="group relative"
+            >
+              {/* Hover BG */}
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-purple-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 
+              <div className="relative bg-white px-2 py-2 border border-gray-200/40
+                              hover:border-blue-300/30 hover:shadow-lg mb-1
+                              transition-all duration-300 cursor-pointer">
+
+                {/* ROW */}
+                <div className="flex items-start gap-4">
+
+                  <div className="w-20 h-20 flex-shrink-0 rounded border bg-white
+                                  flex items-center justify-center overflow-hidden">
+                    {item?.fileKey ? (
+                      <Image
+                        src={`https://d106w2wab326cr.cloudfront.net/${item.fileKey}`}
+                        alt={item.company_name}
+                        width={80}
+                        height={80}
+                        className="object-contain"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gray-100 flex items-center justify-center
+                                      text-white font-bold text-4xl"
+                        style={{
+                            backgroundColor: "#e7f0fa",color: "#075cab"
+                          }}>
+                          {item?.company_name?.charAt(0)}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+
+                    {/* Job Title */}
+                    <h3 className="font-bold text-gray-900 text-base leading-tight
+                                  transition-colors
+                                  line-clamp-2 mb-2">
+                      {item?.job_title || "Untitled Position"}
+                    </h3>
+
+                    {/* Company + Category */}
+                    <div className="flex gap-2 mb-2">
+                      <span className="font-semibold text-xs
+                                       ">
+                        {item?.company_name || "Unknown Company"}
+                      </span>
+                    </div>
+
+                    {/* Location */}
+                    {item?.working_location && (
+                      <div className="text-sm text-gray-600 font-medium">
+                        {item.company_located_city}, {item.company_located_state}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="text-right text-xs text-gray-400 font-medium
+                                  whitespace-nowrap">
+                    {item?.job_post_created_on
+                      ? getTimeAgo(item.job_post_created_on)
+                      : "Recently"}
+                  </div>
+                </div>
+
+                {/* Hover underline */}
+                <div className="absolute bottom-0 left-0 w-0 h-0.5
+                                bg-gradient-to-r from-[#2a94ce] to-[#023389]
+                                group-hover:w-full transition-all duration-300" />
+              </div>
+            </div>
+
+            ))}
+          </div>
+            </div>
+          {/* Footer - Only show if there are jobs */}
+          {AllCompanyjobs.length > 0 && (
+            <div className="mt-6 pt-4 border-t border-gray-200/60">
+              <div className="text-center">
+                <p className="text-sm text-gray-500">
+                  {AllCompanyjobs.length === 1 
+                    ? 'Showing 1 opportunity' 
+                    : `Showing ${AllCompanyjobs.length} fresh opportunities`
+                  }
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Empty State */}
+          {AllCompanyjobs.length === 0 && (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2V6" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No jobs available</h3>
+              <p className="text-gray-500 text-sm">Check back later for new opportunities</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {/* Main Job Content */}
+      <div className="w-full lg:w-[68%]">
         {!job ? (
-          <div className="flex flex-col items-center justify-center min-h-[400px] text-center bg-white dark:bg-gray-800 rounded-2xl shadow-md p-8 border border-gray-100 dark:border-gray-700 transition-colors duration-300">
-            <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 rounded-full flex items-center justify-center mb-6 shadow-inner">
-              <svg className="w-10 h-10 text-gray-400 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="flex flex-col items-center justify-center min-h-[400px] text-center bg-white rounded-2xl shadow-md p-8 border border-gray-100">
+            <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mb-6 shadow-inner">
+              <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
               </svg>
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Job Not Available</h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-6 text-lg">This job post has been removed by the company.</p>
+            <h3 className="text-2xl font-bold text-gray-900 mb-3">Job Not Available</h3>
+            <p className="text-gray-500 mb-6 text-lg">This job post has been removed by the company.</p>
             <button 
               onClick={() => router.push('/user-dashboard/jobs')}
               className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 font-medium shadow-md hover:shadow-lg"
@@ -244,12 +332,12 @@ return (
             </button>
           </div>
         ) : (
-       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 transition-colors duration-300">
+       <div className="bg-white shadow-lg overflow-hidden border border-gray-200">
   {/* Top Header Section */}
-  <div className="flex flex-col sm:flex-row gap-4 justify-between items-center p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-800 transition-colors duration-300">
+  <div className="flex flex-col sm:flex-row justify-between items-center p-6  border-gray-200 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
     <button
       onClick={() => router.back()}
-      className="flex items-center gap-2 px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition-all duration-200 font-medium shadow-sm hover:shadow-md bg-white dark:bg-gray-800"
+      className="flex items-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 hover:bg-white hover:border-gray-400 transition-all duration-200 font-medium shadow-sm hover:shadow-md bg-white"
     >
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -257,100 +345,123 @@ return (
       Back to Jobs
     </button>
 
-    <div className="flex items-center gap-4">
-      <SharePost item={job} />
-    </div>
+     <div className="relative group">
+                  {/* Default Share Icon */}
+                  <button aria-label="Share job" className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <svg
+                      className="w-5 h-5 text-gray-600 dark:text-gray-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Hidden SharePost Component that appears on hover */}
+                  <div className="absolute right-0 top-full mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                    <SharePost item={job} />
+                  </div>
+                </div>
   </div>
 
   {/* Main Content */}
-  <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-800 px-8 py-10 border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
+  <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 px-8 py-4 border-b border-gray-200">
     <div className="flex flex-col md:flex-row items-center gap-8">
       <div 
         className="cursor-pointer transform hover:scale-105 transition-transform duration-300"
-        onClick={() => openModal(imageUrl, job.fileKey)}
+        onClick={() => router.push('/login')}
+
       >
-        <UserProfileImage 
+        <JobProfileImage
           fileKey={job.fileKey} 
           imageUrl={imageUrl} 
           name={job.company_name} 
-          size={120} 
+          size={96} 
           fontSize={48} 
-          className="rounded-2xl border-4 border-white dark:border-gray-800 shadow-xl" 
+          className=" border-4 border-white shadow-xl" 
         />
       </div>
       
       <div className="text-center md:text-left flex-1">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+        <h1 className="text-3xl md:text-3xl font-bold text-gray-900 mb-3">
           {job.job_title || "No Title"}
         </h1>
         <div 
+          aria-label={`View ${job.company_name} company profile`}
           className="inline-flex flex-col items-center md:items-start cursor-pointer group"
-         
+          onClick={() => router.push('/login')}
+
         >
-          <span 
-            onClick={ 
-                ()=>{router.push(`/login`)} 
-            }
-             className="text-2xl font-semibold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+          <span className="text-xl font-semibold text-gray-800 hover:text-blue-600 transition-colors duration-200">
             {job.company_name || "N/A"}
           </span>
-          <span className="text-blue-600 dark:text-blue-400 font-medium bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full text-sm mt-2">
+          <span className=" font-medium bg-blue-50 py-1 rounded-full text-sm mt-2">
             {job?.category}
           </span>
         </div>
       </div>
-      <button
-            type="button"
-            className="px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-green-500 hover:to-green-600 transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-            onClick={ 
-                ()=>{router.push(`/login`)} 
-            }
-        >
-            Apply Now
-        </button>
+      
+      {/* Apply Button - Header */}
+        <div className="mt-6 md:mt-0">
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#075acb] border border-[#075acb]  hover:bg-[#075acb] hover:text-white transition-all duration-300 font-medium shadow-md hover:shadow-lg"
+              onClick={() => router.push('/login')}
+
+
+            >
+              Apply Now
+            </button>
+        </div>
     </div>
   </div>
 
-  {/* Rest of your existing content with dark mode */}
+  {/* Rest of your existing content remains the same */}
 <div className="p-8">
   <div className="grid lg:grid-cols-2 gap-8 mb-8">
     {/* Left Column - Skills Required */}
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm transition-colors duration-300">
-        <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-3 text-lg">
-          <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-            <svg className="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-3 text-lg">
+          <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+            <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
           Skills Required
         </h3>
         <div className="space-y-4">
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-600 transition-colors duration-300">
-            <span className="font-semibold text-gray-700 dark:text-gray-300 block mb-2">Expertise</span>
-            <p className="text-gray-700 dark:text-gray-300">{job.required_expertise || "Not Specified"}</p>
+          <div className="bg-white p-4  border border-gray-200">
+            <span className="font-semibold text-gray-700 block mb-2">Expertise</span>
+            <p className="text-gray-700">{job.required_expertise || "Not Specified"}</p>
           </div>
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-600 transition-colors duration-300">
-            <span className="font-semibold text-gray-700 dark:text-gray-300 block mb-2">Specializations</span>
-            <p className="text-gray-700 dark:text-gray-300">{job.speicializations_required || "Not Specified"}</p>
+          <div className="bg-white p-4  border border-gray-200">
+            <span className="font-semibold text-gray-700 block mb-2">Specializations</span>
+            <p className="text-gray-700">{job.speicializations_required || "Not Specified"}</p>
           </div>
-          <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-600 transition-colors duration-300">
-            <span className="font-semibold text-gray-700 dark:text-gray-300 block mb-2">Languages</span>
-            <p className="text-gray-700 dark:text-gray-300">{job.preferred_languages || "Not Specified"}</p>
+          <div className="bg-white p-4 border border-gray-200">
+            <span className="font-semibold text-gray-700 block mb-2">Languages</span>
+            <p className="text-gray-700">{job.preferred_languages || "Not Specified"}</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm transition-colors duration-300">
-        <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-3 text-lg">
-          <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-            <svg className="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-3 text-lg">
+          <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+            <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
           </div>
           Qualifications
         </h3>
-        <p className="text-gray-700 dark:text-gray-300 leading-relaxed bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-600 transition-colors duration-300">
+        <p className="text-gray-700 leading-relaxed bg-white p-4 border border-gray-200">
           {job.required_qualifications || "Not Specified"}
         </p>
       </div>
@@ -358,46 +469,46 @@ return (
 
     {/* Right Column - Job Details */}
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm transition-colors duration-300">
-        <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-3 text-lg">
-          <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-            <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-3 text-lg">
+          <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+            <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2V6" />
             </svg>
           </div>
           Job Details
         </h3>
         <div className="space-y-4">
-          <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-            <span className="font-semibold text-gray-700 dark:text-gray-300">Industry Type</span>
-            <span className="text-gray-900 dark:text-white font-medium">{job.industry_type || "Not Specified"}</span>
+          <div className="flex justify-between items-center py-2 border-b border-gray-200">
+            <span className="font-semibold text-gray-700">Industry Type</span>
+            <span className="text-gray-900 font-medium">{job.industry_type || "Not Specified"}</span>
           </div>
-          <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-            <span className="font-semibold text-gray-700 dark:text-gray-300">Experience</span>
-            <span className="text-gray-900 dark:text-white font-medium">{job.experience_required || "Not Specified"}</span>
+          <div className="flex justify-between items-center py-2 border-b border-gray-200">
+            <span className="font-semibold text-gray-700">Experience</span>
+            <span className="text-gray-900 font-medium">{job.experience_required || "Not Specified"}</span>
           </div>
-          <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-            <span className="font-semibold text-gray-700 dark:text-gray-300">Location</span>
-            <span className="text-gray-900 dark:text-white font-medium">{job.working_location || "Not Specified"}</span>
+          <div className="flex justify-between items-center py-2 border-b border-gray-200">
+            <span className="font-semibold text-gray-700">Location</span>
+            <span className="text-gray-900 font-medium">{job.working_location || "Not Specified"}</span>
           </div>
           <div className="flex justify-between items-center py-2">
-            <span className="font-semibold text-gray-700 dark:text-gray-300">Package</span>
-            <span className="text-gray-900 dark:text-white font-medium">{job.Package || "Not Specified"}</span>
+            <span className="font-semibold text-gray-700">Package</span>
+            <span className="text-gray-900 font-medium">{job.Package || "Not Specified"}</span>
           </div>
         </div>
       </div>
 
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-6 border border-gray-200 dark:border-gray-600 shadow-sm transition-colors duration-300">
-        <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-3 text-lg">
-          <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-            <svg className="w-6 h-6 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="bg-gradient-to-br from-gray-50 to-gray-100  p-6 border border-gray-200 shadow-sm">
+        <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-3 text-lg">
+          <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+            <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
           </div>
           Posted On
         </h3>
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-600 transition-colors duration-300">
-          <p className="text-gray-700 dark:text-gray-300 font-medium text-lg">{formatDate(job.job_post_created_on) || "Not Specified"}</p>
+        <div className="bg-white p-4  border border-gray-200">
+          <p className="text-gray-700 font-medium text-lg">{formatDate(job.job_post_created_on) || "Not Specified"}</p>
         </div>
       </div>
     </div>
@@ -405,18 +516,18 @@ return (
 
   {/* Job Description */}
   {job.job_description && (
-    <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-8 mb-8 border border-gray-200 dark:border-gray-600 shadow-sm transition-colors duration-300">
-      <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
-        <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center">
-          <svg className="w-7 h-7 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div className="bg-gradient-to-br from-gray-50 to-gray-100  p-8 mb-8 border border-gray-200 shadow-sm">
+      <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+        <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+          <svg className="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
         Job Description
       </h3>
       <div className="prose max-w-none">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-600 shadow-inner transition-colors duration-300">
-          <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap text-lg">
+        <div className="bg-white p-6 border border-gray-200 shadow-inner">
+          <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-lg">
             {job.job_description}
           </p>
         </div>
@@ -427,165 +538,10 @@ return (
 </div>
         )}
       </div>
-
-      {/* Sidebar - Latest Jobs */}
-<div className="lg:w-96 flex-shrink-0">
-  {/* Latest Jobs Section */}
-  <div className="bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-700 rounded-3xl shadow-xl p-6 sticky top-6 max-h-[calc(100vh-2rem)] overflow-y-auto border border-gray-200/60 dark:border-gray-600 transition-colors duration-300">
-    {/* Header */}
-    <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-200/60 dark:border-gray-600">
-      <div className="flex items-center gap-3">
-        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
-          <FaBriefcase className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Latest Jobs</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Fresh opportunities</p>
-        </div>
-      </div>
-    </div>
-    
-        <div className="space-y-4">
-          {AllCompanyjobs.map((item, index) => (
-            <div 
-              key={item?.post_id} 
-              onClick={ 
-                ()=>{router.push(`/login`)} 
-            } 
-              className="group relative overflow-hidden"
-            >
-              {/* Background Glow Effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              
-              <div className="relative bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-200/80 dark:border-gray-600 hover:border-blue-300/30 dark:hover:border-blue-500/30 hover:shadow-lg transition-all duration-300 cursor-pointer transform hover:-translate-y-0.5">
-                {/* Top Badge */}
-                <div className="flex items-center justify-between mb-3">
-                  <div className="text-xs text-gray-400 dark:text-gray-500 font-medium">
-                    {item?.job_post_created_on ? formatDate(item.job_post_created_on) : 'Recently'}
-                  </div>
-                </div>
-    
-                <div className="flex items-start gap-3">
-                  {/* Job Content */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 line-clamp-2 mb-2">
-                      {item?.job_title || 'Untitled Position'}
-                    </h3>
-                    
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className="text-blue-600 dark:text-blue-400 font-semibold text-xs bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-lg">
-                        {item?.company_name || 'Unknown Company'}
-                      </span>
-                      {item?.category && (
-                        <span className="text-gray-600 dark:text-gray-300 text-xs font-medium bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded-lg">
-                          {item.category}
-                        </span>
-                      )}
-                    </div>
-    
-                    {/* Job Description */}
-                    {item?.job_description && (
-                      <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed line-clamp-2 mb-3">
-                        {item.job_description}
-                      </p>
-                    )}
-    
-                    {/* Footer */}
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
-                      {item?.Package && (
-                        <div className="text-gray-500 dark:text-gray-400 text-sm font-semibold">
-                          {item.Package}
-                        </div>
-                      )}
-                      
-                      <div className="text-blue-600 dark:text-blue-400 text-xs font-semibold bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 px-3 py-1.5 rounded-lg transition-colors duration-200 border border-blue-200/50 dark:border-blue-700/50">
-                        →
-                      </div>
-                    </div>
-                  </div>
-                </div>
-    
-                {/* Reduced thickness hover effect line */}
-                <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-400 to-purple-400 group-hover:w-full transition-all duration-300 rounded-full"></div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-
-  </div>
-</div>
     </div>
   </div>
 
-  {/* Image Modal */}
-  {isModalOpen && (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-      onClick={closeModal}
-    >
-      <div 
-        className="relative max-w-7xl max-h-full"
-        onClick={(e) => e.stopPropagation()}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
-      >
-        <img
-          src={modalImage}
-          alt="Enlarged view"
-          onDragStart={(e) => e.preventDefault()}
-          onContextMenu={(e) => e.preventDefault()}
-          style={{
-            transform: `scale(${zoomLevel})`,
-            transition: 'transform 0.3s',
-            maxWidth: '95vw',
-            maxHeight: '95vh',
-            objectFit: 'contain',
-            position: 'relative',
-            top: imagePosition.top,
-            left: imagePosition.left,
-          }}
-          className={`rounded-lg ${zoomLevel > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default'}`}
-          onMouseDown={zoomLevel > 1 ? handleMouseDown : undefined}
-          onMouseMove={(e) => {
-            if (zoomLevel > 1 && isDragging) {
-              handleMouseMove(e);
-            }
-          }}
-        />
-        
-        {/* Modal Controls */}
-        <button
-          className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors z-10"
-          onClick={closeModal}
-        >
-          &times;
-        </button>
-        
-        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-3">
-          <button
-            onClick={() => handleZoom(0.2)}
-            className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
-          >
-            Zoom In +
-          </button>
-          <button
-            onClick={() => handleZoom(-0.2)}
-            className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium"
-          >
-            Zoom Out -
-          </button>
-          <button
-            onClick={resetbtn}
-            className="px-4 py-2 bg-white dark:bg-gray-800 text-gray-800 dark:text-white rounded-lg shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-medium flex items-center gap-2"
-          >
-            <GrPowerReset className="w-4 h-4" />
-            Reset
-          </button>
-        </div>
-      </div>
-    </div>
-  )}
+
   
   <CustomToastContainer />
 </div>

@@ -162,6 +162,13 @@ const Client_GlobalResourcePage = ({ resource, post, post_image_url, author_imag
         const selectedFile = event.target.files[0];
         if (!selectedFile) return;
 
+        if (selectedFile.type === "image/gif") {
+  toast.error("GIF files are not allowed.");
+  event.target.value = "";
+  return;
+}
+
+
         const fileType = selectedFile.type;
         const isImage = fileType.startsWith("image");
         const isVideo = fileType.startsWith("video");
@@ -615,6 +622,12 @@ const Client_GlobalResourcePage = ({ resource, post, post_image_url, author_imag
   const handleFileChange = async (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
+
+    if (selectedFile.type === "image/gif") {
+  toast.error("GIF files are not allowed.");
+  event.target.value = "";
+  return;
+}
 
     const fileType = selectedFile.type;
     const isImage = fileType.startsWith("image");
@@ -1137,7 +1150,7 @@ const getMediaDimensions = (file) => {
 
     // Define the extensions for video, image, and other types
     const videoExtensions = [".mp4", ".mov", ".avi", ".mkv", ".wmv", ".flv", ".webm", ".quicktime"];
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.svg', '.webp'];
+    const imageExtensions = ['.jpg', '.jpeg', '.png',  '.bmp', '.svg', '.webp'];
     const documentExtensions = ['.pdf', '.msword', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.txt', '.csv', '.vnd.openxmlformats-officedocument.presentationml.presentation', '.vnd.ms-excel', '.plain'];
 
     const isVideo = item.fileKey && videoExtensions.some(ext => item.fileKey?.endsWith(ext));
@@ -1592,7 +1605,18 @@ const getMediaDimensions = (file) => {
                       <input
                         id="file-upload"
                         type="file"
-                        accept="image/*,video/*,application/*,text/*"
+                        accept="
+              application/pdf,
+              application/msword,
+              application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+              application/vnd.ms-excel,
+              application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+              application/vnd.ms-powerpoint,
+              application/vnd.openxmlformats-officedocument.presentationml.presentation,
+              text/plain,
+              text/csv,
+              application/rtf
+              "
                         onChange={handleFileChange}
                         className="hidden"
                       />
@@ -1749,7 +1773,18 @@ const getMediaDimensions = (file) => {
                                 <input
                                     id="file-upload"
                                     type="file"
-                                    accept="image/*,video/*,application/*,text/*"
+                                    accept="
+              application/pdf,
+              application/msword,
+              application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+              application/vnd.ms-excel,
+              application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+              application/vnd.ms-powerpoint,
+              application/vnd.openxmlformats-officedocument.presentationml.presentation,
+              text/plain,
+              text/csv,
+              application/rtf
+              "
                                     onChange={handleFileSelection}
                                     className="hidden"
                                 />

@@ -178,19 +178,29 @@ const MyServiceEnquiryList = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, [isFetchingMore, lastEvaluatedKey]);
 
-    const navigateToServiceDetails = (service_id) => {
-  
+    const slugify = (text = "") =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-");
 
-        if (user_type === 'company') {
-            router.push(`/company-dashboard/service/${service_id}`);
-        } else if (user_type === 'users') {
-            router.push(`/user-dashboard/service/${service_id}`);
-        } else if (user_type === 'BME_ADMIN' || user_type === 'BME_EDITOR') {
-            router.push(`/admin-dashboard/service/${service_id}`);
-        } else {
-            console.error("User type not recognized for service details.");
-        }
-    };
+const navigateToServiceDetails = (service) => {
+  const slug = slugify(service.service_title || service.title || "service");
+
+  let url = "";
+
+  if (user_type === "users") {
+    url = `/user-dashboard/service/${slug}?sid=${service.service_id}`;
+  } else if (user_type === "company") {
+    url = `/company-dashboard/service/${slug}?sid=${service.service_id}`;
+  } else {
+    url = `/admin-dashboard/service/${slug}?sid=${service.service_id}`;
+  }
+
+  router.push(url);
+};
+
 
     const navigateToCompanyDetails = (company_id) => {
       
@@ -300,7 +310,7 @@ const MyServiceEnquiryList = () => {
                                 <div
                                     key={service.service_id}
                                     className="bg-bme_white bme-input rounded-lg shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                                    onClick={() => navigateToServiceDetails(service.service_id)}
+                                    onClick={() => navigateToServiceDetails(service)}
                                 >
                                     <img
                                         src={serviceImageUrls[service.service_id] || setDefaultImage(service?.images[0])}

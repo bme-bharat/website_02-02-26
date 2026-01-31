@@ -382,29 +382,28 @@ const mediaForSlides = imageUrls.filter(
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-");
 
-  const navigateToCompanyDetails = (company) => {
+  const navigateToCompanyDetails = (service) => {
+  if (!service?.company_id) return;
 
-    sessionStorage.setItem(
+  sessionStorage.setItem(
     "admin_selected_company",
     JSON.stringify({
-      company_id: company.company_id,
-      company_name: company.company_name,
+      company_id: service.company_id,
+      company_name: service.company_name,
     })
   );
 
-  const slug = slugify(company.company_name);
+  const slug = slugify(service.company_name);
 
-    if (user_type) {
-      if (user_type === 'users') {
-        return router.push(`/user-dashboard/company/${slug}`);
-      } else if (user_type === 'company') {
-        return router.push(`/company-dashboard/company/${slug}`);
-      } else {
-        return router.push(`/admin-dashboard/company/${slug}`);
-      }
-    }
-    return window.location.href = 'https://bmebharat.com/login';;
-  };
+  if (user.user_type === "users") {
+    router.replace(`/user-dashboard/company/${slug}`);
+  } else if (user.user_type === "company") {
+    router.replace(`/company-dashboard/company/${slug}`);
+  } else {
+    router.replace(`/admin-dashboard/company/${slug}`);
+  }
+};
+
 
  const navigateToRelatedService = (service) => {
   if (!service?.service_id) return;

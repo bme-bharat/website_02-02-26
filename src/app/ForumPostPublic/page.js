@@ -20,9 +20,10 @@ const ForumPostPublic = () => {
   const searchParams = useSearchParams();
 
   // User info
-  const user_id = user?.user_id || user?.company_id;
-  const user_type = user?.user_type;
-  const gender = user?.gender;
+const user_id = user?.user_id || user?.company_id || null;
+const user_type = user?.user_type || "";
+const gender = user?.gender || "";
+
 
   // State management
   const [posts, setPosts] = useState([]);
@@ -253,14 +254,7 @@ const ForumPostPublic = () => {
     // Do nothing - view counting disabled
   };
 
-  // >>> NAVIGATE TO NEW POST <<<
-  const navigateToNewPost = () => {
-    if (!requireLogin('create posts')) return;
 
-    if (user_type === 'users') return router.push('/user-dashboard/forums/post');
-    if (user_type === 'company') return router.push('/company-dashboard/forums/post');
-    return router.push('/admin-dashboard/forums/post');
-  };
 
   // Scroll to comment
   const comment_id = searchParams.get('comment_id');
@@ -270,7 +264,7 @@ const ForumPostPublic = () => {
     <>
       <NavbarHome />
 
-      <div className="w-full mx-auto min-h-screen bg-[#f5f5f5] flex gap-4 p-3">
+      <div className="w-full mx-auto min-h-screen bg-[#f5f5f5] flex gap-4 p-4 px-0">
 
         {/* LEFT SIDEBAR */}
         <aside className="hidden lg:block w-2/12 bg-white border border-gray-200 rounded-xl p-4 h-fit sticky top-24 space-y-6">
@@ -289,22 +283,10 @@ const ForumPostPublic = () => {
 
           <div className="space-y-3">
             <button 
-              className="w-full py-2 rounded-lg bg-bme_blue text-white"
+              className="w-full py-2 rounded-lg font-bold bg-bme_blue text-white"
               onClick={() => requireLogin('view posts')}
             >
-              Latest Posts
-            </button>
-            <button 
-              className="w-full py-2 rounded-lg border bg-white"
-              onClick={() => requireLogin('view trending posts')}
-            >
-              Trending 🔥
-            </button>
-            <button 
-              className="w-full py-2 rounded-lg border bg-white"
-              onClick={() => requireLogin('view your posts')}
-            >
-              My Posts
+              All Posts
             </button>
           </div>
 
@@ -312,8 +294,8 @@ const ForumPostPublic = () => {
 
           <div>
             <button
-              onClick={navigateToNewPost}
-              className="w-full py-2 rounded-lg bg-bme_blue text-white"
+              onClick={() => requireLogin('share a post')}
+              className="flex w-full items-center justify-center custom-btn text-center"
             >
               Share a post
             </button>
@@ -326,10 +308,10 @@ const ForumPostPublic = () => {
               readOnly
             ></textarea>
 
-            <div className="flex items-center justify-center space-x-2 mt-3">
+            <div className="flex items-center justify-center ml-10 space-x-2 mt-3">
               <button
                 onClick={() => requireLogin('import')}
-                className="flex items-center   justify-center px-2 py-2 bg-bme_blue text-white rounded-lg  focus:outline-none transition-all"
+                className="flex items-center justify-center px-3 py-2 bg-bme_blue text-white rounded-3xl focus:outline-none transition-all "
               >
                 Import  <FaImages className="font-bold ml-1" style={{ fill: 'white' }} />
               </button>
@@ -358,7 +340,7 @@ const ForumPostPublic = () => {
                 <RenderPostItem
                   key={item.forum_id}
                   item={item}
-                  user={user}
+                  user={user || {}}
                   index={index}
                   userProfileImage={userProfileImage}
                   imageUrls={imageUrls}

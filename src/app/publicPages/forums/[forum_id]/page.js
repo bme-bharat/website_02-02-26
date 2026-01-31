@@ -4,6 +4,7 @@ import apiClient from "@/app/utils/apiClient";
 import extractPlainTextFromHTML from "@/app/utils/extractPlainTextFromHTML";
 import ForumPageDup from "./ForumPageDup";
 import NavbarHome from "@/app/components/Navbars/NavbarHome";
+import FooterHome from "@/app/components/Footers/FooterHome";
 
 const fetchPosts = async (forum_id) => {
   try {
@@ -174,6 +175,7 @@ const forumSection = async ({ params }) => {
           author_image_url={author_image_url}
           thumbnail_image_url={thumbnail_image_url}
         />
+        <FooterHome />
       </Suspense>
     </>
   );

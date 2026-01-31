@@ -274,6 +274,13 @@ const [isLoading, setIsLoading] = useState(false);
         const selectedFile = event.target.files[0];
         if (!selectedFile) return;
 
+        if (selectedFile.type === "image/gif") {
+    toast.error("GIF files are not allowed.");
+    event.target.value = "";
+    return;
+}
+
+
         const fileType = selectedFile.type;
         const isImage = fileType.startsWith("image");
         const isVideo = fileType.startsWith("video");
@@ -716,6 +723,12 @@ const handleEditForum = async (item) => {
   const handleFileSelection = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
+
+      if (selectedFile.type === "image/gif") {
+        toast.error("GIF files are not allowed.");
+        event.target.value = "";
+        return;
+    }
 
     const fileType = selectedFile.type;
     const isImage = fileType.startsWith("image");
@@ -1411,7 +1424,7 @@ const handleEditSubmission = async (event) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/*"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -1555,7 +1568,7 @@ const handleEditSubmission = async (event) => {
             <input
               id="file-upload"
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,video/*"
               onChange={handleFileSelection}
               className="hidden"
             />

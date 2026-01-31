@@ -101,7 +101,7 @@ const CompanyForumList = () => {
   }, [posts, lastEvaluatedKey, hasMorePosts]);
 
   
-sessionStorage.removeItem("forumImageCache");
+
 
 const fetchPosts = useCallback(async (initialLoad = false) => {
   if (isLoading || isFetchingRef.current) return;

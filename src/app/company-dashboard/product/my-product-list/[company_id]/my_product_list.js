@@ -226,20 +226,34 @@ const ProductList = () => {
 
   const slug = slugify(product.title);
 
-  // 🔑 SAME PATTERN AS EVERYWHERE
-  sessionStorage.setItem(
-    "selected_product_id",
-    product.product_id
+  router.push(
+    `/company-dashboard/product/${slug}?pid=${product.product_id}`
   );
-
-  router.push(`/company-dashboard/product/${slug}`);
 };
 
 
-  const navigateToCompanyDetails = (company_id) => {
+  const navigateToCompanyDetails = (product) => {
+  if (!product?.company_id) return;
 
-    router.push(`/company-dashboard/company/${company_id}`);
-  };
+  sessionStorage.setItem(
+    "admin_selected_company",
+    JSON.stringify({
+      company_id: product.company_id,
+      company_name: product.company_name,
+    })
+  );
+
+  const slug = slugify(product.company_name);
+
+  if (user.user_type === "users") {
+    router.replace(`/user-dashboard/company/${slug}`);
+  } else if (user.user_type === "company") {
+    router.replace(`/company-dashboard/company/${slug}`);
+  } else {
+    router.replace(`/admin-dashboard/company/${slug}`);
+  }
+};
+
 
   const getContactDetails = async (company_id) => {
 
@@ -336,7 +350,11 @@ const ProductList = () => {
                 <div
                   key={product.product_id}
                   className="bg-bme_white bme-input rounded-lg dark:border shadow-md hover:shadow-lg transition-transform duration-500 ease-in-out transform hover:scale-[1.015] cursor-pointer"
-                  onClick={() => navigateToProductDetails(product)}
+                  onClick={(e) => {
+  e.stopPropagation();
+  navigateToProductDetails(product);
+}}
+
                 >
                   <img
                     src={productImageUrls[product.product_id] || setDefaultImage(product?.images[0])}
@@ -346,7 +364,11 @@ const ProductList = () => {
                     className="w-full h-48 object-contain p-2"
                   />
                   <div className="p-4">
-                    <div className="flex flex-col justify-start -mt-4 mb-2 cursor-pointer" onClick={() => navigateToCompanyDetails(product?.company_id)}>
+                    <div className="flex flex-col justify-start -mt-4 mb-2 cursor-pointer" onClick={(e) => {
+  e.stopPropagation();
+  navigateToCompanyDetails(product);
+}}
+>
                       <span className="font-bold text-sm">{product?.company_name?.slice(0, 25) || "N/A"} {product?.company_name?.length > 25 && ".."}</span>
                       <span className="text-xs text-text_grey -mt-1">{product?.company_category}</span>
                     </div>
@@ -369,7 +391,11 @@ const ProductList = () => {
                     <div className="flex justify-start space-x-3 ">
                       <button
                         className="custom-btn p-1 text-sm"
-                        onClick={() => navigateToProductDetails(product)}
+                        onClick={(e) => {
+  e.stopPropagation();
+  navigateToProductDetails(product);
+}}
+
                       >
                         View More
                       </button>

@@ -48,6 +48,12 @@ const ForumPost = () => {
         const selectedFile = event.target.files[0];
         if (!selectedFile) return;
 
+        if (selectedFile.type === "image/gif") {
+        toast.error("GIF files are not allowed.");
+        event.target.value = "";
+        return;
+    }
+
         const fileType = selectedFile.type;
         const isImage = fileType.startsWith("image");
         const isVideo = fileType.startsWith("video");
@@ -84,8 +90,11 @@ const ForumPost = () => {
             videoElement.src = URL.createObjectURL(selectedFile);
         }
 
-        setFile(selectedFile);
-        setFileType(selectedFile.type);
+        if (!isVideo) {
+    setFile(selectedFile);
+    setFileType(selectedFile.type);
+}
+
     };
 
     const compressFile = async (originalFile, type) => {
@@ -423,7 +432,7 @@ const ForumPost = () => {
                         <input
                             id="file-upload"
                             type="file"
-                            accept="image/*,video/*"
+                            accept="image/jpeg,image/png,image/webp,video/*"
                             onChange={handleFileChange}
                             className="hidden"
                         />

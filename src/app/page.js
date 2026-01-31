@@ -2,7 +2,7 @@ import DownloadModal from "./components/Modals/DownloadModal";
 import UserHomeLoginPage from "./components/UserHomeLoginPage/page";
 
 export const metadata = {
-  title: "BME Bharat | Biomedical Engineering App in India",
+  title: "BME Bharat | Biomedical Engineering App in India  ",
   description: "An innovative platform fostering knowledge sharing and collaboration in biomedical engineering. Empowering the next generation of engineers to drive advancements in healthcare technology.",
   keywords: [
     "BME Bharat",

@@ -59,42 +59,76 @@ export default async function sitemap() {
   }
 
   // 3. Products
-  let productsSitemap = [];
-  try {
-    const response = await apiClient.post("/getAllProducts", { command: "getAllProducts" });
-    const products = response.data.response;
-    if (!Array.isArray(products)) throw new Error("Products data is not an array");
+let productsSitemap = [];
+try {
+  const response = await apiClient.post("/getAllProducts", {
+    command: "getAllProducts",
+  });
 
-    productsSitemap = products.map((post) => {
-      const postDate = formatSitemapDate(post.posted_on);
-      return {
-        url: `${baseUrl}/publicPages/product/${post?.product_id}/`,
-        lastModified: postDate,
-        priority: 0.9,
-      };
-    });
-  } catch (error) {
-    console.error("Products Sitemap generation error:", error);
+  const products = response.data.response;
+  if (!Array.isArray(products)) {
+    throw new Error("Products data is not an array");
   }
+
+  const slugify = (text = "") =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+  productsSitemap = products.map((product) => {
+    const postDate = formatSitemapDate(product.posted_on);
+    const slug = slugify(product?.title || "product");
+
+    // ✅ DASHBOARD ROUTE (WORKING)
+    return {
+      url: `${baseUrl}/publicPages/product/${slug}?pid=${product.product_id}`,
+      lastModified: postDate,
+      priority: 0.9,
+    };
+  });
+} catch (error) {
+  console.error("Products Sitemap generation error:", error);
+}
+
 
   // 4. Services
-  let servicesSitemap = [];
-  try {
-    const response = await apiClient.post("/getAllServices", { command: "getAllServices" }); 
-    const services = response.data.response;
-    if (!Array.isArray(services)) throw new Error("Services data is not an array");
+  // 4. Services
+let servicesSitemap = [];
+try {
+  const response = await apiClient.post("/getAllServices", {
+    command: "getAllServices",
+  });
 
-    servicesSitemap = services.map((service) => {
-      const postDate = formatSitemapDate(service.posted_on);
-      return {
-        url: `${baseUrl}/publicPages/service/${service?.service_id}/`,
-        lastModified: postDate,
-        priority: 0.8,
-      };
-    });
-  } catch (error) {
-    console.error("Services Sitemap generation error:", error);
+  const services = response.data.response;
+  if (!Array.isArray(services)) {
+    throw new Error("Services data is not an array");
   }
+
+  const slugify = (text = "") =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+  servicesSitemap = services.map((service) => {
+    const postDate = formatSitemapDate(service.posted_on);
+    const slug = slugify(service?.title || service?.service_name || "service");
+
+    return {
+      url: `${baseUrl}/publicPages/service/${slug}?sid=${service.service_id}`,
+      lastModified: postDate,
+      priority: 0.8,
+    };
+  });
+} catch (error) {
+  console.error("Services Sitemap generation error:", error);
+}
+
 
   // 5. Jobs
   let jobsSitemap = [];

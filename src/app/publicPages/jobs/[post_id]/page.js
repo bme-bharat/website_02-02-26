@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Loader from "@/app/components/Loader";
 import JobDetailsDup from "./JobDetailsDup";
 import NavbarHome from "@/app/components/Navbars/NavbarHome";
+import FooterHome from "@/app/components/Footers/FooterHome";
 
 const fetchJob = async (post_id) => {
     let imageUrl = ''
@@ -62,6 +63,7 @@ async function page({ params }) {
                     AllCompanyjobs={AllCompanyjobs}
                     imageUrl={imageUrl}
                 />
+                <FooterHome />
             </Suspense>
         )
 
