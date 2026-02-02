@@ -51,7 +51,7 @@ const getSignedUrl = async (key) => {
 };
 
 
-const ServiceDetails = () => {
+const ServiceDetails = ({id}) => {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();

@@ -380,14 +380,14 @@ const JobDetails = ({ job, AllCompanyjobs, imageUrl }) => {
   }
 
   const SharePost = ({ item }) => {
-    const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}/${job.job_title}`; // Declare postUrl outside of JSX
+    const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}`; 
 
     return (
       <div className="flex  space-x-2 items-center justify-center">
         <FaShareAlt
           onClick={() => {
             navigator.clipboard.writeText(postUrl).then(() => {
-              toast.info("Link copied to clipboard!"); // Toast notification
+              toast.info("Link copied to clipboard!"); 
             }).catch((error) => {
               console.error("Failed to copy link: ", error);
             });

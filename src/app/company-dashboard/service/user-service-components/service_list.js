@@ -398,24 +398,24 @@ const ServiceList = () => {
   }, [user]);
 
   const navigateToServiceDetails = (service) => {
-  const slug = service.title
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, "-");
+    const slug = service.title
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, "-");
 
-  let url = "";
+    let url = "";
 
-  if (user_type === "company") {
-    url = `/company-dashboard/service/${slug}?sid=${service.service_id}`;
-  } else if (user_type === "users") {
-    url = `/user-dashboard/service/${slug}?sid=${service.service_id}`;
-  } else {
-    url = `/admin-dashboard/service/${slug}?sid=${service.service_id}`;
-  }
+    if (user_type === "company") {
+      url = `/company-dashboard/service/${slug}?sid=${service.service_id}`;
+    } else if (user_type === "users") {
+      url = `/user-dashboard/service/${slug}?sid=${service.service_id}`;
+    } else {
+      url = `/admin-dashboard/service/${slug}?sid=${service.service_id}`;
+    }
 
-  // 🔥 EXACT PRODUCT BEHAVIOUR
-  window.open(url, "_blank", "noopener,noreferrer");
-};
+    // 🔥 EXACT PRODUCT BEHAVIOUR
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
 
   const getContactDetails = async (company_id) => {
@@ -874,30 +874,30 @@ const ServiceList = () => {
 
                       {/* PRICE OR CONTACT SUPPLIER */}
                       <div className="flex items-center mb-2 h-6">
-  {service?.price && service.price.trim() !== "" ? (
-    <span className="flex items-center text-blue-600 text-lg font-semibold ml-auto">
-      <FaRupeeSign className="mr-1" /> {service.price}
-    </span>
-  ) : (
-    <button
-      onClick={(e) => {
-        e.stopPropagation();
-        getContactDetails(service.company_id);
-      }}
-      className={`
+                        {service?.price && service.price.trim() !== "" ? (
+                          <span className="flex items-center text-blue-600 text-lg font-semibold ml-auto">
+                            <FaRupeeSign className="mr-1" /> {service.price}
+                          </span>
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              getContactDetails(service.company_id);
+                            }}
+                            className={`
         ml-auto
         flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-md transition
         ${isServiceOwner(service.company_id)
-          ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-          : "bg-[#075cab] text-white hover:bg-[#064a8c]"
-        }
+                                ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                                : "bg-[#075cab] text-white hover:bg-[#064a8c]"
+                              }
       `}
-    >
-      <IoPaperPlaneSharp className="text-sm fill-white" />
-      Contact Supplier
-    </button>
-  )}
-</div>
+                          >
+                            <IoPaperPlaneSharp className="text-sm fill-white" />
+                            Contact Supplier
+                          </button>
+                        )}
+                      </div>
 
                       <div>
                         {/* Description */}

@@ -355,7 +355,7 @@ const closeModal = () => {
 const getTimeAgo = (timestamp) => {
     if (!timestamp) return "Not Specified";
 
-    const postedMs = timestamp * 1000;  // seconds → milliseconds
+    const postedMs = timestamp * 1000;  
     const postedDate = new Date(postedMs);
     const now = new Date();
 
@@ -391,7 +391,7 @@ const getTimeAgo = (timestamp) => {
 
 
 const SharePost = ({ item }) => {
-  const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}/${item.job_title}`;
+  const postUrl = `${window.location.origin}/jobs/post/${item?.post_id}`;
 
   return (
     <div className="flex items-center gap-3 p-3 bg-white border border-gray-200 shadow-sm">

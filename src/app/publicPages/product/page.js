@@ -3,7 +3,7 @@ const { default: ProductDetailsDup } = require("./[product_id]/ProductDetailsDup
 const Home = () => {
   return (
     <>
-        <ProductDetailsDup />
+      <ProductDetailsDup />
     </>
   );
 }
